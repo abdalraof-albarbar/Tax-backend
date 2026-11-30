@@ -2,8 +2,8 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-Route::get("", function () {
-return "hello flutter";
-
-
-});
+use App\Http\Controllers\UserController;
+Route::post('/login', [UserController::class, 'login']);
+ Route::middleware('auth:sanctum')->group(function () {
+   Route::post('/logout', [UserController::class, 'logout']);
+ });

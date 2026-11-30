@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
     use Illuminate\Http\Request;
 use App\Models\User;  
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 class UserController extends Controller
 {
@@ -15,17 +14,31 @@ class UserController extends Controller
     }
    
 
-    public function store(Request $request)
-    {   $request->validate([
-        'name' => 'required|string|max:255',
-        'email'=> 'required|string|email|max:255|unique:users',
-        'password' =>Hash::make('required|string|min:8'),
-        'role' => 'required|string|in:supervisor,admin,user',
-        'is_active' => 'boolean',
-        "must_change_password" => 'boolean',
-    ]);
-        $user = User::create($request->all());
-        return response()->json($user, 201);
+    public function registerInspector(Request $request)
+    {
+        return $this->createUser($request, 'inspector');
+    }
+
+    public function registerSupervisor(Request $request)
+    {
+        return $this->createUser($request, 'supervisor');
+    }
+
+    // الـ role يحدده الرابط من الباك اند، مش من الـ request
+    private function createUser(Request $request, string $role)
+    {
+        $data = $request->validate([
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|string|email|max:255|unique:users',
+            'password' => 'required|string|min:8',
+            'role'     => 'prohibited',
+        ]);
+
+        $user = new User($data);
+        $user->role = $role;
+        $user->save();
+
+        return response()->json($user->fresh(), 201);
     }
 
   
@@ -41,7 +54,7 @@ class UserController extends Controller
         $request->validate([
             'name'=> 'string|max:255',
             'email'=> 'string|email|max:255|unique:users',
-            'password'=> Hash::make('string|min:8'),
+            'password'=> 'string|min:8',
             'role'=> 'string|in:supervisor,admin,user',
             'is_active'=> 'boolean',
             'must_change_password'=> 'boolean',
@@ -69,6 +82,7 @@ class UserController extends Controller
             'password' => 'required|string',
         ]);
         if (Auth::attempt($request->only('email', 'password'))) {
+            /** @var \App\Models\User $user */
             $user = Auth::user();
             //the same as User::where('email', $request->email)->firstOrFail();
 
@@ -85,25 +99,11 @@ class UserController extends Controller
         }
         return response()->json(['message'=> 'Invalid login credentials'], 401);
     }
-    public function register(Request $request)
-    {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8',
-            'role' => 'required|string|in:supervisor,admin,user',
-        ]);
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'role' => $request->role,
-        ]);
-        return response()->json($user, 201);
-    }
+   
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();
         return response()->json(['message' => 'Logged out successfully'], 200);
     }
+ 
 }
