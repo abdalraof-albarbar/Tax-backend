@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المشاكل الثلاثة بالتفصيل</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root { --bg:#eef2f4; --surface:#fff; --ink:#13212c; --muted:#566572; --line:#d5dde3; --brass:#a86b12; --brass-soft:#f6ead3; --teal:#0f7a64; --teal-soft:#dcf1ea; --red:#b42318; --red-soft:#fbe4e1; --code-bg:#13212c; --code-fg:#dfe7ec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0e161c; --surface:#16222b; --ink:#e3eaef; --muted:#93a3af; --line:#2a3a46; --brass:#e0a345; --brass-soft:#3a2c14; --teal:#3fc39f; --teal-soft:#12352c; --red:#f07a6c; --red-soft:#3d1b18; --code-bg:#0a1116; color-scheme:dark; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif; font-size:16.5px; line-height:1.9; }
+main { max-width:900px; margin:0 auto; padding:28px 16px 80px; display:flex; flex-direction:column; gap:46px; }
+h1,h2 { font-family:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif; font-weight:600; margin:0; }
+h1 { font-size:clamp(1.7rem,5vw,2.4rem); line-height:1.4; } h2 { font-size:1.4rem; border-bottom:2px solid var(--brass); padding-bottom:6px; }
+h3 { margin:10px 0 0; font-size:1.08rem; } p { margin:0; } section { display:flex; flex-direction:column; gap:14px; }
+code { font-family:"JetBrains Mono",Consolas,monospace; font-size:.84em; direction:ltr; unicode-bidi:isolate; background:var(--brass-soft); padding:1px 6px; border-radius:5px; }
+pre { margin:0; direction:ltr; text-align:left; background:var(--code-bg); color:var(--code-fg); font-family:"JetBrains Mono",Consolas,monospace; font-size:.78rem; line-height:1.75; padding:14px 16px; border-radius:12px; overflow-x:auto; }
+.note { border:1px solid var(--brass); background:var(--brass-soft); border-radius:12px; padding:12px 16px; }
+.scroll { overflow-x:auto; background:var(--surface); border:1px solid var(--line); border-radius:12px; }
+table { border-collapse:collapse; width:100%; font-size:.9rem; }
+th,td { padding:9px 12px; border-bottom:1px solid var(--line); text-align:right; vertical-align:top; }
+th { color:var(--muted); font-weight:500; background:var(--bg); } tr:last-child td { border-bottom:0; }
+.flow { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; counter-reset:s; }
+.flow li { counter-increment:s; background:var(--surface); border:1.5px solid var(--line); border-radius:12px; padding:10px 14px; }
+.flow li::before { content:counter(s) ". "; font-weight:600; color:var(--brass); }
+.flow li + li { margin-top:26px; position:relative; }
+.flow li + li::after { content:"↓"; position:absolute; top:-27px; right:22px; color:var(--muted); }
+.flow li.ok { border-color:var(--teal); background:var(--teal-soft); } .flow li.no { border-color:var(--red); background:var(--red-soft); }
+.two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; align-items:start; } .two > * { min-width:0; }
+.tbl { background:var(--surface); border:2px solid var(--line); border-radius:12px; overflow:hidden; } .tbl b { display:block; background:var(--ink); color:var(--bg); padding:6px 12px; direction:ltr; text-align:left; }
+@media (max-width:700px) { .two { grid-template-columns:minmax(0,1fr); } }
+</style>
+</head>
+<body>
+<main>
+
+<section>
+  <h1>المشاكل الثلاثة بالتفصيل</h1>
+  <p>012 و014 و015. جُربت يوم 2026-11-30 على داتا بيس السيرفر (PostgreSQL 17.11) داخل transaction انلغت في الآخر: <b>74 حالة نجحت</b>، وما انحفظ شي.</p>
+  <p class="note">المشكلة <b>013</b> (حروف الإيميل الكبيرة والصغيرة) <b>مقفولة</b>: السلوك هذا مقصود وما فيش تعديل.</p>
+</section>
+
+<section>
+  <h2>قبل أي شي: شن معنى أرقام الردود</h2>
+  <p>كل رد من السيرفر معاه رقم، وأول خانة فيه تقولك مين السبب.</p>
+  <div class="scroll"><table>
+    <tr><th>الرقم</th><th>اسمه</th><th>معناه</th></tr>
+    <tr><td>200 / 201 / 204</td><td>نجاح</td><td>تم / انعمل جديد / تم وما فيش بيانات ترجع</td></tr>
+    <tr><td><b>302</b></td><td>تحويل (Redirect)</td><td>«اللي تبيه مش هنا، امشي للرابط هذا». معمولة <b>للمتصفحات</b></td></tr>
+    <tr><td>401</td><td>مش معروف</td><td>ما فيش توكن صالح</td></tr>
+    <tr><td>403</td><td>ممنوع</td><td>معروف، لكن مش مسموحلك</td></tr>
+    <tr><td>404</td><td>مش موجود</td><td>الرابط أو السجل مش موجود</td></tr>
+    <tr><td>409</td><td>تعارض</td><td>الطلب مفهوم، لكن حالة البيانات تمنعه</td></tr>
+    <tr><td>422</td><td>بيانات غلط</td><td>الـ validation رفض</td></tr>
+    <tr><td><b>500</b></td><td>السيرفر طاح</td><td>الكود <b>عندنا</b> صار فيه خطأ ما حسبناش حسابه</td></tr>
+  </table></div>
+  <p class="note">القاعدة: <b>4xx</b> الغلط من اللي بعت الطلب. <b>5xx</b> الغلط عندنا. أي 500 لازم تتصلح.</p>
+</section>
+
+<section>
+  <h2>012: بدون <code>Accept</code> يطلع 500 و 302</h2>
+  <h3>شن هو الـ Accept</h3>
+  <p>سطر في الطلب يقول للسيرفر: «رد عليا بالشكل هذا».</p>
+<pre>GET /api/react/users HTTP/1.1
+Host: 127.0.0.1:8000
+Accept: application/json        &lt;-- "answer me with JSON"</pre>
+  <p>Postman يبعت من روحه <code>Accept: */*</code> ومعناها «أي شكل». و Laravel لما ما يلقاش <code>json</code> <b>يحسبك متصفح</b>.</p>
+  <div class="two">
+    <div>
+      <h3>طلب محمي بدون توكن ← 500</h3>
+      <ol class="flow">
+        <li><code>auth:sanctum</code>: ما فيش توكن</li>
+        <li>Laravel يسأل: يبي JSON؟ <b>لا</b></li>
+        <li>«متصفح، نحوّله لصفحة الدخول» <code>route('login')</code></li>
+        <li>ما فيش route <b>اسمه</b> <code>login</code> عندنا</li>
+        <li class="no"><b>500</b> <code>Route [login] not defined.</code></li>
+      </ol>
+    </div>
+    <div>
+      <h3>login فاضي ← 302</h3>
+      <ol class="flow">
+        <li><code>validate</code>: الإيميل وكلمة السر ناقصين</li>
+        <li>Laravel يسأل: يبي JSON؟ <b>لا</b></li>
+        <li>«متصفح، نرجّعه للصفحة اللي قبل مع الأخطاء»</li>
+        <li>ما فيش صفحة قبل، فيحوّله لـ <code>/</code></li>
+        <li class="no"><b>302</b>، وما تشوفش الأخطاء</li>
+      </ol>
+    </div>
+  </div>
+  <p>Postman <b>يتبع التحويل</b> من روحه، فتشوف صفحة <code>/</code> مش الـ 302. وهذا سبب الـ 500 اللي طلعلك قبل: صفحة <code>/</code> تحتاج <code>APP_KEY</code> وكان فاضي.</p>
+  <p>الكود المسؤول في <code>app/Http/Middleware/Authenticate.php</code>:</p>
+<pre>protected function redirectTo($request)
+{
+    if (! $request-&gt;expectsJson()) {   // no "json" in Accept
+        return route('login');          // this route does not exist
+    }
+}</pre>
+  <h3>كيف تشوفها</h3>
+  <p>شغّل <code>php artisan serve</code>، وفي terminal ثاني:</p>
+<pre>curl.exe -s -o NUL -w "%{http_code}" http://127.0.0.1:8000/api/react/users
+curl.exe -s -o NUL -w "%{http_code}" -X POST http://127.0.0.1:8000/api/react/login
+curl.exe -s -o NUL -w "%{http_code}" -H "Accept: application/json" http://127.0.0.1:8000/api/react/users</pre>
+  <p>الأول <b>500</b>، الثاني <b>302</b>، الثالث <b>401</b> (الصح).</p>
+  <h3>الإصلاح</h3>
+  <p>نخلّي السيرفر يعتبر <b>كل</b> طلب على <code>api/</code> يبي JSON. أول شي:</p>
+<pre>php artisan make:middleware ForceJsonResponse</pre>
+<pre>public function handle(Request $request, Closure $next): Response
+{
+    if ($request-&gt;is('api/*')) {
+        $request-&gt;headers-&gt;set('Accept', 'application/json');
+    }
+
+    return $next($request);
+}</pre>
+  <p>وفي <code>app/Http/Kernel.php</code> داخل <code>$middleware</code> (اللي تمشي على كل طلب):</p>
+<pre>\App\Http\Middleware\ForceJsonResponse::class,</pre>
+  <p class="note">جربت الفكرة بدون ما نغيّر مشروعك: بدون توكن رجع <b>401</b>، وlogin فاضي رجع <b>422</b>، الاثنين JSON.</p>
+</section>
+
+<section>
+  <h2>014: مسح مستخدم عنده صف موظف</h2>
+  <h3>الجدولين مربوطين</h3>
+  <div class="two">
+    <div class="tbl"><b>users</b><div class="scroll"><table><tr><th>id</th><th>name</th></tr><tr><td>3</td><td>Ali</td></tr></table></div></div>
+    <div class="tbl"><b>employees</b><div class="scroll"><table><tr><th>employee_no</th><th>user_id</th></tr><tr><td>E1</td><td>3 ← Ali</td></tr></table></div></div>
+  </div>
+<pre>$table-&gt;foreignId('user_id')-&gt;unique()-&gt;constrained('users');</pre>
+  <p><code>constrained</code> معناها <b>وعد</b> من الداتا بيس: أي <code>user_id</code> في <code>employees</code> لازم يكون ليه مستخدم موجود. لو مسحت Ali يقعد الموظف <code>E1</code> يأشر على <b>لا شي</b>، فالداتا بيس ترفض. وما قلناش ليها شن تدير في الحالة هذي (<code>onDelete</code>)، فالافتراضي هو الرفض.</p>
+  <h3>شن يصير في <code>destroy</code> توا</h3>
+  <ol class="flow">
+    <li class="ok"><code>Gate::authorize</code>: الأدمن مسموحله</li>
+    <li class="ok"><code>$user-&gt;tokens()-&gt;delete()</code>: توكنات Ali <b>انمسحت وانحفظ المسح</b></li>
+    <li class="no"><code>$user-&gt;delete()</code>: الداتا بيس ترفض <code>violates foreign key constraint</code></li>
+    <li class="no">الأدمن يشوف <b>500</b>. و Ali <b>مازال موجود</b>، لكنه انطرد من أجهزته</li>
+  </ol>
+  <p class="note">توا ما تبانش: على السيرفر <b>0</b> مستخدمين مربوطين بموظف، والتسجيل ما ينشئش صف موظف. تبان أول ما تعبّي <code>employees</code>.</p>
+  <h3>شن الخيارات</h3>
+  <div class="scroll"><table>
+    <tr><th>الخيار</th><th>النتيجة</th></tr>
+    <tr><td><b>نرفض المسح برسالة، ونوقّف الحساب بداله</b> (ننصح بيه)</td><td>تاريخ الزيارات والتقارير يقعد</td></tr>
+    <tr><td>نمسح صف الموظف معاه (cascade)</td><td>الزيارات مربوطة بالموظف، فيا يفشل المسح يا يضيع التاريخ</td></tr>
+    <tr><td>نخليها زي ما هي</td><td>500 بدون سبب واضح</td></tr>
+  </table></div>
+  <h3>الإصلاح المقترح (ما جربتاش)</h3>
+<pre>use App\Models\Employee;
+use Illuminate\Support\Facades\DB;
+
+public function destroy(User $user)
+{
+    Gate::authorize('delete', $user);
+
+    if (Employee::where('user_id', $user-&gt;id)-&gt;exists()) {
+        return response()-&gt;json(['message' =&gt; 'This user has an employee record. Disable the account instead.'], 409);
+    }
+
+    DB::transaction(function () use ($user) {
+        $user-&gt;tokens()-&gt;delete();
+        $user-&gt;delete();
+    });
+
+    return response()-&gt;noContent();
+}</pre>
+  <div class="scroll"><table>
+    <tr><th>الجزء</th><th>معناه</th></tr>
+    <tr><td><code>exists()</code></td><td>سؤال واحد: فيه صف موظف لهذا المستخدم؟</td></tr>
+    <tr><td><code>409</code></td><td>رد واضح قبل ما نلمس أي شي</td></tr>
+    <tr><td><code>DB::transaction</code></td><td><b>يا الكل يا ولا شي</b>: لو مسح المستخدم فشل، التوكنات ترجع</td></tr>
+    <tr><td><code>use ($user)</code></td><td>الـ closure تاخذ المتغير من برّا</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>015: <code>/users/abc</code> يطلع 500</h2>
+  <h3>شن يصير خطوة بخطوة</h3>
+  <p>الرابط معرّف <code>/users/{user}</code>. أي نص تكتبه مكان <code>{user}</code> ياخذه Laravel ويدوّر بيه (route model binding):</p>
+<pre>GET /api/react/users/5     -&gt;  select * from users where id = '5'
+GET /api/react/users/abc   -&gt;  select * from users where id = 'abc'</pre>
+  <ol class="flow">
+    <li>الرابط <code>/users/abc</code> يطابق <code>/users/{user}</code></li>
+    <li>Laravel يسأل الداتا بيس: <code>id = 'abc'</code></li>
+    <li>العمود <code>id</code> نوعه رقم (<code>bigint</code>)، و PostgreSQL <b>صارم</b>: «abc مش رقم»</li>
+    <li class="no"><code>SQLSTATE[22P02] invalid input syntax</code> ← <b>500</b></li>
+  </ol>
+  <p>والرقم الطويل <code>99999999999999999999</code> أكبر من اللي يشيله العمود: <code>SQLSTATE[22003] out of range</code> ← <b>500</b> كذلك.</p>
+  <div class="scroll"><table>
+    <tr><th>ليش تهم</th></tr>
+    <tr><td>الصح <b>404</b> «مش موجود»، مش «السيرفر طاح»</td></tr>
+    <tr><td>لو <code>APP_DEBUG=true</code> الرد يبيّن تفاصيل الاستعلام لأي حد</td></tr>
+    <tr><td>على SQLite ما تبانش (ترجّع 404)، عشان هكي لازم التجربة على PostgreSQL</td></tr>
+  </table></div>
+  <h3>كيف تشوفها</h3>
+  <p>في Postman بتوكن <b>أدمن</b>: <code>GET /api/react/users/abc</code> مع <code>Accept: application/json</code>. على السيرفر ما فيش أدمن توا، فاعمل واحد أول (شوف <code>03-routes.md</code> قسم 8).</p>
+  <h3>الإصلاح</h3>
+  <p>في <code>app/Providers/RouteServiceProvider.php</code>، أول سطر في <code>boot()</code>:</p>
+<pre>Route::pattern('user', '[0-9]{1,18}');</pre>
+  <div class="scroll"><table>
+    <tr><th>الجزء</th><th>معناه</th></tr>
+    <tr><td><code>'user'</code></td><td>أي <code>{user}</code> في أي route</td></tr>
+    <tr><td><code>[0-9]</code></td><td>أرقام بس</td></tr>
+    <tr><td><code>{1,18}</code></td><td>من خانة لين 18، وهذا ديما يدخل في <code>bigint</code></td></tr>
+  </table></div>
+  <p class="note">لو القيمة مش هكي، الرابط <b>ما يطابقش</b> فيرجع <b>404</b> وما يوصلش للداتا بيس. جربت الفكرة: <code>abc</code> والرقم الطويل رجعوا 404 في <code>GET</code> و<code>PATCH</code> و<code>DELETE</code>، والرقم العادي مازال يخدم.</p>
+</section>
+
+<section>
+  <h2>بأي ترتيب تصلّحهم</h2>
+  <div class="scroll"><table>
+    <tr><th>#</th><th>المشكلة</th><th>ليش</th></tr>
+    <tr><td>1</td><td>012</td><td>تأثر على كل الروابط، و Flutter ما يبعثش <code>Accept</code> من روحه</td></tr>
+    <tr><td>2</td><td>015</td><td>سطر واحد</td></tr>
+    <tr><td>3</td><td>014</td><td>قبل ما تبدا تعبّي جدول <code>employees</code></td></tr>
+  </table></div>
+</section>
+
+</main>
+</body>
+</html>

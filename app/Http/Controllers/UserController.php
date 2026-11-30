@@ -1,91 +1,144 @@
 <?php
 
 namespace App\Http\Controllers;
-    use Illuminate\Http\Request;
-use App\Models\User;  
-use Illuminate\Support\Facades\Auth;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+
 class UserController extends Controller
 {
-  
-    public function index()
+    public function index(Request $request)
     {
-    $users = User::all();
-    return response()->json($users);
+        $query = User::query();
+
+        // المشرف يشوف المفتشين بس
+        if ($request->user()->role === 'supervisor') {
+            $query->where('role', 'inspector');
+        }
+
+        $users = $query->orderBy('id')->paginate(20);
+
+        return response()->json($users);
     }
    
-
-    public function store(Request $request)
-    {  $data = $request->validate([
-        'name' => 'required|string|max:255',
-        'email'=> 'required|string|email|max:255|unique:users',
-        'password'=> 'required|string|min:8',
-
-        'is_active' => 'boolean',
-        "must_change_password" => 'boolean',
-    ]);
-    $user = new User($data);          // في الذاكرة بس
-    $user->role = 'inspector';        // قبل الحفظ
-    $user->save();
-        return response()->json($user, 201);
+    public function registerInspector(Request $request)
+    {
+        return $this->createUser($request, 'inspector');
     }
 
-  
-    public function show(int $id)
+    public function registerSupervisor(Request $request)
     {
-        $user = User::find($id);
+        return $this->createUser($request, 'supervisor');
+    }
+
+    private function createUser(Request $request, string $role)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users',
+            'password' => 'required|string|min:8',
+        ]);
+
+        $user = new User($data);
+        $user->role = $role;
+        $user->save();
+
+        return response()->json($user, 201);
+    }
+  
+    public function show(User $user)
+    {
+        Gate::authorize('view', $user);
+
         return response()->json($user, 200); 
     }
 
 
-    public function update(Request $request, int $id)
+    public function update(Request $request, User $user)
     {
-        $request->validate([
-            'name'=> 'string|max:255',
-            'email'=> 'string|email|max:255|unique:users',
-            'password'=> 'string|min:8',
-            'role'=> 'string|in:supervisor,admin,user',
-            'is_active'=> 'boolean',
-            'must_change_password'=> 'boolean',
-            
+        Gate::authorize('update', $user);
 
+        $data = $request->validate([
+            'name' => 'sometimes|string|max:255',
+            'email' => ['sometimes', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
+            'password' => 'sometimes|string|min:8',
+            'role' => 'missing',  
+            'is_active' => 'sometimes|boolean',
+            'must_change_password' => 'sometimes|boolean',
         ]);
-        $user = User::find($id);
-        $user->update($request->all());
+
+       
+        $isMyAccount  = $request->user()->is($user);
+        $wantsDisable = isset($data['is_active']) && ! $data['is_active'];
+
+        if ($isMyAccount && $wantsDisable) {
+            return response()->json(['message' => 'You cannot disable your own account'], 403);
+        }
+
+        $user->forceFill($data)->save();
+
+        if (array_key_exists('password', $data) || ! $user->is_active) {
+            $user->tokens()->delete();
+        }
+
         return response()->json($user, 200);
     }
 
     
-    public function destroy(int $id)
+    public function destroy(User $user)
     {
-        $user = User::find($id);
+        Gate::authorize('delete', $user);
+
+        $user->tokens()->delete();
         $user->delete();
-        return response()->json(['message' =>
-         'User deleted successfully',
-         'User' => $user], 204);
+
+        return response()->noContent();
     }
-    public function login(Request $request)
+    public function loginInspector(Request $request)
     {
-        $request->validate([
+        return $this->loginAs($request, 'flutter', ['inspector']);
+    }
+
+    public function loginSupervisor(Request $request)
+    {
+        return $this->loginAs($request, 'react', ['supervisor', 'admin']);
+    }
+
+    private function loginAs(Request $request, string $app, array $roles)
+    {
+        $data = $request->validate([
             'email' => 'required|string|email',
             'password' => 'required|string',
         ]);
-        if (Auth::attempt($request->only('email', 'password'))) {
-            /** @var \App\Models\User $user */
-            $user = Auth::user();
-            //the same as User::where('email', $request->email)->firstOrFail();
 
-            $token = $user->createToken('auth_token')->plainTextToken;
-            return response()->json([
-                'access_token' => $token,
-                'token_type' => 'Bearer',
-                'user' => $user,
-                "message" => 'Login successful',
-                
-                ],200);
-            
-            
+        $user = User::where('email', $data['email'])->first();
+
+        if (! $user || ! Hash::check($data['password'], $user->password)) {
+            return response()->json(['message' => 'Invalid login credentials'], 401);
         }
-        return response()->json(['message'=> 'Invalid login credentials'], 401);
+
+        // الحالة والدور يتفحصوا بعد كلمة السر، باش اللي ما يعرفهاش ما يعرفش حالة الحساب
+        if (! $user->is_active) {
+            return response()->json(['message' => 'Account disabled'], 403);
+        }
+
+        if (! in_array($user->role, $roles, true)) {
+            return response()->json(['message' => 'Not allowed in this app'], 403);
+        }
+
+        // جهاز واحد لكل تطبيق: التوكن القديم لنفس التطبيق يتمسح
+        $user->tokens()->where('name', $app)->delete();
+        $token = $user->createToken($app, [$user->role])->plainTextToken;
+        $user->forceFill(['last_login_at' => now()])->save();
+
+        return response()->json([
+            'access_token' => $token,
+            'token_type' => 'Bearer',
+            'user' => $user,
+            'message' => 'Login successful',
+        ], 200);
     }
    
     public function logout(Request $request)

@@ -1,6 +1,6 @@
 # 010: أي مستخدم مسجّل يقدر يدير المستخدمين
 
-الحالة: ⏳ مفتوحة · الخطورة: عالية · الملف: `routes/react.php`
+الحالة: ✅ محلولة · الخطورة: عالية · الملف: `routes/react.php`
 
 ## شن المشكلة
 `Route::apiResource("/users", UserController::class)` عليها `auth:sanctum` بس، وما فيش فحص للـ `role`.
@@ -13,3 +13,5 @@ middleware `EnsureRole` على المجموعة، و`UserPolicy` باش المش
 الشرح في [../docs/14-middleware.html](../docs/14-middleware.html).
 
 ## الحل (تكتبه لما تصلّحها)
+- `routes/react.php`: العرض `role:supervisor,admin`، والإضافة والتعديل والمسح `role:admin`.
+- `app/Policies/UserPolicy.php`: المشرف يشوف المفتشين بس، والأدمن ما يمسحش روحه.

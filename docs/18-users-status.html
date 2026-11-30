@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المستخدمين وين وصلنا</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg:#eef2f4; --surface:#fff; --ink:#13212c; --muted:#566572; --line:#d5dde3;
+  --brass:#a86b12; --brass-soft:#f6ead3; --teal:#0f7a64; --teal-soft:#dcf1ea;
+  --red:#b42318; --red-soft:#fbe4e1; --code-bg:#13212c; --code-fg:#dfe7ec; --add:#9fe0c8;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg:#0e161c; --surface:#16222b; --ink:#e3eaef; --muted:#93a3af; --line:#2a3a46;
+  --brass:#e0a345; --brass-soft:#3a2c14; --teal:#3fc39f; --teal-soft:#12352c;
+  --red:#f07a6c; --red-soft:#3d1b18; --code-bg:#0a1116; color-scheme:dark; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif; font-size:16.5px; line-height:1.85; }
+main { max-width:940px; margin:0 auto; padding:28px 16px 80px; display:flex; flex-direction:column; gap:46px; }
+h1,h2 { font-family:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif; font-weight:600; margin:0; text-wrap:balance; }
+h1 { font-size:clamp(1.8rem,5vw,2.6rem); line-height:1.35; } h2 { font-size:1.45rem; } h3 { margin:6px 0 0; font-size:1.05rem; font-weight:600; }
+p { margin:0; } section { display:flex; flex-direction:column; gap:14px; }
+ul { margin:0; padding-inline-start:20px; }
+.lead { color:var(--muted); max-width:66ch; }
+code { font-family:"JetBrains Mono",Consolas,monospace; font-size:.84em; direction:ltr; unicode-bidi:isolate; background:var(--brass-soft); padding:1px 6px; border-radius:5px; }
+pre { margin:0; direction:ltr; text-align:left; background:var(--code-bg); color:var(--code-fg); font-family:"JetBrains Mono",Consolas,monospace; font-size:.78rem; line-height:1.75; padding:14px 16px; border-radius:12px; overflow-x:auto; white-space:pre; }
+pre .a { color:var(--add); }
+.two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; align-items:start; } .two > * { min-width:0; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:18px 20px; display:flex; flex-direction:column; gap:14px; }
+.done { border-color:var(--teal); } .todo { border-color:var(--red); }
+.done h3 { color:var(--teal); margin:0; } .todo h3 { color:var(--red); margin:0; }
+.note { border:1px solid var(--brass); background:var(--brass-soft); border-radius:12px; padding:12px 16px; }
+.scroll { overflow-x:auto; background:var(--surface); border:1px solid var(--line); border-radius:12px; }
+table { border-collapse:collapse; width:100%; font-size:.9rem; }
+th,td { padding:9px 12px; border-bottom:1px solid var(--line); text-align:right; vertical-align:top; }
+th { color:var(--muted); font-weight:500; background:var(--bg); } tr:last-child td { border-bottom:0; }
+tr.on td { background:var(--teal-soft); } tr.off td { opacity:.4; }
+button { font:inherit; cursor:pointer; color:inherit; }
+button:focus-visible, input:focus-visible { outline:2px solid var(--brass); outline-offset:2px; }
+button:disabled { opacity:.4; cursor:default; }
+.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.chip { font-size:.86rem; padding:5px 13px; border-radius:999px; border:1px solid var(--line); background:var(--surface); }
+.chip[aria-pressed="true"] { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+.url { direction:ltr; text-align:left; font-family:"JetBrains Mono",Consolas,monospace; font-size:.85rem; background:var(--bg); border-radius:9px; padding:8px 12px; overflow-wrap:anywhere; }
+.rows { direction:ltr; display:grid; grid-template-columns:repeat(auto-fill,minmax(34px,1fr)); gap:5px; }
+.dot { font-family:"JetBrains Mono",Consolas,monospace; font-size:.68rem; text-align:center; border:1px solid var(--line); border-radius:7px; padding:3px 0; transition:background .35s, transform .35s; }
+.dot.got { background:var(--teal); border-color:var(--teal); color:#fff; transform:translateY(-3px); }
+.dot.skip { opacity:.35; }
+.steps { list-style:none; padding:0; display:flex; flex-direction:column; gap:10px; }
+.steps li { display:grid; grid-template-columns:54px minmax(0,1fr); gap:12px; align-items:center; border:1.5px solid var(--line); border-radius:12px; background:var(--surface); padding:10px 12px; animation:rise .4s ease-out backwards; }
+.steps li b { font-family:"JetBrains Mono",Consolas,monospace; text-align:center; border-radius:8px; padding:4px 0; }
+.steps li.ok b { background:var(--teal-soft); color:var(--teal); } .steps li.no { border-color:var(--red); } .steps li.no b { background:var(--red-soft); color:var(--red); }
+@keyframes rise { from { opacity:0; transform:translateY(10px); } }
+@media (max-width:700px) { .two { grid-template-columns:minmax(0,1fr); } }
+@media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<main>
+
+<header style="display:flex;flex-direction:column;gap:10px">
+  <h1>المستخدمين: وين وصلنا</h1>
+  <p class="lead">شن اتنفذ وشن لا، وكيف يخدم الـ pagination، وشن معنى «المشرف يشوف مفتشينه»، وكيف الأدمن يقدر يقفل على روحه.</p>
+</header>
+
+<section>
+  <h2>1. شن درت وشن ما درتش</h2>
+  <div class="two">
+    <div class="card done"><h3>✓ مطبّق في كودك</h3>
+      <ul>
+        <li>المشاهدة للمشرف والأدمن، والمشرف يشوف <b>كل المفتشين</b></li>
+        <li>الإضافة والتعديل والمسح للأدمن بس</li>
+        <li><code>UserPolicy</code>: <code>view</code> و<code>update</code> و<code>delete</code></li>
+        <li><code>index</code> بـ pagination، 20 في الصفحة</li>
+        <li><code>update</code>: يقبل <code>is_active</code>، ويمسح التوكنات لو تبدّلت كلمة السر أو توقّف الحساب</li>
+        <li><code>destroy</code>: الأدمن ما يمسحش روحه</li>
+        <li><code>update</code>: الأدمن ما <b>يوقّفش</b> روحه</li>
+        <li><code>login</code> منفصل لكل تطبيق: Flutter للمفتشين، React للمشرف والأدمن، ويرفض الموقوف</li>
+        <li><code>throttle:5,1</code> على الـ login</li>
+        <li><code>flutter.php</code>: مجموعة <code>role:inspector</code> لروابط المفتش الجاية</li>
+      </ul>
+    </div>
+    <div class="card todo"><h3>✗ مش مطبّق</h3>
+      <ul>
+        <li>المشرف يشوف <b>مفتشينه هو بس</b></li>
+        <li>حساب أدمن في داتا بيس السيرفر</li>
+        <li>صف <code>employees</code> عند التسجيل</li>
+        <li>Commit (انت تديره)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>2. كيف يخدم الـ pagination</h2>
+  <p>بدل ما يبعث <b>كل</b> المستخدمين مرة وحدة، يبعث <b>صفحة</b>. التطبيق يطلب رقم الصفحة في الرابط، وLaravel <b>يقراه بروحه</b>.</p>
+  <div class="card">
+    <div class="row"><label for="total">عدد المستخدمين: <b id="totalVal">46</b></label><input id="total" type="range" min="0" max="90" value="46"></div>
+    <div class="row" id="pages"></div>
+    <div class="url" id="url"></div>
+    <div class="rows" id="rows" aria-label="صفوف جدول المستخدمين"></div>
+    <p class="lead">الأخضر = الصفوف اللي رجعت في الصفحة هذي.</p>
+    <h3>استعلامين في الداتا بيس</h3>
+    <pre id="sql"></pre>
+    <h3>الرد اللي يوصل للتطبيق</h3>
+    <pre id="json"></pre>
+  </div>
+  <div class="scroll"><table>
+    <tr><th>الحقل</th><th>معناه</th></tr>
+    <tr><td><code>data</code></td><td><b>المستخدمين نفسهم</b>، مصفوفة</td></tr>
+    <tr><td><code>current_page</code></td><td>الصفحة الحالية</td></tr>
+    <tr><td><code>per_page</code></td><td>كم في الصفحة (20 مكتوبة في الكود)</td></tr>
+    <tr><td><code>total</code></td><td>العدد الكلي</td></tr>
+    <tr><td><code>last_page</code></td><td>آخر صفحة</td></tr>
+    <tr><td><code>from</code> / <code>to</code></td><td>من أنهي صف لأنهي صف</td></tr>
+    <tr><td><code>next_page_url</code></td><td>رابط الصفحة الجاية، أو <code>null</code> لو ما فيش</td></tr>
+  </table></div>
+  <p class="lead">وفيه حقول زيادة (<code>links</code> و<code>path</code> وغيرها) ينفعوا لأزرار الصفحات. ولو كتبت <code>?per_page=5</code> يتجاهلها، لأن 20 ثابتة في الكود.</p>
+  <h3>في React</h3>
+<pre>const res  = await fetch(`${API}/api/react/users?page=${page}`, { headers });
+const json = await res.json();
+
+json.data          // users: use this for the table
+json.last_page     // how many page buttons</pre>
+  <p class="note">قبل كان الرد مصفوفة مباشرة <code>[ ... ]</code>. توا المصفوفة <b>داخل <code>data</code></b>.</p>
+</section>
+
+<section>
+  <h2>3. «مفتشين» والا «مفتشيني»؟</h2>
+  <div class="card">
+    <div class="row" id="scope"></div>
+    <p class="lead">الداخل: المشرف <code>S1</code></p>
+    <div class="scroll"><table id="team"></table></div>
+    <pre id="teamSql"></pre>
+    <div class="note" id="teamNote"></div>
+  </div>
+  <p>«مفتشيني» يعتمد على عمود <code>supervisor_no</code> في جدول <code>employees</code>. باش يخدم تحتاج:</p>
+  <ul>
+    <li>صف في <code>employees</code> لكل مشرف ومفتش وقت التسجيل (ومنطقة في <code>regions</code>)</li>
+    <li>علاقة <code>employee()</code> في <code>User</code>، وإعدادات موديل <code>Employee</code></li>
+    <li>فلترة في <code>index</code>، وتعديل <code>view</code> في الـ Policy</li>
+  </ul>
+  <p class="lead">الكود كامل في <a href="17-supervisor-policy.html">17-supervisor-policy.html</a>.</p>
+</section>
+
+<section>
+  <h2>4. كيف الأدمن يقفل على روحه</h2>
+  <p><code>update</code> يسمح للأدمن يعدّل أي حساب، <b>حتى حسابه</b>. قبل الإصلاح كان يقدر يبعت <code>is_active: false</code> على روحه ويتقفل برّا.</p>
+  <div class="card">
+    <div class="row" id="lockModes"></div>
+    <ol class="steps" id="lock"></ol>
+    <div class="note" id="lockNote"></div>
+  </div>
+  <h3>الإصلاح، مطبّق في كودك (قبل <code>forceFill</code>)</h3>
+<pre>  $data = $request->validate([ ... ]);
+
+<span class="a">+ $isMyAccount  = $request->user()->is($user);</span>
+<span class="a">+ $wantsDisable = isset($data['is_active']) && ! $data['is_active'];</span>
+<span class="a">+</span>
+<span class="a">+ if ($isMyAccount && $wantsDisable) {</span>
+<span class="a">+     return response()->json(['message' => 'You cannot disable your own account'], 403);</span>
+<span class="a">+ }</span>
+
+  $user->forceFill($data)->save();</pre>
+  <div class="scroll"><table>
+    <tr><th>الجزء</th><th>معناه</th></tr>
+    <tr><td><code>$isMyAccount</code></td><td>الحساب اللي يتعدّل هو حسابي</td></tr>
+    <tr><td><code>isset($data['is_active'])</code></td><td>بعثت <code>is_active</code></td></tr>
+    <tr><td><code>! $data['is_active']</code></td><td>وقيمتها <code>false</code>. مع السطر اللي فوقه يكوّنوا <code>$wantsDisable</code></td></tr>
+    <tr><td><code>return ... 403</code></td><td>لو الاثنين صح، رد بـ 403 وما تحفظش</td></tr>
+  </table></div>
+</section>
+
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var PER = 20, page = 2;
+
+  function pagination() {
+    var total = Number($("total").value), last = Math.max(1, Math.ceil(total / PER));
+    if (page > last) page = last;
+    var from = total ? (page - 1) * PER + 1 : null, to = total ? Math.min(page * PER, total) : null;
+    $("totalVal").textContent = total;
+    $("pages").innerHTML = "";
+    for (var i = 1; i <= last; i++) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = "صفحة " + i;
+      b.setAttribute("aria-pressed", i === page ? "true" : "false");
+      b.onclick = (function (n) { return function () { page = n; pagination(); }; })(i);
+      $("pages").appendChild(b);
+    }
+    $("url").textContent = "GET /api/react/users?page=" + page;
+    var h = "";
+    for (var r = 1; r <= total; r++) h += '<span class="dot' + (r >= from && r <= to ? " got" : " skip") + '">' + r + "</span>";
+    $("rows").innerHTML = h || '<span class="dot">0</span>';
+    $("sql").textContent = '1) select count(*) as "aggregate" from "users"\n2) select * from "users" order by "id" asc limit ' + PER + " offset " + (page - 1) * PER;
+    var ids = [];
+    if (total) for (var k = from; k <= to && ids.length < 2; k++) ids.push('    { "id": ' + k + ', "name": "..." }');
+    $("json").textContent = '{\n  "current_page": ' + page + ',\n  "data": [' + (total ? "\n" + ids.join(",\n") + (to - from > 1 ? ",\n    ..." : "") + "\n  " : "") + '],\n  "from": ' + from +
+      ',\n  "to": ' + to + ',\n  "per_page": ' + PER + ',\n  "total": ' + total + ',\n  "last_page": ' + last +
+      ',\n  "next_page_url": ' + (page < last ? '".../api/react/users?page=' + (page + 1) + '"' : "null") + "\n}";
+  }
+  $("total").oninput = pagination;
+  pagination();
+
+  var PEOPLE = [["S1", "supervisor", null], ["I1", "inspector", "S1"], ["I2", "inspector", "S1"], ["S2", "supervisor", null], ["I3", "inspector", "S2"], ["admin", "admin", null]];
+  var SCOPES = [
+    { t: "توا: كل المفتشين", see: function (p) { return p[1] === "inspector"; },
+      sql: "select * from \"users\" where \"role\" = 'inspector'\norder by \"id\" asc limit 20", note: "S1 يشوف I3 رغم أنه تابع لـ S2. هذا اللي في كودك." },
+    { t: "المقترح: مفتشيني بس", see: function (p) { return p[1] === "inspector" && p[2] === "S1"; },
+      sql: "select * from \"users\" where \"role\" = 'inspector'\n  and exists (select * from \"employees\"\n              where \"users\".\"id\" = \"employees\".\"user_id\"\n                and \"supervisor_no\" = 'S1')\norder by \"id\" asc limit 20", note: "S1 يشوف I1 و I2 بس. مش مطبّق في كودك." }
+  ];
+  function toggle(boxId, items, label, pick, initial) {
+    items.forEach(function (it, n) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = label(it);
+      b.setAttribute("aria-pressed", n === initial ? "true" : "false");
+      b.onclick = function () { Array.prototype.forEach.call($(boxId).children, function (c, k) { c.setAttribute("aria-pressed", k === n ? "true" : "false"); }); pick(it); };
+      $(boxId).appendChild(b);
+    });
+    pick(items[initial]);
+  }
+  toggle("scope", SCOPES, function (s) { return s.t; }, function (s) {
+    $("team").innerHTML = "<tr><th>الاسم</th><th>role</th><th>supervisor_no</th><th>يشوفه S1؟</th></tr>" + PEOPLE.map(function (p) {
+      var on = s.see(p);
+      return '<tr class="' + (on ? "on" : "off") + '"><td>' + p[0] + "</td><td>" + p[1] + "</td><td>" + (p[2] || "null") + "</td><td>" + (on ? "✓" : "✗") + "</td></tr>";
+    }).join("");
+    $("teamSql").textContent = s.sql;
+    $("teamNote").textContent = s.note;
+  }, 0);
+
+  var LOCK = [
+    { t: "قبل الإصلاح", note:"الأدمن ما عاد يقدر يرجّع روحه من التطبيق. يلزم أدمن ثاني، أو tinker على السيرفر.", steps: [
+      [200, "ok", "الأدمن يبعت PATCH على حسابه: is_active = false"],
+      [401, "no", "توكنه انمسح، فأي طلب بيه يرجّع 401"],
+      [200, "ok", "يدخل من جديد، لأن login القديم ما كانش يفحص is_active"],
+      [403, "no", "أي رابط محمي: role middleware يشوف الحساب موقوف"],
+      [403, "no", "حتى رابط التعديل اللي يفعّل بيه روحه"]
+    ] },
+    { t: "كودك توا", note:"المحاولة تترفض، والأدمن يقعد شغال. وتقدر توقّف أي حساب ثاني عادي.", steps: [
+      [403, "no", "الأدمن يبعت PATCH على حسابه: is_active = false ← مرفوض"],
+      [200, "ok", "توكنه لسا شغال"],
+      [200, "ok", "يعدّل اسمه أو يوقّف مفتش عادي"]
+    ] }
+  ];
+  toggle("lockModes", LOCK, function (l) { return l.t; }, function (l) {
+    $("lock").innerHTML = l.steps.map(function (s, i) { return '<li class="' + s[1] + '" style="animation-delay:' + i * 0.25 + 's"><b>' + s[0] + "</b><span>" + s[2] + "</span></li>"; }).join("");
+    $("lockNote").textContent = l.note;
+  }, 1);
+})();
+</script>
+</body>
+</html>

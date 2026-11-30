@@ -1,0 +1,30 @@
+# 015: رقم مستخدم مش رقم يطلع 500 على PostgreSQL
+
+الحالة: ⏳ مفتوحة / الخطورة: متوسطة / الملف: `app/Providers/RouteServiceProvider.php`
+
+## شن المشكلة
+جُربت يوم 2026-11-30 على PostgreSQL 18.3 محلي، بتوكن أدمن:
+
+| الطلب | الرد |
+|---|---|
+| `GET /api/react/users/abc` | 500 `SQLSTATE[22P02] invalid input syntax for type bigint` |
+| `GET /api/react/users/99999999999999999999` | 500 `SQLSTATE[22003] out of range` |
+
+الصح **404**. وعلى SQLite ما تبانش، لأنها تقبل المقارنة وترجّع "ما فيش".
+نفس الشي يصير في `update` و`destroy` لأنهم يستعملوا نفس `{user}` (ما جربتهمش).
+
+## ليش تأثر
+Laravel ياخذ النص من الرابط ويحطه في `where id = ?`، وPostgreSQL يرفض نص في عمود رقم.
+لو `APP_DEBUG=true` الرد يبيّن تفاصيل الـ SQL.
+
+## كيف تتصلح
+في أول `boot()` في `RouteServiceProvider`، قبل `$this->routes(...)`:
+```php
+Route::pattern('user', '[0-9]{1,18}');
+```
+أي قيمة غير هكي ما تطابقش الـ route، فيرجع **404** بدون ما يوصل للداتا بيس.
+
+جُربت الفكرة بدون تعديل المشروع: `GET` و`PATCH` و`DELETE` رجعوا 404.
+وتأكدت المشكلة على داتا بيس السيرفر (PostgreSQL 17.11).
+
+## الحل (تكتبه لما تصلّحها)

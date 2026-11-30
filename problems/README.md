@@ -14,8 +14,12 @@
 | 007 | [أعمدة الـ FK بدون index](007-fk-columns-without-index.md) | منخفضة | ⏳ مفتوحة |
 | 008 | [ملف schema_tables فاضي](008-empty-schema-tables-migration.md) | منخفضة | ⏳ مفتوحة |
 | 009 | [إضافة intl مقفولة](009-intl-extension-disabled.md) | منخفضة | ⏳ مفتوحة |
-| 010 | [أي مستخدم مسجّل يقدر يدير المستخدمين](010-user-routes-no-role-check.md) | عالية | ⏳ مفتوحة |
+| 010 | [أي مستخدم مسجّل يقدر يدير المستخدمين](010-user-routes-no-role-check.md) | عالية | ✅ محلولة |
 | 011 | [اسم ملف الـ middleware بحروف صغيرة](011-middleware-file-name-case.md) | متوسطة | ✅ محلولة |
+| 012 | [بدون `Accept: application/json` يطلع 500 أو 302](012-api-without-accept-header.md) | عالية | ⏳ مفتوحة |
+| 013 | [الإيميل يفرّق بين الحروف الكبيرة والصغيرة](013-email-case-sensitive.md) | - | ✅ مقصود، مش مشكلة |
+| 014 | [مسح مستخدم عنده صف موظف يطلع 500](014-delete-user-with-employee.md) | متوسطة | ⏳ مفتوحة |
+| 015 | [رقم مستخدم مش رقم يطلع 500 على PostgreSQL](015-non-numeric-user-id.md) | متوسطة | ⏳ مفتوحة |
 
 ## شكل ملف المشكلة
 ```

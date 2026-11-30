@@ -1,10 +1,15 @@
-# 3. الـ Routes وتقسيمها
+# 3. الـ Routes (الـ API متاعنا)
 
-عندنا واجهتين، وكل وحدة ليها ملف routes:
-- **Flutter** (تطبيق موبايل للمفتشين) ← `routes/flutter.php` ← الرابط يبدأ بـ `/api/flutter`
-- **React** (لوحة للمشرفين) ← `routes/react.php` ← الرابط يبدأ بـ `/api/react`
+آخر تحديث: 2026-11-30. يوصف الكود الحالي في `routes/` و`UserController`.
 
-## الربط في `app/Providers/RouteServiceProvider.php`
+## 1. التقسيم
+
+| التطبيق | مين يستعمله | الملف | بداية الرابط |
+|---|---|---|---|
+| Flutter | المفتشين | `routes/flutter.php` | `/api/flutter` |
+| React | المشرفين والأدمن | `routes/react.php` | `/api/react` |
+
+الربط في `app/Providers/RouteServiceProvider.php`:
 ```php
 Route::middleware('api')->prefix('api/flutter')
     ->group(base_path('routes/flutter.php'));
@@ -13,36 +18,179 @@ Route::middleware('api')->prefix('api/react')
     ->group(base_path('routes/react.php'));
 ```
 - `prefix`: الكلمة اللي تنزاد قدام كل رابط في الملف.
-- `middleware('api')`: بدون session ولا cookies. مناسب لتطبيقات تتعامل بالـ JSON.
+- `middleware('api')`: بدون session ولا cookies، ومعاه حد 60 طلب في الدقيقة.
 
-مثال: `Route::get('visits', ...)` داخل `flutter.php` يصير رابطه `GET /api/flutter/visits`.
+## 2. الـ Headers (مهمة)
 
-## شكل route بسيط يرجّع JSON
-```php
-Route::get('regions', function () {
-    return Region::all();      // Laravel يحوّلها JSON تلقائياً
-});
-```
-
-## CRUD كامل في سطر واحد (لما تستعمل Controller)
-```powershell
-php artisan make:controller RegionController --api
-```
-```php
-Route::apiResource('regions', RegionController::class);
-```
-| Method | الرابط | الدالة |
+| Header | القيمة | متى |
 |---|---|---|
-| GET | /regions | index |
-| POST | /regions | store |
-| GET | /regions/{id} | show |
-| PUT/PATCH | /regions/{id} | update |
-| DELETE | /regions/{id} | destroy |
+| `Accept` | `application/json` | **في كل طلب** |
+| `Content-Type` | `application/json` | لو فيه body |
+| `Authorization` | `Bearer <access_token>` | كل الروابط ما عدا `login` |
 
-## تشوف كل الـ routes
-```powershell
-php artisan route:list
+> ⚠️ بدون `Accept: application/json` يطلع **500** (بدون توكن) أو **302** (خطأ validation).
+> شوف [المشكلة 012](../problems/012-api-without-accept-header.md).
+
+## 3. كل الروابط
+
+| Method | الرابط | مين | الدالة |
+|---|---|---|---|
+| POST | `/api/flutter/login` | الكل (يقبل المفتش بس) | `loginInspector` |
+| POST | `/api/flutter/logout` | أي مسجّل | `logout` |
+| POST | `/api/react/login` | الكل (يقبل المشرف والأدمن) | `loginSupervisor` |
+| POST | `/api/react/logout` | مشرف، أدمن | `logout` |
+| GET | `/api/react/users` | مشرف (المفتشين بس)، أدمن | `index` |
+| GET | `/api/react/users/{id}` | مشرف (مفتش بس)، أدمن | `show` |
+| POST | `/api/react/registerInspector` | أدمن | `registerInspector` |
+| POST | `/api/react/registerSupervisor` | أدمن | `registerSupervisor` |
+| PUT/PATCH | `/api/react/users/{id}` | أدمن | `update` |
+| DELETE | `/api/react/users/{id}` | أدمن | `destroy` |
+
+باقي routes مش جزء من الـ API: `GET /` (صفحة welcome)، و`GET /api` فاضي في `routes/api.php` (تقدر تمسحه).
+مجموعة `role:inspector` في `flutter.php` فاضية توا، تنحط فيها روابط الزيارات والتقارير.
+
+## 4. طبقات الحماية
+
+```
+request
+  │ throttle        too many requests?        → 429
+  │ auth:sanctum    valid token?              → 401
+  │ role:...        right role and active?    → 403 "Forbidden"
+  │ Policy          allowed on THIS account?  → 403 "This action is unauthorized."
+  ▼
+controller
 ```
 
-## localhost
-`localhost:8000` رابط جهازك بس. على السيرفر يصير الدومين الحقيقي، والمسار بعده يقعد كما هو.
+## 5. تسجيل الدخول والخروج
+
+### `POST /api/flutter/login` و `POST /api/react/login`
+```json
+{ "email": "admin@example.com", "password": "********" }
+```
+**200**
+```json
+{
+  "access_token": "1|xxxxxxxx",
+  "token_type": "Bearer",
+  "user": {
+    "id": 1, "name": "Admin", "email": "admin@example.com", "role": "admin",
+    "is_active": true, "must_change_password": true,
+    "last_login_at": "2026-11-30T19:41:37.000000Z",
+    "created_at": "...", "updated_at": "..."
+  },
+  "message": "Login successful"
+}
+```
+| الخطأ | الرد |
+|---|---|
+| حقل ناقص | 422 |
+| إيميل أو كلمة سر غلط | 401 `Invalid login credentials` |
+| الحساب موقوف | 403 `Account disabled` |
+| الدور مش لهذا التطبيق | 403 `Not allowed in this app` |
+| أكثر من 5 محاولات في الدقيقة | 429 `Too Many Attempts.` مع `Retry-After` |
+
+- حد الـ 5 محاولات **لكل IP**، ويحسب الناجحة والفاشلة، و**مشترك** بين الرابطين.
+- **توكن واحد لكل تطبيق**: دخول جديد يمسح التوكن القديم لنفس التطبيق.
+- الإيميل **يفرّق بين الحروف الكبيرة والصغيرة** (مقصود، شوف [013](../problems/013-email-case-sensitive.md)).
+- التوكن **ما ينتهيش** بالوقت (`expiration => null`).
+
+### `POST .../logout`
+بدون body. يمسح **التوكن الحالي** بس.
+```json
+{ "message": "Logged out successfully" }
+```
+
+## 6. المستخدمين (React)
+
+### `GET /api/react/users?page=2`
+20 في الصفحة، مرتبين بالـ `id`. المشرف يرجعله المفتشين بس.
+```json
+{
+  "current_page": 1,
+  "data": [ { "id": 2, "name": "...", "email": "...", "role": "inspector" } ],
+  "last_page": 3,
+  "per_page": 20,
+  "total": 45,
+  "next_page_url": "...?page=2",
+  "prev_page_url": null
+}
+```
+فيه حقول ثانية: `from` و`to` و`path` و`links` و`first_page_url` و`last_page_url`.
+
+### `GET /api/react/users/{id}`
+**200** حساب واحد. الأخطاء: 403 (مشرف يطلب مشرف أو أدمن)، 404.
+
+> ⚠️ لو الـ `{id}` مش رقم (`abc`) يطلع **500** على PostgreSQL. شوف [المشكلة 015](../problems/015-non-numeric-user-id.md).
+
+`last_login_at` هنا شكلها `"2026-11-30 19:41:37"`، وفي رد الـ login شكلها ISO.
+
+### `POST /api/react/registerInspector` و `registerSupervisor`
+| الحقل | القاعدة |
+|---|---|
+| `name` | مطلوب، نص، أقصاه 255 |
+| `email` | مطلوب، إيميل، أقصاه 255، مش مكرر |
+| `password` | مطلوب، 8 حروف على الأقل |
+
+الـ `role` **يحدده الرابط**. لو بعثت `role` في الـ body يتجاهله.
+
+**201**
+```json
+{ "id": 5, "name": "...", "email": "...", "role": "inspector", "created_at": "...", "updated_at": "..." }
+```
+الأخطاء: 403 (مش أدمن)، 422.
+
+### `PATCH /api/react/users/{id}`
+كل الحقول اختيارية. تبعث اللي تبي تغيّره بس.
+
+| الحقل | القاعدة |
+|---|---|
+| `name` | نص، أقصاه 255 |
+| `email` | إيميل، مش مكرر (إلا صاحب الحساب) |
+| `password` | 8 حروف على الأقل |
+| `is_active` | `true` / `false` / `1` / `0` |
+| `must_change_password` | `true` / `false` / `1` / `0` |
+| `role` | **ممنوع** (422) |
+
+- **200** الحساب بعد التعديل.
+- تغيير كلمة السر أو إيقاف الحساب **يمسح كل توكناته** (حتى توكن الأدمن لو غيّر كلمة سره).
+- الأدمن ما يقدرش يوقّف روحه: 403 `You cannot disable your own account`.
+- الأخطاء: 403، 404، 422.
+
+### `DELETE /api/react/users/{id}`
+**204** بدون body، ويمسح توكناته. الأدمن ما يمسحش روحه (403). الأخطاء: 403، 404.
+
+> ⚠️ لو المستخدم عنده صف في `employees` يطلع **500**. شوف [المشكلة 014](../problems/014-delete-user-with-employee.md).
+
+## 7. شكل الأخطاء
+```json
+{ "message": "The email has already been taken.",
+  "errors": { "email": ["The email has already been taken."] } }
+```
+`errors` تجي مع 422 بس. باقي الأخطاء فيها `message`.
+
+## 8. أول أدمن
+ما فيش رابط يعمل أدمن. أول واحد ينعمل من `tinker`:
+```powershell
+php artisan tinker
+```
+```php
+$u = new App\Models\User(['name' => 'Admin', 'email' => 'admin@example.com', 'password' => 'choose-a-password']);
+$u->role = 'admin';
+$u->save();
+```
+> ⚠️ `.env` يأشر على داتا بيس السيرفر، فالأمر هذا **يكتب فيها**.
+
+## 9. لسه ما اندارش
+| الحاجة | الملاحظة |
+|---|---|
+| `GET /me` | التطبيق ما يقدرش يجيب بيانات صاحب التوكن |
+| تغيير المستخدم لكلمة سره | توا الأدمن بس يغيّرها |
+| فرض `must_change_password` | القيمة تنحفظ، وما فيش شي يفرضها |
+| انتهاء صلاحية التوكن | `config/sanctum.php` |
+| المشرف يشوف مفتشينه بس | مقترح في [17-supervisor-policy.html](17-supervisor-policy.html) |
+
+## 10. أوامر تنفع
+```powershell
+php artisan route:list -v
+```
+`Route::apiResource('users', ...)` يولّد روابط `index` و`store` و`show` و`update` و`destroy`، و`only([...])` تختار منها.

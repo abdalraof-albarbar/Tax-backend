@@ -1,9 +1,19 @@
 <?php
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
+
 use App\Http\Controllers\UserController;
-Route::apiResource("/users",UserController::class);
-Route::post('/login', [UserController::class, 'login']);
- Route::middleware('auth:sanctum')->group(function () {
-   Route::post('/logout', [UserController::class, 'logout']);
- });
+use Illuminate\Support\Facades\Route;
+
+Route::post('/login', [UserController::class, 'loginSupervisor'])->middleware('throttle:5,1');
+
+// المشاهدة: المشرف (المفتشين بس) والأدمن
+Route::middleware(['auth:sanctum', 'role:supervisor,admin'])->group(function () {
+    Route::post('/logout', [UserController::class, 'logout']);
+    Route::apiResource('users', UserController::class)->only(['index', 'show']);
+});
+
+// الإضافة والتعديل والمسح: الأدمن بس
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+    Route::post('/registerSupervisor', [UserController::class, 'registerSupervisor']);
+    Route::post('/registerInspector', [UserController::class, 'registerInspector']);
+    Route::apiResource('users', UserController::class)->only(['update', 'destroy']);
+});

@@ -7,7 +7,7 @@
 |---|---|---|
 | 1 | [01-project-setup.md](01-project-setup.md) | PHP 8.5، الـ PATH، composer، Docker |
 | 2 | [02-project-structure.md](02-project-structure.md) | هيكلية مشروع Laravel |
-| 3 | [03-routes.md](03-routes.md) | الـ routes وتقسيمها على Flutter وReact |
+| 3 | [03-routes.md](03-routes.md) | مرجع الـ API: كل الروابط، مين يستعملها، الطلب والرد والأخطاء |
 | 4 | [04-models.md](04-models.md) | الـ Models: fillable وhidden وcasts والتوكنز |
 | 5 | [05-migrations.md](05-migrations.md) | الـ migrations: الإنشاء والتعديل والأوامر |
 | 6 | [06-database-schema.md](06-database-schema.md) | الجداول حسب الـ ERD |
@@ -21,6 +21,9 @@
 | 14 | [14-middleware.html](14-middleware.html) | الـ middleware خطوة بخطوة: شرح متحرك لكل سطر، كيف تربطه، رحلة الطلب، ومحاكي لفصل التطبيقين |
 | 15 | [15-closure.html](15-closure.html) | الـ Closure بالرسم والأنيميشن: سطر سطر، تتبّع التنفيذ، `use`، `fn`، و`$next` |
 | 16 | [16-role-kernel.html](16-role-kernel.html) | من `role` لين `handle`: ماكينة تفاعلية تبيّن `Kernel.php` ومين يعبّي المعاملات |
+| 17 | [17-supervisor-policy.html](17-supervisor-policy.html) | المشرف يشوف مفتشينه بس: محاكي، `UserPolicy`، والـ diff (مقترح، مش مطبّق) |
+| 18 | [18-users-status.html](18-users-status.html) | شن اتنفذ وشن لا، الـ pagination بالرسم، «مفتشيني»، وإيقاف الأدمن لروحه |
+| 19 | [19-problems-explained.html](19-problems-explained.html) | المشاكل 012 و014 و015 بالتفصيل: أرقام الردود، الرسم، كيف تشوفها وكيف تتصلح |
 | - | [auth.html](auth.html) | صفحة شرح الـ auth كاملة (Flutter وReact) |
 
 ورسمة الـ ERD موجودة في [tax-erd.pdf](tax-erd.pdf).
