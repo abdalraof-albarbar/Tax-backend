@@ -1,6 +1,6 @@
 # 011: اسم ملف الـ middleware بحروف صغيرة
 
-الحالة: ⏳ مفتوحة · الخطورة: متوسطة · الملف: `app/Http/Middleware/ensurerole.php`
+الحالة: ✅ محلولة · الخطورة: متوسطة · الملف: `app/Http/Middleware/ensurerole.php`
 
 ## شن المشكلة
 الملف والـ class اسمهم `ensurerole`، والمتعارف عليه `EnsureRole` (PascalCase).
@@ -19,3 +19,4 @@ php artisan make:middleware EnsureRole
 ```
 
 ## الحل (تكتبه لما تصلّحها)
+انعمل الملف من جديد باسم `app/Http/Middleware/EnsureRole.php`.

@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>من role إلى handle</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg:#eef2f4; --surface:#fff; --ink:#13212c; --muted:#566572; --line:#d5dde3;
+  --brass:#a86b12; --brass-soft:#f6ead3; --teal:#0f7a64; --teal-soft:#dcf1ea;
+  --red:#b42318; --red-soft:#fbe4e1; --blue:#2a5f9e; --blue-soft:#e1ebf7;
+  --code-bg:#13212c; --code-fg:#dfe7ec; --code-dim:#7f95a6; --code-on:#33475a;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg:#0e161c; --surface:#16222b; --ink:#e3eaef; --muted:#93a3af; --line:#2a3a46;
+  --brass:#e0a345; --brass-soft:#3a2c14; --teal:#3fc39f; --teal-soft:#12352c;
+  --red:#f07a6c; --red-soft:#3d1b18; --blue:#7fb0ea; --blue-soft:#172b42;
+  --code-bg:#0a1116; --code-on:#223443; color-scheme:dark; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif; font-size:17px; line-height:1.85; }
+main { max-width:900px; margin:0 auto; padding:28px 16px 80px; display:flex; flex-direction:column; gap:48px; }
+h1,h2 { font-family:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif; font-weight:600; margin:0; text-wrap:balance; }
+h1 { font-size:clamp(1.8rem,5vw,2.7rem); line-height:1.35; direction:rtl; }
+h2 { font-size:1.5rem; }
+p { margin:0; }
+section { display:flex; flex-direction:column; gap:14px; }
+.lead { color:var(--muted); max-width:64ch; }
+code, .mono { font-family:"JetBrains Mono",Consolas,monospace; direction:ltr; unicode-bidi:isolate; }
+code { font-size:.84em; background:var(--brass-soft); padding:1px 6px; border-radius:5px; }
+pre { margin:0; direction:ltr; text-align:left; background:var(--code-bg); color:var(--code-fg); font-family:"JetBrains Mono",Consolas,monospace; font-size:.8rem; line-height:1.8; padding:14px 16px; border-radius:12px; overflow-x:auto; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:18px 20px; display:flex; flex-direction:column; gap:16px; }
+.two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; }
+.two > * { min-width:0; }
+.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.row > b { width:100%; font-size:.85rem; color:var(--muted); font-weight:500; }
+button { font:inherit; cursor:pointer; color:inherit; }
+button:focus-visible { outline:2px solid var(--brass); outline-offset:2px; }
+button:disabled { opacity:.4; cursor:default; }
+.chip { font-size:.86rem; padding:5px 13px; border-radius:999px; border:1px solid var(--line); background:var(--surface); }
+.chip.mono { font-size:.76rem; }
+.chip[aria-pressed="true"] { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+.btn { font-size:.95rem; padding:7px 18px; border-radius:10px; border:1px solid var(--line); background:var(--surface); }
+.btn.primary { background:var(--brass); border-color:var(--brass); color:#fff; min-width:104px; }
+.note { border:1px solid var(--brass); background:var(--brass-soft); border-radius:12px; padding:12px 16px; }
+
+/* analogy */
+.contact { border:1px solid var(--line); background:var(--surface); border-radius:14px; overflow:hidden; }
+.contact > b { display:block; padding:8px 14px; background:var(--bg); font-weight:600; }
+.contact div { display:flex; justify-content:space-between; gap:10px; direction:ltr; padding:8px 14px; border-top:1px solid var(--line); font-family:"JetBrains Mono",Consolas,monospace; font-size:.8rem; flex-wrap:wrap; }
+.contact div.hi { background:var(--brass-soft); }
+.contact span[dir="rtl"] { font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif; font-size:.95rem; }
+
+/* machine */
+.trail { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+.trail button { border:0; background:transparent; padding:0; display:flex; flex-direction:column; gap:4px; align-items:center; font-size:.72rem; color:var(--muted); line-height:1.4; }
+.trail i { display:block; width:100%; height:7px; border-radius:4px; background:var(--line); transition:background .3s; }
+.trail button.done i { background:var(--brass-soft); } .trail button.cur i { background:var(--brass); } .trail button.cur { color:var(--ink); font-weight:600; }
+.codebox { direction:ltr; background:var(--code-bg); color:var(--code-fg); border-radius:12px; padding:10px 0; overflow-x:auto; }
+.cl { font-family:"JetBrains Mono",Consolas,monospace; font-size:.76rem; line-height:2; padding:0 14px; white-space:pre; text-align:left; border-left:3px solid transparent; min-width:max-content; opacity:.5; transition:opacity .3s, background .3s; }
+.cl.on { opacity:1; background:var(--code-on); border-left-color:#e0a345; }
+.stage { border:2px dashed var(--line); border-radius:16px; min-height:290px; padding:20px 14px; display:flex; flex-direction:column; gap:16px; align-items:center; justify-content:center; text-align:center; }
+.stage h3 { margin:0; font-size:1.15rem; font-weight:600; }
+.anim > * { animation:rise .45s ease-out backwards; }
+.anim > *:nth-child(2) { animation-delay:.15s; } .anim > *:nth-child(3) { animation-delay:.35s; } .anim > *:nth-child(4) { animation-delay:.55s; }
+@keyframes rise { from { opacity:0; transform:translateY(12px); } }
+.line { direction:ltr; display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:stretch; max-width:100%; }
+.tag { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border-radius:12px; padding:10px 16px; border:2px solid var(--line); background:var(--surface); max-width:100%; }
+.tag span { font-family:"JetBrains Mono",Consolas,monospace; font-size:1rem; overflow-wrap:anywhere; }
+.tag small { font-size:.74rem; color:var(--muted); direction:rtl; }
+.tag.name { border-color:var(--blue); background:var(--blue-soft); }
+.tag.par { border-color:var(--brass); background:var(--brass-soft); }
+.tag.auto { border-color:var(--line); background:var(--bg); }
+.tag.good { border-color:var(--teal); background:var(--teal-soft); }
+.tag.bad { border-color:var(--red); background:var(--red-soft); }
+.arrow { font-size:1.6rem; color:var(--brass); line-height:1; }
+.dict { direction:ltr; width:min(100%,520px); border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--surface); font-family:"JetBrains Mono",Consolas,monospace; font-size:.76rem; }
+.dict div { display:grid; grid-template-columns:80px minmax(0,1fr); gap:8px; padding:7px 12px; border-top:1px solid var(--line); text-align:left; overflow-wrap:anywhere; }
+.dict div:first-child { border-top:0; background:var(--bg); color:var(--muted); }
+.dict div.hit { background:var(--brass-soft); animation:blink 1s ease-out 2; }
+@keyframes blink { 50% { box-shadow:inset 0 0 0 3px var(--brass); } }
+.control { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; }
+.explain { background:var(--bg); border-right:4px solid var(--brass); border-radius:10px; padding:12px 16px; min-height:4.5em; }
+.eval { direction:ltr; display:flex; flex-direction:column; gap:6px; width:min(100%,560px); text-align:left; }
+.eval div { font-family:"JetBrains Mono",Consolas,monospace; font-size:.78rem; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:7px 12px; overflow-wrap:anywhere; animation:rise .45s ease-out backwards; }
+.eval div:nth-child(2) { animation-delay:.35s; } .eval div:nth-child(3) { animation-delay:.7s; } .eval div:nth-child(4) { animation-delay:1.05s; }
+
+.slots { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.slot { background:var(--surface); border:2px solid var(--line); border-radius:14px; padding:14px; text-align:center; display:flex; flex-direction:column; gap:6px; }
+.slot.mine { border-color:var(--brass); background:var(--brass-soft); }
+.scroll { overflow-x:auto; background:var(--surface); border:1px solid var(--line); border-radius:12px; }
+table { border-collapse:collapse; width:100%; font-size:.9rem; }
+th,td { padding:9px 12px; border-bottom:1px solid var(--line); text-align:right; vertical-align:top; }
+th { color:var(--muted); font-weight:500; background:var(--bg); }
+tr:last-child td { border-bottom:0; }
+ol { margin:0; padding-inline-start:22px; display:flex; flex-direction:column; gap:10px; }
+.answer { min-height:1.8em; font-weight:600; }
+.answer.yes { color:var(--teal); } .answer.no { color:var(--red); }
+@media (max-width:700px) { .two, .slots { grid-template-columns:minmax(0,1fr); } .trail span { display:none; } }
+@media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<main>
+
+<header style="display:flex;flex-direction:column;gap:10px">
+  <h1>من كلمة <code>role</code> لين دالة <code>handle</code></h1>
+  <p class="lead">سؤال واحد بس نجاوبوا عليه هنا: انت تكتب <code>'role:supervisor,admin'</code> على الرابط، فمين ينادي <code>handle</code>؟ ومن وين تجي القيم اللي فيها؟</p>
+  <p class="note">الجواب في سطر: <b>Laravel</b> يقرا النص، يدوّر على الاسم في <code>Kernel.php</code>، وينادي <code>handle</code> <b>بروحه</b>.</p>
+</header>
+
+<section>
+  <h2>1. فكرة Kernel.php: دفتر تلفون</h2>
+  <p class="lead">في تلفونك تضغط «ماما»، والتلفون يعرف الرقم. في Laravel تكتب <code>role</code>، وهو يعرف الـ class.</p>
+  <div class="two">
+    <div class="contact"><b>جهات الاتصال</b>
+      <div><span dir="rtl">ماما</span><span>091-xxx-1111</span></div>
+      <div class="hi"><span dir="rtl">بابا</span><span>092-xxx-2222</span></div>
+      <div><span dir="rtl">الشغل</span><span>021-xxx-3333</span></div>
+    </div>
+    <div class="contact"><b>Kernel.php ($routeMiddleware)</b>
+      <div><span>'auth'</span><span>Authenticate::class</span></div>
+      <div class="hi"><span>'role'</span><span>EnsureRole::class</span></div>
+      <div><span>'throttle'</span><span>ThrottleRequests::class</span></div>
+    </div>
+  </div>
+  <p>الاسم <code>role</code> <b>انت اخترته</b>. و<code>Kernel.php</code> ما ينفذش أي فحص، هو <b>قائمة بس</b>.</p>
+</section>
+
+<section>
+  <h2>2. الماكينة: خطوة بخطوة</h2>
+  <p class="lead">اختار شن كتبت ومين يبعت الطلب، وبعدين اضغط <b>تشغيل</b> أو <b>التالي</b>. السطر المضوّي هو اللي Laravel ينفذ فيه توا.</p>
+  <div class="card">
+    <div class="row" id="routes"><b>شن كتبت على الرابط</b></div>
+    <div class="row" id="regs"><b>سجّلت role في Kernel.php؟</b></div>
+    <div class="row" id="users"><b>مين يبعت الطلب</b></div>
+    <div class="trail" id="trail"></div>
+    <div class="stage" id="stage" aria-live="polite"></div>
+    <div class="explain" id="explain" aria-live="polite"></div>
+    <div class="control"><button class="btn" id="prev" type="button">السابق</button><button class="btn primary" id="play" type="button">تشغيل</button><button class="btn" id="next" type="button">التالي</button></div>
+    <p class="lead">نسخة <b>مبسّطة</b> من اللي Laravel يديره بالداخل. انت ما تكتبش الأسطر هذي:</p>
+    <div class="codebox" id="code"></div>
+  </div>
+</section>
+
+<section>
+  <h2>3. مين يعبّي معاملات handle؟</h2>
+  <pre>public function handle(Request $request, Closure $next, string ...$roles)</pre>
+  <div class="slots">
+    <div class="slot"><code>$request</code><b>Laravel يعبّيه</b><span>الطلب اللي جا من Postman أو التطبيق.</span></div>
+    <div class="slot"><code>$next</code><b>Laravel يعبّيه</b><span>«باقي الطريق»: لو ناديتها يوصل الطلب للكنترولر.</span></div>
+    <div class="slot mine"><code>...$roles</code><b>انت تعبّيه</b><span>اللي تكتبه بعد <code>:</code> على الرابط.</span></div>
+  </div>
+  <p>عشان هذا على الرابط تكتب <b>الأدوار بس</b>. الأولين يجوا بروحهم.</p>
+</section>
+
+<section>
+  <h2>4. ملفاتك الثلاثة مع بعض</h2>
+  <div class="scroll"><table>
+    <tr><th>الملف</th><th>شن تكتب فيه</th><th>وظيفته</th></tr>
+    <tr><td><code>EnsureRole.php</code></td><td>دالة <code>handle</code></td><td><b>الفحص نفسه</b> (كتبته انت ✓)</td></tr>
+    <tr><td><code>Kernel.php</code></td><td><code>'role' =&gt; ...EnsureRole::class</code></td><td><b>يعطيه اسم</b></td></tr>
+    <tr><td><code>react.php</code></td><td><code>'role:supervisor,admin'</code></td><td><b>وين يشتغل</b> ولمين يسمح</td></tr>
+  </table></div>
+  <pre>// app/Http/Kernel.php  ← inside $routeMiddleware
+'role' => \App\Http\Middleware\EnsureRole::class,
+
+// routes/react.php
+Route::apiResource('users', UserController::class)
+    ->middleware(['auth:sanctum', 'role:supervisor,admin']);</pre>
+  <p class="lead"><code>auth:sanctum</code> لازم يجي <b>قبل</b> <code>role</code>، لأنه هو اللي يعرف مين المستخدم.</p>
+</section>
+
+<section>
+  <h2>5. شوف handle وهي تتنادى</h2>
+  <div class="card"><ol>
+    <li>اكتب السطرين اللي فوق في <code>Kernel.php</code> و<code>react.php</code>.</li>
+    <li>حط <b>مؤقتاً</b> أول سطر داخل <code>handle</code>:
+      <pre>dd($request->path(), $roles);</pre></li>
+    <li>من Postman ابعت <code>GET /api/react/users</code> بتوكن، ومعاه <code>Accept: application/json</code>.</li>
+    <li>في تبويب <b>Preview</b> بتشوف <code>api/react/users</code> و<code>['supervisor', 'admin']</code>. يعني Laravel نادى دالتك.</li>
+    <li><b>امسح سطر <code>dd</code></b>، لأنه يوقّف كل طلب.</li>
+  </ol></div>
+</section>
+
+<section>
+  <h2>6. تأكد أنك فهمت</h2>
+  <div id="quiz" style="display:flex;flex-direction:column;gap:14px"></div>
+</section>
+
+</main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function rich(s) { return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>"); }
+
+  var ROUTES = ["role:supervisor,admin", "role:admin", "role:inspector", "role"];
+  var REGS = [{ v: true, t: "ايه، مسجّل" }, { v: false, t: "لا، نسيته" }];
+  var USERS = [{ n: "Ali", role: "inspector", t: "Ali · مفتش" }, { n: "Sara", role: "supervisor", t: "Sara · مشرف" }, { n: "Omar", role: "admin", t: "Omar · أدمن" }];
+  var NAMES = ["كتبت", "قص :", "الدفتر", "قص ,", "الخانات", "النداء", "الفحص"];
+  var CODE = [
+    "$string = 'ROUTE';                      // from your route",
+    "[$name, $text] = array_pad(explode(':', $string, 2), 2, null);",
+    "$class  = $dictionary[$name] ?? $name;  // Kernel.php",
+    "$params = $text ? explode(',', $text) : [];",
+    "// handle($request, $next, ...$roles)",
+    "(new $class)->handle($request, $next, ...$params);",
+    "// now YOUR code in EnsureRole runs"
+  ];
+  var sel = { r: 0, reg: true, u: 0 }, at = 0, timer = null;
+
+  function parts() { var p = ROUTES[sel.r].split(":"); return { name: p[0], text: p[1] || null, roles: p[1] ? p[1].split(",") : [] }; }
+  function tag(cls, big, small) { return '<div class="tag ' + cls + '"><span>' + esc(big) + "</span>" + (small ? "<small>" + small + "</small>" : "") + "</div>"; }
+  function list(a) { return "[" + a.map(function (x) { return "'" + x + "'"; }).join(", ") + "]"; }
+  function last() { return sel.reg ? NAMES.length - 1 : 2; }
+
+  function view(i) {
+    var p = parts(), u = USERS[sel.u], str = ROUTES[sel.r];
+    if (i === 0) return {
+      h: "انت كتبت نص على الرابط",
+      body: '<div class="line">' + tag("name", p.name, "اسم الـ middleware") + (p.text ? tag("auto", ":", "فاصل") + tag("par", p.text, "المعاملات") : "") + "</div>",
+      say: "هذا **مجرد نص** مكتوب في `react.php`. لسا ما صار شي. لما يجي طلب على الرابط، Laravel يقراه."
+    };
+    if (i === 1) return {
+      h: "يقصّه عند النقطتين",
+      body: '<div class="line">' + tag("name", "$name = '" + p.name + "'", "قبل :") + tag("par", p.text ? "$text = '" + p.text + "'" : "$text = null", "بعد :") + "</div>",
+      say: p.text ? "اللي قبل `:` هو **الاسم**، واللي بعدها **كلامك انت** للـ middleware." : "ما كتبتش `:`، فما فيش معاملات."
+    };
+    if (i === 2) {
+      var rows = '<div class="dict"><div><span>name</span><span>class</span></div><div><span>auth</span><span>App\\Http\\Middleware\\Authenticate</span></div>' +
+        (sel.reg ? '<div class="hit"><span>role</span><span>App\\Http\\Middleware\\EnsureRole</span></div>' : "") +
+        "<div><span>throttle</span><span>Illuminate\\Routing\\Middleware\\ThrottleRequests</span></div></div>";
+      return sel.reg ? {
+        h: "يدوّر على role في دفتر Kernel.php",
+        body: rows + '<div class="line">' + tag("good", "$class = EnsureRole", "لقاه") + "</div>",
+        say: "لقى السطر `'role'`، فعرف أن المقصود **class اسمه `EnsureRole`**. هذي كل وظيفة `Kernel.php`."
+      } : {
+        h: "يدوّر على role في الدفتر… وما يلقاهش",
+        body: rows + '<div class="line">' + tag("bad", "Target class [role] does not exist.", "خطأ 500") + "</div>",
+        say: "الاسم مش مسجّل، فـ Laravel يحسب `role` اسم class، وما يلقاهش. **وقف هنا**، و`handle` ما تتنادىش."
+      };
+    }
+    if (i === 3) return {
+      h: "يقص المعاملات عند الفاصلة",
+      body: '<div class="line">' + tag("par", p.text ? "'" + p.text + "'" : "null", "نص واحد") + '</div><div class="arrow">↓</div><div class="line">' +
+        (p.roles.length ? p.roles.map(function (r) { return tag("par", "'" + r + "'", "عنصر"); }).join("") : tag("bad", "[]", "قائمة فاضية")) + "</div>",
+      say: "`$params = " + list(p.roles) + "`." + (p.roles.length ? "" : " قائمة فاضية يعني **ولا دور مسموح**.")
+    };
+    if (i === 4) return {
+      h: "يجهّز خانات handle",
+      body: '<div class="line">' + tag("auto", "$request", "Laravel: الطلب") + tag("auto", "$next", "Laravel: باقي الطريق") + tag("par", "$roles = " + list(p.roles), "انت: من الرابط") + "</div>",
+      say: "الخانتين الأولين Laravel يعبّيهم **بروحه** مع كل طلب. الخانة الثالثة جاية من **النص اللي كتبته**."
+    };
+    if (i === 5) return {
+      h: "Laravel ينادي دالتك",
+      body: '<div class="line">' + tag("name", "new EnsureRole", "يعمل object") + '</div><div class="arrow">↓</div><div class="line">' + tag("good", "->handle($request, $next" + p.roles.map(function (r) { return ", '" + r + "'"; }).join("") + ")", "النداء الفعلي") + "</div>",
+      say: "**هنا تتنادى `handle`.** انت ما كتبتش السطر هذا في أي مكان، Laravel يديره في ملف اسمه `Pipeline.php`. والـ `...$roles` يلمّ اللي بعد `$next` في array."
+    };
+    var found = p.roles.indexOf(u.role) !== -1;
+    return {
+      h: "دالتك تفحص: " + u.n,
+      body: '<div class="eval"><div>$user->role = \'' + u.role + "'      $user->is_active = true</div><div>in_array('" + u.role + "', " + list(p.roles) + ", true)  →  " + found + "</div><div>! true || ! " + found + "  →  " + (!found) + "</div><div>" + (found ? "return $next($request);" : "return 403;") + '</div></div><div class="line">' +
+        (found ? tag("good", "200 Controller", "يعدّي") : tag("bad", "403 Forbidden", "ممنوع")) + "</div>",
+      say: found ? "الدور `" + u.role + "` **موجود** في القائمة، فالشرط غلط، وما يدخلش `if`. ينادي `$next` ويوصل للكنترولر."
+        : "الدور `" + u.role + "` **مش موجود** في القائمة، فالشرط صح، ويرجّع 403. الكنترولر ما يشتغلش."
+    };
+  }
+
+  function show(i) {
+    at = Math.min(i, last());
+    var v = view(at);
+    var st = $("stage");
+    st.classList.remove("anim"); st.innerHTML = "<h3>" + esc(v.h) + "</h3>" + v.body; void st.offsetWidth; st.classList.add("anim");
+    $("explain").innerHTML = rich(v.say);
+    Array.prototype.forEach.call($("trail").children, function (b, n) { b.className = n === at ? "cur" : n < at ? "done" : ""; b.disabled = n > last(); });
+    Array.prototype.forEach.call($("code").children, function (d, n) { d.className = "cl" + (n === at ? " on" : ""); d.textContent = CODE[n].replace("ROUTE", ROUTES[sel.r]); });
+    $("prev").disabled = at === 0; $("next").disabled = at === last();
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } $("play").textContent = "تشغيل"; }
+  $("play").onclick = function () {
+    if (timer) { stop(); return; }
+    show(at >= last() ? 0 : at);
+    $("play").textContent = "إيقاف";
+    timer = setInterval(function () { if (at >= last()) { stop(); return; } show(at + 1); }, 3600);
+  };
+  $("next").onclick = function () { stop(); show(at + 1); };
+  $("prev").onclick = function () { stop(); show(Math.max(0, at - 1)); };
+
+  function chips(box, items, label, mono, pick, isOn) {
+    items.forEach(function (it, n) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "chip" + (mono ? " mono" : ""); b.textContent = label(it);
+      b.onclick = function () {
+        stop(); pick(it, n);
+        Array.prototype.forEach.call($(box).querySelectorAll(".chip"), function (c, k) { c.setAttribute("aria-pressed", k === n ? "true" : "false"); });
+        show(box === "users" ? (sel.reg ? NAMES.length - 1 : at) : box === "regs" && !sel.reg ? 2 : 0);
+      };
+      b.setAttribute("aria-pressed", isOn(it, n) ? "true" : "false");
+      $(box).appendChild(b);
+    });
+  }
+  chips("routes", ROUTES, function (r) { return "'" + r + "'"; }, true, function (it, n) { sel.r = n; }, function (it, n) { return n === 0; });
+  chips("regs", REGS, function (r) { return r.t; }, false, function (it) { sel.reg = it.v; }, function (it) { return it.v; });
+  chips("users", USERS, function (u) { return u.t; }, false, function (it, n) { sel.u = n; }, function (it, n) { return n === 0; });
+  NAMES.forEach(function (n, i) {
+    var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "خطوة " + (i + 1) + ": " + n);
+    b.innerHTML = "<i></i><span>" + n + "</span>"; b.onclick = function () { stop(); show(i); }; $("trail").appendChild(b);
+  });
+  CODE.forEach(function () { var d = document.createElement("div"); $("code").appendChild(d); });
+  show(0);
+
+  var QUIZ = [
+    { q: "مين ينادي handle؟", opts: ["انت من الكنترولر", "Laravel", "تطبيق Flutter"], right: 1, why: "Laravel يناديها لما يجي طلب على route فيه `role`." },
+    { q: "مع 'role:admin'، شن قيمة $roles؟", opts: ["'admin' كنص", "['admin']", "[]"], right: 1, why: "`...$roles` يلمّها في array حتى لو عنصر واحد." },
+    { q: "نسيت تسجّل role في Kernel.php. شن يصير؟", opts: ["الكل يعدّي", "403", "خطأ Target class [role] does not exist"], right: 2, why: "Laravel ما يعرفش الاسم." }
+  ];
+  QUIZ.forEach(function (z, i) {
+    var d = document.createElement("div"); d.className = "card";
+    d.innerHTML = "<b>" + (i + 1) + ". " + esc(z.q) + '</b><div class="row"></div><div class="answer" aria-live="polite"></div>';
+    z.opts.forEach(function (o, n) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = o;
+      b.onclick = function () {
+        var a = d.querySelector(".answer"), ok = n === z.right;
+        a.className = "answer " + (ok ? "yes" : "no");
+        a.innerHTML = ok ? "✓ صح. " + rich(z.why) : "✗ لا، جرّب مرة ثانية.";
+        Array.prototype.forEach.call(d.querySelectorAll(".chip"), function (c, k) { c.setAttribute("aria-pressed", k === n ? "true" : "false"); });
+      };
+      d.querySelector(".row").appendChild(b);
+    });
+    $("quiz").appendChild(d);
+  });
+})();
+</script>
+</body>
+</html>
