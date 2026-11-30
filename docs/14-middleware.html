@@ -3,64 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>الـ middleware والفصل بين التطبيقين</title>
+<title>الـ middleware خطوة بخطوة</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 :root {
   --bg:#eef2f4; --surface:#fff; --ink:#13212c; --muted:#566572; --line:#d5dde3;
   --brass:#a86b12; --brass-soft:#f6ead3; --teal:#0f7a64; --teal-soft:#dcf1ea;
   --red:#b42318; --red-soft:#fbe4e1; --blue:#2a5f9e; --blue-soft:#e1ebf7;
-  --code-bg:#13212c; --code-fg:#dfe7ec; --code-dim:#8fa4b3; --code-str:#f2c879;
+  --code-bg:#13212c; --code-fg:#dfe7ec; --code-dim:#7f95a6; --code-str:#f2c879; --code-kw:#8cc4ff; --code-var:#9fe0c8; --code-on:#33475a;
 }
 @media (prefers-color-scheme: dark) { :root {
   --bg:#0e161c; --surface:#16222b; --ink:#e3eaef; --muted:#93a3af; --line:#2a3a46;
   --brass:#e0a345; --brass-soft:#3a2c14; --teal:#3fc39f; --teal-soft:#12352c;
   --red:#f07a6c; --red-soft:#3d1b18; --blue:#7fb0ea; --blue-soft:#172b42;
-  --code-bg:#0a1116; color-scheme:dark; } }
+  --code-bg:#0a1116; --code-on:#223443; color-scheme:dark; } }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif; font-size:16px; line-height:1.8; }
-main { max-width:980px; margin:0 auto; padding:28px 16px 64px; display:flex; flex-direction:column; gap:44px; }
+main { max-width:980px; margin:0 auto; padding:28px 16px 80px; display:flex; flex-direction:column; gap:48px; }
 h1,h2 { font-family:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif; font-weight:600; margin:0; text-wrap:balance; }
 h1 { font-size:clamp(1.8rem,5vw,2.8rem); line-height:1.35; }
 h2 { font-size:1.5rem; }
-h3 { font-size:1.05rem; margin:0; font-weight:600; }
+h3 { font-size:1.05rem; margin:6px 0 0; font-weight:600; }
 p { margin:0; }
-section { display:flex; flex-direction:column; gap:14px; }
-.lead { color:var(--muted); max-width:66ch; }
-code { font-family:"JetBrains Mono",Consolas,monospace; font-size:.86em; direction:ltr; unicode-bidi:isolate; background:var(--brass-soft); padding:1px 6px; border-radius:5px; }
+a { color:var(--blue); }
+section { display:flex; flex-direction:column; gap:14px; scroll-margin-top:12px; }
+.lead { color:var(--muted); max-width:68ch; }
+.step { font-size:.8rem; font-weight:600; color:var(--brass); }
+code { font-family:"JetBrains Mono",Consolas,monospace; font-size:.86em; direction:ltr; unicode-bidi:isolate; background:var(--brass-soft); color:var(--ink); padding:1px 6px; border-radius:5px; }
 pre { margin:0; direction:ltr; text-align:left; background:var(--code-bg); color:var(--code-fg); font-family:"JetBrains Mono",Consolas,monospace; font-size:.8rem; line-height:1.7; padding:14px 16px; border-radius:10px; overflow-x:auto; }
-pre .c { color:var(--code-dim); font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif; } pre .s { color:var(--code-str); }
 .card { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px 20px; display:flex; flex-direction:column; gap:14px; }
 .two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; align-items:start; }
 .two > * { min-width:0; }
 .note { border:1px solid var(--brass); background:var(--brass-soft); border-radius:10px; padding:10px 14px; }
+.toc { columns:2; margin:0; padding-inline-start:22px; }
 .scroll { overflow-x:auto; background:var(--surface); border:1px solid var(--line); border-radius:12px; }
 table { border-collapse:collapse; width:100%; font-size:.9rem; }
 th,td { padding:9px 12px; border-bottom:1px solid var(--line); text-align:right; vertical-align:top; }
 th { color:var(--muted); font-weight:500; background:var(--bg); }
 tr:last-child td { border-bottom:0; }
+ol { margin:0; padding-inline-start:22px; }
+button { font:inherit; cursor:pointer; color:inherit; }
+button:focus-visible, .ln:focus-visible { outline:2px solid var(--brass); outline-offset:2px; }
+button:disabled { opacity:.4; cursor:default; }
+.chip { font-size:.86rem; padding:5px 13px; border-radius:999px; border:1px solid var(--line); background:var(--surface); }
+.chip[aria-pressed="true"] { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+.chip.ltr { direction:ltr; font-family:"JetBrains Mono",Consolas,monospace; font-size:.76rem; }
+.btn { font-size:.9rem; padding:6px 15px; border-radius:9px; border:1px solid var(--line); background:var(--surface); }
+.btn.primary { background:var(--brass); border-color:var(--brass); color:#fff; min-width:96px; }
+.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+
+/* line-by-line walkthrough */
+.walk { display:flex; flex-direction:column; gap:10px; }
+.walk .count { font-size:.82rem; color:var(--muted); margin-inline-start:auto; }
+.file { direction:ltr; text-align:left; font-family:"JetBrains Mono",Consolas,monospace; font-size:.76rem; color:var(--muted); }
+.codebox { direction:ltr; background:var(--code-bg); color:var(--code-fg); border-radius:12px; padding:10px 0; overflow-x:auto; }
+.ln { display:flex; gap:12px; padding:0 12px; font-family:"JetBrains Mono",Consolas,monospace; font-size:.79rem; line-height:1.85; cursor:pointer; border-left:3px solid transparent; min-width:max-content; transition:background .25s; }
+.ln:hover { background:color-mix(in srgb, var(--code-on) 55%, transparent); }
+.ln .no { width:22px; text-align:right; color:var(--code-dim); user-select:none; flex:none; }
+.ln .tx { white-space:pre; text-align:left; }
+.ln.seen { border-left-color:var(--code-dim); }
+.ln.on { background:var(--code-on); border-left-color:#e0a345; }
+.ln.on.pass { border-left-color:#3fc39f; } .ln.on.block { border-left-color:#f07a6c; background:#4a2420; }
+.tx .c { color:var(--code-dim); } .tx .s { color:var(--code-str); } .tx .k { color:var(--code-kw); } .tx .v { color:var(--code-var); }
+.ex { direction:rtl; position:sticky; left:0; margin:4px 12px 8px 12px; padding:9px 14px; background:var(--surface); color:var(--ink); border-radius:9px; border-right:4px solid var(--brass); font-size:.93rem; line-height:1.75; max-width:min(100%, 820px); animation:pop .3s ease-out; }
+.ex.pass { border-right-color:var(--teal); } .ex.block { border-right-color:var(--red); }
+@keyframes pop { from { opacity:0; transform:translateY(-5px); } }
+.vars { direction:ltr; display:flex; flex-wrap:wrap; gap:8px; }
+.vars span { font-family:"JetBrains Mono",Consolas,monospace; font-size:.76rem; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:5px 10px; overflow-wrap:anywhere; }
+.vars b { color:var(--brass); font-weight:500; }
 
 /* onion */
 .onion { direction:ltr; font-family:"JetBrains Mono",Consolas,monospace; font-size:.76rem; }
-.ring { border:1.5px solid var(--line); border-radius:12px; padding:8px 10px; text-align:center; }
-.ring > span { display:block; margin-bottom:6px; color:var(--muted); }
-.r1 { background:var(--bg); } .r2 { background:var(--blue-soft); border-color:var(--blue); } .r3 { background:var(--brass-soft); border-color:var(--brass); } .core { background:var(--teal-soft); border-color:var(--teal); padding:14px; }
+.ring { border:2px solid var(--line); border-radius:12px; padding:10px 12px; text-align:center; background:var(--bg); transition:border-color .3s, background .3s, box-shadow .3s; }
+.ring > span { display:block; margin-bottom:8px; color:var(--muted); }
+.ring.lit { border-color:var(--brass); background:var(--brass-soft); box-shadow:0 0 0 4px color-mix(in srgb, var(--brass) 20%, transparent); }
+.core { padding:16px; }
+.log { direction:ltr; text-align:left; margin:0; padding:12px 14px 12px 36px; background:var(--code-bg); color:var(--code-fg); border-radius:10px; font-family:"JetBrains Mono",Consolas,monospace; font-size:.8rem; min-height:200px; }
+.log li { animation:pop .3s ease-out; }
+.dir { font-weight:600; min-height:1.8em; }
 
 /* simulator */
 .pickrow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 .pickrow > b { width:100%; font-size:.85rem; color:var(--muted); font-weight:500; }
-button { font:inherit; cursor:pointer; color:inherit; }
-.chip { font-size:.86rem; padding:5px 13px; border-radius:999px; border:1px solid var(--line); background:var(--surface); }
-.chip[aria-pressed="true"] { background:var(--ink); color:var(--bg); border-color:var(--ink); }
-.chip.ltr { direction:ltr; font-family:"JetBrains Mono",Consolas,monospace; font-size:.76rem; }
-button:focus-visible { outline:2px solid var(--brass); outline-offset:2px; }
-.send { align-self:flex-start; background:var(--brass); color:#fff; border:0; border-radius:9px; padding:8px 20px; }
 .gates { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
 .gate { display:grid; grid-template-columns:38px minmax(0,1fr) auto; gap:12px; align-items:center; padding:10px 12px; border:1.5px solid var(--line); border-radius:11px; background:var(--surface); transition:opacity .25s, border-color .25s, background .25s; }
 .gate + .gate { margin-top:16px; position:relative; }
 .gate + .gate::before { content:""; position:absolute; top:-17px; right:30px; height:16px; border-right:2px dashed var(--line); }
 .gate .ico { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:var(--bg); font-weight:600; }
-.gate .name { font-family:"JetBrains Mono",Consolas,monospace; font-size:.84rem; direction:ltr; unicode-bidi:isolate; display:inline-block; }
+.gate .name { font-family:"JetBrains Mono",Consolas,monospace; font-size:.84rem; direction:ltr; unicode-bidi:isolate; display:inline-block; overflow-wrap:anywhere; }
 .gate .det { font-size:.86rem; color:var(--muted); display:block; }
 .gate .tag { font-size:.8rem; font-weight:600; white-space:nowrap; }
 .gate.pass { border-color:var(--teal); } .gate.pass .ico { background:var(--teal-soft); color:var(--teal); } .gate.pass .tag { color:var(--teal); }
@@ -73,238 +103,634 @@ td.cell { text-align:center; padding:4px; }
 td.cell button { width:100%; border:0; border-radius:7px; padding:6px; font-family:"JetBrains Mono",Consolas,monospace; font-size:.8rem; }
 .c-ok { background:var(--teal-soft); color:var(--teal); } .c-no { background:var(--red-soft); color:var(--red); } .c-bad { background:var(--brass-soft); color:var(--brass); font-weight:600; }
 td.ep { direction:ltr; text-align:left; font-family:"JetBrains Mono",Consolas,monospace; font-size:.76rem; white-space:nowrap; }
-ol { margin:0; padding-inline-start:22px; }
-@media (max-width:720px) { .two { grid-template-columns:minmax(0,1fr); } .gate { grid-template-columns:34px minmax(0,1fr); } .gate .tag { grid-column:2; } }
-@media (prefers-reduced-motion: reduce) { .gate { transition:none; } }
+@media (max-width:720px) { .two { grid-template-columns:minmax(0,1fr); } .toc { columns:1; } .gate { grid-template-columns:34px minmax(0,1fr); } .gate .tag { grid-column:2; } .ex { max-width:calc(100vw - 80px); } }
+@media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
 <main>
 
-<header style="display:flex;flex-direction:column;gap:10px">
-  <h1>الـ middleware والفصل بين التطبيقين</h1>
-  <p class="lead">كل طلب يوصل للسيرفر يمر على بوابات قبل ما يوصل للكنترولر. هنا تشوف كل بوابة شن تفحص، وتجرّب بنفسك مين يعدّي ومين يتوقف.</p>
-  <p class="note">الكود المقترح في الصفحة هذي <b>مش مطبّق في مشروعك</b>. تبديل «كودك الحالي / بعد الـ middleware» في المحاكي محاكاة بس.</p>
+<header style="display:flex;flex-direction:column;gap:12px">
+  <h1>الـ middleware في Laravel، خطوة بخطوة</h1>
+  <p class="lead">من «شن هو» لين «كيف تربطه وتجرّبه». كل صندوق كود فيه أزرار: <b>تشغيل</b> يمشي سطر سطر ويشرح، أو اضغط على أي سطر.</p>
+  <p class="note">الكود المقترح (<code>EnsureRole</code> و<code>AuthController</code> وغيرهم) <b>مش مطبّق في مشروعك</b>. انت اللي تكتبه.</p>
+  <div class="card"><ol class="toc">
+    <li><a href="#s1">شن هو الـ middleware</a></li>
+    <li><a href="#s2">قبل وبعد <code>$next</code></a></li>
+    <li><a href="#s3">middleware موجود عندك</a></li>
+    <li><a href="#s4">اعمل الملف</a></li>
+    <li><a href="#s5">اكتب الفحص</a></li>
+    <li><a href="#s6">اربطه باسم</a></li>
+    <li><a href="#s7">حطه على الـ routes</a></li>
+    <li><a href="#s8">كيف النص يولّي دالة</a></li>
+    <li><a href="#s9">رحلة الطلب داخل Laravel</a></li>
+    <li><a href="#s10">أنواع الـ middleware</a></li>
+    <li><a href="#s11">login والإضافة والـ Policy</a></li>
+    <li><a href="#sim-sec">المحاكي والمصفوفة</a></li>
+    <li><a href="#s13">جرّبه بإيدك</a></li>
+  </ol></div>
 </header>
 
-<section>
-  <h2>1. شن هو الـ middleware</h2>
-  <p class="lead">تخيّله حارس على باب. الطلب يوصله، والحارس عنده خيارين: <b>يمرّره</b> للي بعده، أو <b>يوقّفه</b> ويرد من مكانه. الطلب يدخل من برّا لجوّا، والرد يطلع من نفس الطريق.</p>
-  <div class="two">
-    <div class="onion" aria-label="طبقات الطلب">
-      <div class="ring r1"><span>global middleware</span>
-        <div class="ring r2"><span>auth:sanctum</span>
-          <div class="ring r2"><span>throttle:api · bindings</span>
-            <div class="ring r3"><span>role:supervisor,admin</span>
-              <div class="ring core">Controller</div>
-            </div></div></div></div>
-    </div>
-<pre>public function handle(Request $request,
-                       Closure $next)
+<section id="s1">
+  <span class="step">المفهوم</span>
+  <h2>شن هو الـ middleware</h2>
+  <p>هو <b>class فيه دالة <code>handle</code></b>، تشتغل <b>بين الطلب والكنترولر</b>. تخيّله حارس على باب، والطلب لما يوصله عنده خيارين:</p>
+  <div class="scroll"><table>
+    <tr><th>الخيار</th><th>الكود</th><th>شن يصير</th></tr>
+    <tr><td><b>يمرّر</b></td><td><code>return $next($request);</code></td><td>الطلب يمشي للحارس اللي بعده، وفي الأخير للكنترولر</td></tr>
+    <tr><td><b>يوقّف</b></td><td><code>return response()->json(..., 403);</code></td><td>الرد يرجع من هنا، والكنترولر <b>ما يشتغلش أبداً</b></td></tr>
+  </table></div>
+  <p class="lead">ليش نستعمله؟ باش تكتب الفحص (مسجّل دخول؟ أدمن؟ محاولات ياسر؟) <b>مرة وحدة</b>، وتلصقه على أي route، بدل ما تكرره في كل دالة في الكنترولر.</p>
+</section>
+
+<section id="s2">
+  <span class="step">المفهوم</span>
+  <h2>قبل وبعد <code>$next</code></h2>
+  <p class="lead">الطبقات فوق بعضها زي البصلة. الطلب <b>يدخل</b> من برّا لجوّا، والرد <b>يطلع</b> بالعكس. اللي قبل <code>$next</code> يتنفذ في الدخول، واللي بعده في الخروج.</p>
+  <div class="card">
+<pre>public function handle(Request $request, Closure $next)    // A و B نفس الشكل
 {
-    <span class="c">// 1) قبل الكنترولر: افحص</span>
-    if ( <span class="c">/* ممنوع */</span> ) {
-        <span class="c">// وقّف هنا. الكنترولر ما يشتغلش أبداً</span>
-        return response()->json(..., 403);
-    }
-
-    <span class="c">// 2) مرّر الطلب للي بعده</span>
-    $response = $next($request);
-
-    <span class="c">// 3) بعد الكنترولر: تقدر تعدّل الرد</span>
+    Log::info('A before');            // 1) في الدخول
+    $response = $next($request);      // 2) استنى اللي جوّا يخلصوا
+    Log::info('A after');             // 3) في الخروج
     return $response;
 }</pre>
+    <div class="row"><button class="btn primary" id="oPlay" type="button">تشغيل</button><button class="btn" id="oNext" type="button">خطوة</button><button class="btn" id="oReset" type="button">من الأول</button></div>
+    <p class="dir" id="oDir" aria-live="polite"></p>
+    <div class="two">
+      <div class="onion">
+        <div class="ring" id="rA"><span>Middleware A</span>
+          <div class="ring" id="rB"><span>Middleware B</span>
+            <div class="ring core" id="rC">Controller</div></div></div>
+      </div>
+      <ol class="log" id="oLog"></ol>
+    </div>
   </div>
-  <p><code>$next($request)</code> هو أهم سطر: معناه «عدّي». لو رجّعت رد قبله، الطلب وقف عندك.</p>
+</section>
+
+<section id="s3">
+  <span class="step">من مشروعك</span>
+  <h2>middleware موجود عندك: <code>Authenticate</code></h2>
+  <p class="lead">هذا اللي يشتغل لما تكتب <code>auth:sanctum</code>. ملف حقيقي في <code>app/Http/Middleware</code>.</p>
+  <div class="walk" data-src="w-auth" data-file="app/Http/Middleware/Authenticate.php"></div>
+</section>
+
+<section id="s4">
+  <span class="step">الخطوة 1</span>
+  <h2>اعمل الملف</h2>
+<pre>php artisan make:middleware EnsureRole</pre>
+  <p class="lead">يطلعلك الملف هذا. توا هو يمرّر أي طلب بدون ما يفحص شي.</p>
+  <div class="walk" data-src="w-stub" data-file="app/Http/Middleware/EnsureRole.php (generated)"></div>
+</section>
+
+<section id="s5">
+  <span class="step">الخطوة 2</span>
+  <h2>اكتب الفحص</h2>
+  <p class="lead">اقراه سطر سطر، بعدين اختار شخص وشوف <b>أنهي أسطر تتنفذ</b> وقيمة المتغيّرات. الـ route هنا عليه <code>role:supervisor,admin</code>.</p>
+  <div class="walk" data-src="w-role" data-file="app/Http/Middleware/EnsureRole.php" data-runs="role"></div>
+</section>
+
+<section id="s6">
+  <span class="step">الخطوة 3</span>
+  <h2>اربطه باسم قصير</h2>
+  <p class="lead">Laravel ما يعرفش كلمة <code>role</code>. لازم تقوله الاسم هذا يعني أنهي class.</p>
+  <div class="walk" data-src="w-kernel" data-file="app/Http/Kernel.php"></div>
+</section>
+
+<section id="s7">
+  <span class="step">الخطوة 4</span>
+  <h2>حطه على الـ routes</h2>
+  <p class="lead">هنا ينفصلوا التطبيقين: كل ملف عنده الـ role امتاعه.</p>
+  <h3>react.php: المشرفين والأدمن</h3>
+  <div class="walk" data-src="w-react" data-file="routes/react.php"></div>
+  <h3>flutter.php: المفتشين</h3>
+  <div class="walk" data-src="w-flutter" data-file="routes/flutter.php"></div>
+  <p class="note">الـ prefix (<code>api/flutter</code> و<code>api/react</code>) <b>ترتيب بس، مش أمان</b>. التوكن ما يعرفش انعمل من أنهي رابط، فاللي يمنع المفتش من روابط React هو <code>role</code>.</p>
+</section>
+
+<section id="s8">
+  <span class="step">تحت الغطا</span>
+  <h2>كيف النص <code>'role:supervisor,admin'</code> يولّي دالة</h2>
+  <p class="lead">أولاً Laravel يبدّل <code>role</code> بالـ class اللي سجّلته. بعدين كود الـ <code>Pipeline</code> يقص النص وينادي <code>handle</code>. شغّل «تتبّع» وشوف القيم.</p>
+  <div class="walk" data-src="w-parse" data-file="vendor/.../Pipeline/Pipeline.php (parsePipeString + carry)" data-runs="parse"></div>
+</section>
+
+<section id="s9">
+  <span class="step">تحت الغطا</span>
+  <h2>رحلة الطلب داخل Laravel</h2>
+  <p class="lead">مختصر من الكود الحقيقي في مشروعك (Laravel 13). فيه <b>صفّين حرّاس</b>: واحد عام لكل طلب، وواحد خاص بالـ route.</p>
+  <div class="walk" data-src="w-journey" data-file="index.php → Kernel.php → Router.php" data-runs="journey"></div>
+  <h3>والـ Pipeline نفسه؟</h3>
+  <p class="lead">فكرته في سبعة أسطر: يلف كل middleware حوالين اللي بعده، فيطلع «بصلة» من الدوال.</p>
+  <div class="walk" data-src="w-pipe" data-file="Pipeline (simplified)"></div>
+</section>
+
+<section id="s10">
+  <span class="step">مرجع</span>
+  <h2>أنواع الـ middleware</h2>
+  <div class="scroll"><table>
+    <tr><th>النوع</th><th>وين يتسجّل</th><th>يشتغل على</th><th>مثال</th></tr>
+    <tr><td>Global</td><td><code>$middleware</code></td><td>كل طلب</td><td>CORS، <code>TrimStrings</code></td></tr>
+    <tr><td>Group</td><td><code>$middlewareGroups</code></td><td>مجموعة <code>web</code> أو <code>api</code></td><td><code>throttle:api</code></td></tr>
+    <tr><td>Route (alias)</td><td><code>$routeMiddleware</code></td><td>اللي تحطه عليه بس</td><td><code>role</code>، <code>auth</code></td></tr>
+    <tr><td>بمعاملات</td><td>نفس الـ alias</td><td>بعد <code>:</code> وبفواصل</td><td><code>throttle:5,1</code></td></tr>
+    <tr><td>Terminable</td><td>دالة <code>terminate()</code> في الـ class</td><td>بعد ما ينبعت الرد</td><td>تسجيل مدة الطلب</td></tr>
+  </table></div>
+  <p class="lead">في مشاريع Laravel 11 وما بعده بالهيكل الجديد، التسجيل يكون في <code>bootstrap/app.php</code>. مشروعك بالهيكل القديم، فمكانه <code>Kernel.php</code>.</p>
+</section>
+
+<section id="s11">
+  <span class="step">تكملة الفصل</span>
+  <h2>login والإضافة والـ Policy</h2>
+  <h3>AuthController: مدخلين وكود واحد</h3>
+  <div class="walk" data-src="w-authc" data-file="app/Http/Controllers/AuthController.php"></div>
+  <h3>UserPolicy: مين يدير مين</h3>
+  <p class="lead">الـ middleware يسأل «انت مين؟». الـ Policy يسأل «تقدر تلمس <b>الحساب هذا بالذات</b>؟». اعملها بـ <code>php artisan make:policy UserPolicy --model=User</code>.</p>
+  <div class="walk" data-src="w-policy" data-file="app/Policies/UserPolicy.php"></div>
+  <h3>دوال في UserController (الأدمن بس يضيف مشرفين)</h3>
+  <div class="walk" data-src="w-userc" data-file="app/Http/Controllers/UserController.php (methods)"></div>
 </section>
 
 <section id="sim-sec">
-  <h2>2. جرّب بنفسك</h2>
+  <span class="step">تجربة</span>
+  <h2>المحاكي</h2>
   <div class="card">
     <div class="pickrow" id="modes"><b>الكود</b></div>
     <div class="pickrow" id="eps"><b>الطلب</b></div>
     <div class="pickrow" id="whos"><b>مين يبعت</b></div>
-    <button class="send" id="send" type="button">ابعت الطلب</button>
+    <div class="row"><button class="btn primary" id="send" type="button">ابعت الطلب</button></div>
     <ul class="gates" id="gates"></ul>
     <div class="verdict" id="verdict" aria-live="polite"></div>
   </div>
-</section>
-
-<section>
-  <h2>3. مصفوفة الصلاحيات</h2>
-  <p class="lead">تتبع اختيار «الكود» اللي فوق. <b>أصفر</b> = عدّى والمفروض يترفض. اضغط على أي خانة باش تشوف رحلتها في المحاكي.</p>
+  <h3>مصفوفة الصلاحيات</h3>
+  <p class="lead">تتبع اختيار «الكود» اللي فوق. <b>أصفر</b> = عدّى والمفروض يترفض. اضغط على أي خانة.</p>
   <div class="scroll"><table id="matrix"></table></div>
 </section>
 
-<section>
-  <h2>4. وين Laravel يعرف أنهي middleware يشغّل</h2>
+<section id="s13">
+  <span class="step">بعد ما تكتب الكود</span>
+  <h2>جرّبه بإيدك</h2>
+  <p>تأكد أن الحرّاس ملصوقين على الـ routes:</p>
+<pre>php artisan route:list --path=api -v</pre>
+  <p>بعدين في Postman، ومع كل طلب <code>Accept: application/json</code>:</p>
   <div class="scroll"><table>
-    <tr><th>النوع</th><th>وين مكتوب</th><th>يشتغل على</th></tr>
-    <tr><td>Global</td><td><code>app/Http/Kernel.php → $middleware</code></td><td>كل طلب (CORS، قص المسافات…)</td></tr>
-    <tr><td>Group</td><td><code>$middlewareGroups['api']</code></td><td>كل routes الـ api: <code>throttle:api</code> و<code>SubstituteBindings</code></td></tr>
-    <tr><td>Alias</td><td><code>$routeMiddleware</code></td><td>اللي تطلبه انت على route: <code>auth</code>، <code>throttle</code>، و<code>role</code> بعد ما تضيفه</td></tr>
+    <tr><th>#</th><th>الطلب</th><th>المتوقع</th></tr>
+    <tr><td>1</td><td><code>GET /api/react/users</code> بدون توكن</td><td><code>401</code></td></tr>
+    <tr><td>2</td><td><code>POST /api/react/login</code> ببيانات أدمن</td><td><code>200</code> وتوكن</td></tr>
+    <tr><td>3</td><td><code>GET /api/react/users</code> بتوكن الأدمن</td><td><code>200</code></td></tr>
+    <tr><td>4</td><td><code>POST /api/flutter/login</code> ببيانات مفتش</td><td><code>200</code> وتوكن</td></tr>
+    <tr><td>5</td><td><code>GET /api/react/users</code> بتوكن المفتش</td><td><code>403</code></td></tr>
+    <tr><td>6</td><td><code>POST /api/react/supervisors</code> بتوكن مشرف</td><td><code>403</code></td></tr>
   </table></div>
-  <p>والربط بين الملف والمجموعة في <code>RouteServiceProvider</code>:</p>
-<pre>Route::middleware(<span class="s">'api'</span>)->prefix(<span class="s">'api/flutter'</span>)->group(base_path(<span class="s">'routes/flutter.php'</span>));
-Route::middleware(<span class="s">'api'</span>)->prefix(<span class="s">'api/react'</span>)->group(base_path(<span class="s">'routes/react.php'</span>));</pre>
-  <h3>الترتيب الفعلي في مشروعك (Laravel 13)</h3>
-  <p class="lead">Laravel يعيد ترتيب بعض الـ middleware بروحه، فـ <code>auth:sanctum</code> يشتغل قبل <code>throttle:api</code> حتى لو المجموعة مكتوبة قبله. <code>role</code> يجي بعدهم، فتلقى المستخدم جاهز في <code>$request->user()</code>.</p>
-<pre>Authenticate:sanctum → ThrottleRequests:api → SubstituteBindings → role:... → Controller</pre>
-</section>
-
-<section>
-  <h2>5. كيف تنفصل التطبيقين</h2>
-  <div class="scroll"><table>
-    <tr><th>الطبقة</th><th>شن تعمل</th><th>أمان؟</th></tr>
-    <tr><td>1. الـ prefix<br><code>/api/flutter</code> و<code>/api/react</code></td><td>ترتيب الروابط وكل تطبيق ملفه</td><td><b style="color:var(--red)">لا</b></td></tr>
-    <tr><td>2. فحص الـ role في login</td><td>مين ياخذ توكن من أنهي تطبيق</td><td>جزئي</td></tr>
-    <tr><td>3. <code>role</code> middleware على الـ routes</td><td>يفحص صاحب التوكن في <b>كل طلب</b></td><td><b style="color:var(--teal)">ايه، هذا الحاجز</b></td></tr>
-  </table></div>
-  <p class="note">توكن Sanctum <b>ما يعرفش</b> انعمل من أنهي رابط. مفتش ياخذ توكنه من Flutter ويحطه في طلب على <code>/api/react/users</code>، و<code>auth:sanctum</code> يقول «مستخدم معروف، تفضّل». عشان هذا لازم بوابة ثانية تسأل: «معروف، لكن مسموحلك؟»</p>
-</section>
-
-<section>
-  <h2>6. الكود اللي تكتبه</h2>
-  <h3>أ. اعمل الـ middleware</h3>
-<pre>php artisan make:middleware EnsureRole</pre>
-<pre><span class="c">// app/Http/Middleware/EnsureRole.php</span>
-public function handle(Request $request, Closure $next, string ...$roles)
-{
-    $user = $request->user();               <span class="c">// جابه auth:sanctum</span>
-
-    if (! $user->is_active || ! in_array($user->role, $roles, true)) {
-        return response()->json([<span class="s">'message'</span> => <span class="s">'Forbidden'</span>], 403);
-    }
-
-    return $next($request);
-}</pre>
-  <h3>ب. سجّل اسمه</h3>
-<pre><span class="c">// app/Http/Kernel.php → $routeMiddleware</span>
-<span class="s">'role'</span> => \App\Http\Middleware\EnsureRole::class,</pre>
-  <p>اللي بعد النقطتين يوصل للدالة: <code>role:supervisor,admin</code> يعطي <code>$roles = ['supervisor', 'admin']</code>.</p>
-  <h3>ج. الـ routes</h3>
-<pre><span class="c">// routes/react.php</span>
-Route::post(<span class="s">'/login'</span>, [AuthController::class, <span class="s">'loginSupervisor'</span>])
-    ->middleware(<span class="s">'throttle:5,1'</span>);
-
-Route::middleware([<span class="s">'auth:sanctum'</span>, <span class="s">'role:supervisor,admin'</span>])->group(function () {
-    Route::post(<span class="s">'/logout'</span>, [AuthController::class, <span class="s">'logout'</span>]);
-    Route::apiResource(<span class="s">'users'</span>, UserController::class)->except(<span class="s">'store'</span>);
-    Route::post(<span class="s">'/inspectors'</span>, [UserController::class, <span class="s">'storeInspector'</span>]);
-    Route::post(<span class="s">'/supervisors'</span>, [UserController::class, <span class="s">'storeSupervisor'</span>])
-        ->middleware(<span class="s">'role:admin'</span>);                <span class="c">// الأدمن بس</span>
-});</pre>
-<pre><span class="c">// routes/flutter.php</span>
-Route::post(<span class="s">'/login'</span>, [AuthController::class, <span class="s">'loginInspector'</span>])
-    ->middleware(<span class="s">'throttle:5,1'</span>);
-
-Route::middleware([<span class="s">'auth:sanctum'</span>, <span class="s">'role:inspector'</span>])->group(function () {
-    Route::post(<span class="s">'/logout'</span>, [AuthController::class, <span class="s">'logout'</span>]);
-});</pre>
-  <p class="lead">طلب <code>/supervisors</code> يمر على بوابتين: <code>role:supervisor,admin</code> امتاع المجموعة، بعدين <code>role:admin</code> امتاعه. المشرف يعدّي الأولى ويتوقف في الثانية.</p>
-
-  <h3>د. الـ login بمدخلين (AuthController)</h3>
-<pre>public function loginInspector(Request $request)
-{
-    return $this->loginAs($request, <span class="s">'flutter'</span>, [<span class="s">'inspector'</span>]);
-}
-public function loginSupervisor(Request $request)
-{
-    return $this->loginAs($request, <span class="s">'react'</span>, [<span class="s">'supervisor'</span>, <span class="s">'admin'</span>]);
-}
-private function loginAs(Request $request, string $app, array $roles)
-{
-    $data = $request->validate([<span class="s">'email'</span> => <span class="s">'required|email'</span>, <span class="s">'password'</span> => <span class="s">'required|string'</span>]);
-    $user = User::where(<span class="s">'email'</span>, $data[<span class="s">'email'</span>])->first();
-
-    if (! $user || ! Hash::check($data[<span class="s">'password'</span>], $user->password)) {
-        return response()->json([<span class="s">'message'</span> => <span class="s">'Invalid login credentials'</span>], 401);
-    }
-    if (! $user->is_active || ! in_array($user->role, $roles, true)) {
-        return response()->json([<span class="s">'message'</span> => <span class="s">'Not allowed'</span>], 403);
-    }
-
-    $user->tokens()->where(<span class="s">'name'</span>, $app)->delete();
-    $token = $user->createToken($app, [$user->role])->plainTextToken;
-    $user->forceFill([<span class="s">'last_login_at'</span> => now()])->save();
-
-    return response()->json([<span class="s">'access_token'</span> => $token, <span class="s">'token_type'</span> => <span class="s">'Bearer'</span>, <span class="s">'user'</span> => $user]);
-}</pre>
-
-  <h3>هـ. إضافة الحسابات: الـ role من الباك اند</h3>
-<pre><span class="c">// UserController</span>
-public function storeSupervisor(Request $request) { return $this->createUser($request, <span class="s">'supervisor'</span>); }
-public function storeInspector(Request $request)  { return $this->createUser($request, <span class="s">'inspector'</span>); }
-
-private function createUser(Request $request, string $role)
-{
-    $data = $request->validate([
-        <span class="s">'name'</span>     => <span class="s">'required|string|max:255'</span>,
-        <span class="s">'email'</span>    => <span class="s">'required|string|email|max:255|unique:users'</span>,
-        <span class="s">'password'</span> => <span class="s">'required|string|min:8'</span>,
-        <span class="s">'role'</span>     => <span class="s">'prohibited'</span>,
-    ]);
-    $user = new User($data);
-    $user->role = $role;               <span class="c">// الرابط هو اللي حدده، مش الـ request</span>
-    $user->save();
-
-    return response()->json($user->fresh(), 201);
-}</pre>
-</section>
-
-<section>
-  <h2>7. الـ middleware والـ Policy</h2>
-  <p class="lead">الـ middleware يسأل «<b>انت مين؟</b>». الـ Policy يسأل «<b>تقدر تلمس الحساب هذا بالذات؟</b>». المشرف مسموحله يدخل <code>/users</code>، لكن ما يمسحش مشرف غيره.</p>
-<pre>php artisan make:policy UserPolicy --model=User</pre>
-<pre><span class="c">// app/Policies/UserPolicy.php</span>
-public function manage(User $actor, User $target): bool
-{
-    return $actor->role === <span class="s">'admin'</span>
-        || ($actor->role === <span class="s">'supervisor'</span> && $target->role === <span class="s">'inspector'</span>);
-}</pre>
-<pre><span class="c">// UserController: نفس السطر في show و update و destroy</span>
-public function destroy(User $user)
-{
-    Gate::authorize(<span class="s">'manage'</span>, $user);     <span class="c">// false → 403</span>
-    $user->tokens()->delete();
-    $user->delete();
-    return response()->noContent();
-}
-
-<span class="c">// المشرف يشوف المفتشين بس</span>
-public function index(Request $request)
-{
-    return User::query()
-        ->when($request->user()->role === <span class="s">'supervisor'</span>,
-               fn ($q) => $q->where(<span class="s">'role'</span>, <span class="s">'inspector'</span>))
-        ->paginate(20);
-}</pre>
-  <div class="scroll"><table>
-    <tr><th>الكود</th><th>المعنى</th><th>مين يرجّعه</th></tr>
-    <tr><td><code>401</code></td><td>ما نعرفكش</td><td><code>auth:sanctum</code>، أو login ببيانات غلط</td></tr>
-    <tr><td><code>403</code></td><td>نعرفك، لكن ممنوع</td><td><code>role</code> أو الـ Policy</td></tr>
-    <tr><td><code>404</code></td><td>الرابط أو الصف مش موجود</td><td>الـ router أو <code>SubstituteBindings</code></td></tr>
-    <tr><td><code>429</code></td><td>محاولات ياسر</td><td><code>throttle</code></td></tr>
-  </table></div>
-  <p class="lead">ابعت ديما <code>Accept: application/json</code>. بدونه، طلب بلا توكن يرجّع 500 (<code>Route [login] not defined</code>) بدل 401، لأن <code>Authenticate.php</code> يحاول يحوّلك لصفحة login.</p>
-</section>
-
-<section>
-  <h2>8. بالترتيب</h2>
-  <ol>
-    <li><code>EnsureRole</code> وتسجيله في <code>Kernel.php</code>.</li>
-    <li><code>AuthController</code> فيه login للتطبيقين و<code>logout</code>.</li>
-    <li>تعديل <code>react.php</code> و<code>flutter.php</code>.</li>
-    <li><code>UserPolicy</code> ودوال الإضافة، وبعدها صف <code>employees</code> لكل مشرف ومفتش.</li>
-    <li>أول أدمن من seeder أو tinker، مش من الـ API.</li>
-    <li>جرّب في Postman: توكن مفتش على <code>/api/react/users</code> لازم يرجّع 403.</li>
-  </ol>
 </section>
 
 </main>
 
+<!-- كل سطر: الكود ‖ الشرح -->
+<script type="text/plain" id="w-auth">
+<?php‖بداية ملف PHP.
+‖
+namespace App\Http\Middleware;‖«عنوان» الـ class. اسمه الكامل يولّي `App\Http\Middleware\Authenticate`.
+‖
+use Illuminate\Auth\Middleware\Authenticate as Middleware;‖يستورد الـ middleware الأصلي من Laravel ويسمّيه `Middleware`.
+‖
+class Authenticate extends Middleware‖`extends` = يورث. دالة `handle` اللي تفحص التوكن موجودة في الأب، فما تشوفهاش هنا.
+{‖بداية الـ class.
+    /**‖بداية تعليق توثيق.
+     * Get the path the user should be redirected to when they are not authenticated.‖معناه: وين نحوّل المستخدم لو مش مسجّل دخول.
+     *‖سطر فاضي في التعليق.
+     * @param  \Illuminate\Http\Request  $request‖نوع المتغيّر اللي يستقبله.
+     * @return string|null‖يرجّع رابط (نص) أو لا شي.
+     */‖نهاية التعليق.
+    protected function redirectTo($request)‖الأب ينادي الدالة هذي لما الفحص يفشل.
+    {‖بداية الدالة.
+        if (! $request->expectsJson()) {‖لو الطلب **ما طلبش JSON** (ما بعتش `Accept: application/json`)، يعتبره متصفح.
+            return route('login');‖يحاول يحوّله لـ route اسمه `login`. ما عندكش route بالاسم هذا، فيطلع 500 `Route [login] not defined`.
+        }‖لو طلب JSON، الدالة ترجّع لا شي، والأب يرد **401**.
+    }‖نهاية الدالة.
+}‖نهاية الـ class.
+</script>
+
+<script type="text/plain" id="w-stub">
+<?php‖بداية ملف PHP.
+‖
+namespace App\Http\Middleware;‖المجلد المنطقي للملف. لازم يطابق مكانه `app/Http/Middleware`.
+‖
+use Closure;‖نوع `$next`: دالة تتمرّر كمتغيّر.
+use Illuminate\Http\Request;‖class الطلب: فيه الهيدرز والـ body والمستخدم.
+use Symfony\Component\HttpFoundation\Response;‖النوع العام لأي رد.
+‖
+class EnsureRole‖اسم الـ class نفس اسم الملف.
+{‖بداية الـ class.
+    /**‖بداية تعليق.
+     * Handle an incoming request.‖معناه: عالج طلب داخل.
+     *‖سطر فاضي.
+     * @param  Closure(Request): (Response)  $next‖`$next` ياخذ Request ويرجّع Response.
+     */‖نهاية التعليق.
+    public function handle(Request $request, Closure $next): Response‖Laravel ينادي `handle` بالاسم هذا. يعطيك الطلب `$request` و«الباب اللي بعدك» `$next`.
+    {‖بداية الدالة.
+        return $next($request);‖مرّر الطلب كما هو. ما فيش فحص لسا.
+    }‖نهاية الدالة.
+}‖نهاية الـ class.
+</script>
+
+<script type="text/plain" id="w-role">
+<?php‖بداية ملف PHP.
+‖
+namespace App\Http\Middleware;‖عنوان الـ class.
+‖
+use Closure;‖نوع `$next`.
+use Illuminate\Http\Request;‖نوع `$request`.
+use Symfony\Component\HttpFoundation\Response;‖نوع الرد اللي ترجّعه الدالة.
+‖
+class EnsureRole‖الحارس امتاعك.
+{‖بداية الـ class.
+    public function handle(Request $request, Closure $next, string ...$roles): Response‖أول معاملين ثابتين. `...$roles` يجمع **كل** اللي بعدهم في array، يعني اللي تكتبه بعد `role:` في الـ route.
+    {‖بداية الدالة.
+        $user = $request->user();‖صاحب التوكن. `auth:sanctum` اللي قبلك هو اللي حطه. لو نسيت `auth:sanctum` يكون `null` ويطيح بخطأ.
+‖
+        if (! $user->is_active || ! in_array($user->role, $roles, true)) {‖`!` = العكس، `||` = أو. توقّفه لو الحساب موقوف **أو** الـ role مش في القائمة. `true` تعني مقارنة صارمة.
+            return response()->json(['message' => 'Forbidden'], 403);‖وقّف هنا ورد 403. اللي بعدك والكنترولر ما يشتغلوش.
+        }‖نهاية الشرط.
+‖
+        return $next($request);‖عدّى الفحص: مرّره للي بعده، ورجّع الرد اللي يجي منه.
+    }‖نهاية الدالة.
+}‖نهاية الـ class.
+</script>
+
+<script type="text/plain" id="w-kernel">
+protected $routeMiddleware = [‖قاموس: اسم قصير ← class. الأسطر الموجودة عندك خليها كلها.
+    'auth' => \App\Http\Middleware\Authenticate::class,‖عشان هذا `auth:sanctum` يشتغل: `auth` هو الاسم، و`sanctum` المعامل.
+    'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,‖يحدد عدد الطلبات، مثل `throttle:5,1`.
+    'role' => \App\Http\Middleware\EnsureRole::class,‖**السطر الجديد.** `::class` يعطي الاسم الكامل للـ class كنص.
+];‖Laravel يقرا القاموس ويسجّل الأسماء في الـ router.
+</script>
+
+<script type="text/plain" id="w-react">
+<?php‖بداية ملف PHP.
+‖
+use App\Http\Controllers\AuthController;‖كنترولر الدخول والخروج.
+use App\Http\Controllers\UserController;‖كنترولر إدارة المستخدمين.
+use Illuminate\Support\Facades\Route;‖أداة تعريف الروابط.
+‖
+Route::post('/login', [AuthController::class, 'loginSupervisor'])‖`POST /api/react/login` يروح لدالة `loginSupervisor`. برّا المجموعة، لأن ما فيش توكن لسا.
+    ->middleware('throttle:5,1');‖5 محاولات في الدقيقة.
+‖
+Route::middleware(['auth:sanctum', 'role:supervisor,admin'])->group(function () {‖كل اللي داخل المجموعة يمر على الحارسين بالترتيب: مسجّل دخول؟ بعدين مشرف أو أدمن؟
+    Route::post('/logout', [AuthController::class, 'logout']);‖الخروج.
+    Route::apiResource('users', UserController::class)->except('store');‖عرض وتعديل ومسح. `except('store')` يشيل الإضافة العامة.
+    Route::post('/inspectors', [UserController::class, 'storeInspector']);‖إضافة مفتش: مشرف أو أدمن.
+    Route::post('/supervisors', [UserController::class, 'storeSupervisor'])‖إضافة مشرف.
+        ->middleware('role:admin');‖حارس **ثالث** فوق امتاع المجموعة. المشرف يعدّي الأولين ويتوقف هنا: الأدمن بس.
+});‖نهاية المجموعة.
+</script>
+
+<script type="text/plain" id="w-flutter">
+<?php‖بداية ملف PHP.
+‖
+use App\Http\Controllers\AuthController;‖كنترولر الدخول والخروج.
+use Illuminate\Support\Facades\Route;‖أداة تعريف الروابط.
+‖
+Route::post('/login', [AuthController::class, 'loginInspector'])‖`POST /api/flutter/login`: دخول المفتشين.
+    ->middleware('throttle:5,1');‖5 محاولات في الدقيقة.
+‖
+Route::middleware(['auth:sanctum', 'role:inspector'])->group(function () {‖نفس الحارس `role`، لكن بمعامل مختلف: مفتشين بس.
+    Route::post('/logout', [AuthController::class, 'logout']);‖روابط المفتش الجاية (الزيارات والتقارير) تتزاد هنا.
+});‖نهاية المجموعة.
+</script>
+
+<script type="text/plain" id="w-parse">
+protected function parsePipeString($pipe)‖ياخذ النص بعد ما Laravel بدّل `role` بالـ class.
+{‖بداية الدالة.
+    [$name, $parameters] = array_pad(explode(':', $pipe, 2), 2, null);‖`explode` يقص عند أول `:` لقطعتين. `array_pad` يضمن وجود القطعتين حتى لو ما فيش `:`.
+‖
+    if (! is_null($parameters)) {‖لو فيه شي بعد `:`
+        $parameters = explode(',', $parameters);‖قصّه عند كل فاصلة.
+    } else {‖وإلا
+        $parameters = [];‖قائمة فاضية.
+    }‖نهاية الشرط.
+‖
+    return [$name, $parameters];‖يرجّع الاسم والمعاملات.
+}‖نهاية الدالة.
+‖
+// then, inside carry():‖وفي دالة `carry` يستعمل النتيجة:
+$pipe = $this->getContainer()->make($name);‖يعمل object من الـ class.
+$parameters = array_merge([$passable, $stack], $parameters);‖يحط الطلب و«اللي بعده» **قبل** المعاملات.
+$carry = $pipe->{$this->method}(...$parameters);‖`method` = `handle`. و`...` يفرد القائمة لمعاملات.
+</script>
+
+<script type="text/plain" id="w-journey">
+// public/index.php‖كل طلب يبدا من الملف هذا.
+$kernel = $app->make(Kernel::class);‖يجيب الـ Kernel، وفيه قوائم الـ middleware.
+$response = $kernel->handle($request = Request::capture())->send();‖`capture` يقرا الطلب. `handle` يعطيه للـ Kernel، و`send` يبعت الرد.
+‖
+// Kernel.php : sendRequestThroughRouter()‖الصف الأول من الحرّاس.
+return (new Pipeline($this->app))‖أنبوب جديد.
+    ->send($request)‖شن يمشي فيه: الطلب.
+    ->through($this->middleware)‖يمر على الـ global middleware.
+    ->then($this->dispatchToRouter());‖وفي الأخير يروح للـ router، اللي يدوّر على الـ route المطابق.
+‖
+// Router.php : runRouteWithinStack()‖لقى الـ route.
+$middleware = $this->gatherRouteMiddleware($route);‖يجمع: مجموعة `api` + امتاع الـ route، يبدّل الأسماء بالـ classes، ويرتّبهم.
+‖
+return (new Pipeline($this->container))‖الصف الثاني من الحرّاس.
+    ->send($request)‖نفس الطلب.
+    ->through($middleware)‖`auth:sanctum` ثم `throttle` ثم `bindings` ثم `role`.
+    ->then(fn ($request) => $this->prepareResponse($request, $route->run()));‖`route->run()` هو **الكنترولر**. نتيجته تتحوّل لرد، وترجع على الحرّاس بالعكس.
+‖
+// public/index.php‖رجعنا للبداية.
+$kernel->terminate($request, $response);‖بعد ما الرد انبعت: ينادي `terminate` لأي middleware عنده.
+</script>
+
+<script type="text/plain" id="w-pipe">
+$pipeline = array_reduce(‖`array_reduce` يبني حاجة وحدة من قائمة، خطوة خطوة.
+    array_reverse($middleware),‖يبدا من **آخر** حارس، باش الأول يطلع هو الطبقة البرّانية.
+    fn ($next, $m) => fn ($request) => $m->handle($request, $next),‖يلف كل حارس حوالين اللي قبله: دالة جديدة تنادي `handle` وتعطيه `$next`.
+    fn ($request) => $controller($request)‖القلب: نقطة البداية هي الكنترولر.
+);‖النتيجة دالة وحدة فيها كل الطبقات. لسا ما تنفذ شي.
+‖
+return $pipeline($request);‖هنا يبدا التنفيذ من الطبقة البرّانية للقلب.
+</script>
+
+<script type="text/plain" id="w-authc">
+<?php‖بداية ملف PHP.
+‖
+namespace App\Http\Controllers;‖عنوان الـ class.
+‖
+use App\Models\User;‖موديل المستخدم.
+use Illuminate\Http\Request;‖الطلب.
+use Illuminate\Support\Facades\Hash;‖فحص كلمة السر.
+‖
+class AuthController extends Controller‖كل شغل الدخول والخروج في مكان واحد.
+{‖بداية الـ class.
+    public function loginInspector(Request $request)‖مدخل Flutter.
+    {‖
+        return $this->loginAs($request, 'flutter', ['inspector']);‖اسم التوكن `flutter`، والمسموح المفتش بس.
+    }‖
+‖
+    public function loginSupervisor(Request $request)‖مدخل React.
+    {‖
+        return $this->loginAs($request, 'react', ['supervisor', 'admin']);‖المسموح المشرف والأدمن.
+    }‖
+‖
+    public function logout(Request $request)‖الخروج.
+    {‖
+        $request->user()->currentAccessToken()->delete();‖يمسح التوكن اللي جا بيه الطلب بس.
+‖
+        return response()->json(['message' => 'Logged out successfully']);‖رد 200.
+    }‖
+‖
+    private function loginAs(Request $request, string $app, array $roles)‖الكود المشترك. `private` يعني ما ينتناداش من route.
+    {‖
+        $data = $request->validate([‖يتحقق من الـ body، ولو غلط يرد 422 بروحه.
+            'email' => 'required|string|email',‖مطلوب وشكله إيميل.
+            'password' => 'required|string',‖مطلوبة.
+        ]);‖`$data` فيه الحقلين هذول بس.
+‖
+        $user = User::where('email', $data['email'])->first();‖يجيب المستخدم أو `null`.
+‖
+        if (! $user || ! Hash::check($data['password'], $user->password)) {‖مش موجود، أو كلمة السر ما تطابقش البصمة.
+            return response()->json(['message' => 'Invalid login credentials'], 401);‖نفس الرسالة للحالتين، باش ما تكشفش أنهي الغلط.
+        }‖
+‖
+        if (! $user->is_active || ! in_array($user->role, $roles, true)) {‖موقوف، أو التطبيق مش امتاعه.
+            return response()->json(['message' => 'Not allowed'], 403);‖403.
+        }‖
+‖
+        $user->tokens()->where('name', $app)->delete();‖يمسح توكن التطبيق هذا القديم.
+        $token = $user->createToken($app, [$user->role])->plainTextToken;‖توكن جديد، والنص الأصلي يطلع مرة وحدة.
+        $user->forceFill(['last_login_at' => now()])->save();‖يسجّل وقت الدخول.
+‖
+        return response()->json([‖الرد.
+            'access_token' => $token,‖التوكن.
+            'token_type' => 'Bearer',‖يتبعت بعدين في `Authorization: Bearer`.
+            'user' => $user,‖بيانات المستخدم بدون `password`.
+        ]);‖
+    }‖
+}‖نهاية الـ class.
+</script>
+
+<script type="text/plain" id="w-policy">
+<?php‖بداية ملف PHP.
+‖
+namespace App\Policies;‖مجلد الـ policies.
+‖
+use App\Models\User;‖موديل المستخدم.
+‖
+class UserPolicy‖Laravel يربطها بموديل `User` من اسمها.
+{‖
+    public function manage(User $actor, User $target): bool‖`$actor` اللي يبعت الطلب، و`$target` الحساب اللي يبي يلمسه. ترجّع صح أو غلط.
+    {‖
+        return $actor->role === 'admin'‖الأدمن يدير أي حساب.
+            || ($actor->role === 'supervisor' && $target->role === 'inspector');‖أو مشرف **و** الهدف مفتش. `&&` = و.
+    }‖
+}‖
+</script>
+
+<script type="text/plain" id="w-userc">
+// use Illuminate\Support\Facades\Gate;‖زيد السطر هذا فوق الملف.
+public function index(Request $request)‖قائمة المستخدمين.
+{‖
+    return User::query()‖يبدا استعلام.
+        ->when($request->user()->role === 'supervisor',‖`when` يزيد الشرط لو الأول صح بس.
+               fn ($q) => $q->where('role', 'inspector'))‖المشرف يشوف المفتشين بس.
+        ->paginate(20);‖20 في الصفحة.
+}‖
+‖
+public function destroy(User $user)‖`User $user`: Laravel يجيبه من الرابط، ولو مش موجود 404.
+{‖
+    Gate::authorize('manage', $user);‖ينادي الـ Policy. لو رجّعت غلط يرد 403. زيد نفس السطر في `show` و`update`.
+    $user->tokens()->delete();‖يمسح توكناته (ما فيش FK).
+    $user->delete();‖لو عنده صف في `employees` الداتا بيس ترفض، فالأحسن توقّفه بـ `is_active`.
+    return response()->noContent();‖204.
+}‖
+‖
+public function storeSupervisor(Request $request)‖الرابط هذا للأدمن بس.
+{‖
+    return $this->createUser($request, 'supervisor');‖الـ role يحدده الباك اند.
+}‖
+‖
+public function storeInspector(Request $request)‖للمشرف والأدمن.
+{‖
+    return $this->createUser($request, 'inspector');‖دايماً مفتش.
+}‖
+‖
+private function createUser(Request $request, string $role)‖الكود المشترك.
+{‖
+    $data = $request->validate([‖قواعد التحقق.
+        'name' => 'required|string|max:255',‖الاسم.
+        'email' => 'required|string|email|max:255|unique:users',‖ما يتكررش.
+        'password' => 'required|string|min:8',‖التشفير يصير من cast `hashed` في الموديل.
+        'role' => 'prohibited',‖لو انبعث `role` في الطلب: 422.
+    ]);‖
+    $user = new User($data);‖object جديد من البيانات المقبولة.
+    $user->role = $role;‖يتعيّن من الكود.
+    $user->save();‖INSERT.
+    return response()->json($user->fresh(), 201);‖`fresh` يقرا الصف من جديد بالقيم الافتراضية.
+}‖
+</script>
+
 <script>
 (function () {
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- line by line walkthroughs ---------- */
+  var ADMIN = { "$user->role": "'admin'", "$user->is_active": "true", "$roles": "['supervisor','admin']" };
+  var INSP = { "$user->role": "'inspector'", "$user->is_active": "true", "$roles": "['supervisor','admin']" };
+  var OFF = { "$user->role": "'supervisor'", "$user->is_active": "false", "$roles": "['supervisor','admin']" };
+  function st(l, t, v, s) { return { l: l, t: t, v: v, s: s }; }
+  var FULL = "'App\\Http\\Middleware\\EnsureRole:supervisor,admin'";
+  var CLS = "'App\\Http\\Middleware\\EnsureRole'";
+  var RUNS = {
+    role: [
+      { label: "تتبّع: أدمن", steps: [
+        st(11, "Laravel ينادي `handle`، والـ `$roles` جاهزة من الـ route.", { "$roles": "['supervisor','admin']" }),
+        st(13, "صاحب التوكن أدمن.", ADMIN),
+        st(15, "`! true` = false، و`! in_array('admin', ...)` = false. الشرط كله **false**، فما يدخلش.", ADMIN),
+        st(19, "**عدّى.** الطلب يمشي للكنترولر، والرد يرجع من هنا.", ADMIN, "pass")
+      ] },
+      { label: "تتبّع: مفتش", steps: [
+        st(11, "نفس البداية.", { "$roles": "['supervisor','admin']" }),
+        st(13, "صاحب التوكن مفتش.", INSP),
+        st(15, "`! true` = false، لكن `in_array('inspector', ...)` غلط، فعكسه **true**. الشرط يتحقق.", INSP),
+        st(16, "**توقف: 403.** السطر 19 ما يتنفذش، والكنترولر ما يدريش بالطلب.", INSP, "block")
+      ] },
+      { label: "تتبّع: مشرف موقوف", steps: [
+        st(11, "نفس البداية.", { "$roles": "['supervisor','admin']" }),
+        st(13, "مشرف، لكن حسابه موقوف.", OFF),
+        st(15, "`! false` = **true**. مع `||` ما يحتاجش يكمّل ويفحص الـ role.", OFF),
+        st(16, "**توقف: 403**، حتى وتوكنه صحيح.", OFF, "block")
+      ] }
+    ],
+    parse: [
+      { label: "تتبّع: role:supervisor,admin", steps: [
+        st(1, "النص يوصل بعد تبديل الاسم بالـ class.", { "$pipe": FULL }),
+        st(3, "انقص عند `:`", { "$name": CLS, "$parameters": "'supervisor,admin'" }),
+        st(5, "فيه معاملات، ندخل.", { "$parameters": "'supervisor,admin'" }),
+        st(6, "انقص عند الفاصلة.", { "$parameters": "['supervisor','admin']" }),
+        st(11, "نرجّع القطعتين.", { "$name": CLS, "$parameters": "['supervisor','admin']" }),
+        st(15, "object من `EnsureRole`.", { "$pipe": "EnsureRole {}" }),
+        st(16, "ندمج الطلب و`$next` مع المعاملات.", { "$parameters": "[$request, $next, 'supervisor', 'admin']" }),
+        st(17, "النداء الفعلي: `handle($request, $next, 'supervisor', 'admin')`، فيولّي `$roles = ['supervisor','admin']`.", { "$roles": "['supervisor','admin']" }, "pass")
+      ] }
+    ],
+    journey: [
+      { label: "تتبّع: أدمن يطلب GET /api/react/users", steps: [
+        st(2, "الطلب وصل، ونجيب الـ Kernel.", {}),
+        st(3, "نقرا الطلب ونعطيه للـ Kernel. الرد بيرجع لنفس السطر.", { "URL": "GET /api/react/users" }),
+        st([6, 7, 8], "الصف الأول: CORS وقص المسافات وغيرها.", { "pipeline": "global" }),
+        st(9, "خلصوا، والـ router يدوّر على الـ route.", { "route": "users.index" }),
+        st(12, "نجمع حرّاس الـ route ونرتّبهم.", { "$middleware": "[Authenticate:sanctum, ThrottleRequests:api, SubstituteBindings, EnsureRole:supervisor,admin]" }),
+        st([14, 15, 16], "الصف الثاني يشتغل، واحد واحد. أي واحد يقدر يوقّف الطلب.", { "pipeline": "route" }),
+        st(17, "كلهم عدّوه: **الكنترولر** يتنفذ ويرجّع الرد.", { "response": "200 JSON" }, "pass"),
+        st(3, "الرد طلع على الطبقات بالعكس، و`send` يبعته للتطبيق.", { "response": "200 JSON" }, "pass"),
+        st(20, "تنظيف بعد الإرسال.", {})
+      ] }
+    ]
+  };
+
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function color(code) {
+    return esc(code).replace(/(\/\/.*$|^\s*\/?\*.*$)|('(?:[^'\\]|\\.)*')|(\$[A-Za-z_]\w*)|\b(public|private|protected|function|return|if|else|class|extends|use|namespace|new|fn|string|array|bool)\b/g,
+      function (m, c, s, v, k) { return '<span class="' + (c ? "c" : s ? "s" : v ? "v" : "k") + '">' + m + "</span>"; });
+  }
+  function rich(s) { return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>"); }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".walk"), function (root) {
+    var lines = $(root.dataset.src).textContent.replace(/^\n/, "").replace(/\n$/, "").split("\n").map(function (l) {
+      var p = l.split("‖"); return { code: p[0], ex: p[1] || "" };
+    });
+    var read = [];
+    lines.forEach(function (l, i) { if (l.ex) read.push({ l: i + 1, t: l.ex }); });
+    var modes = [{ label: "شرح سطر سطر", steps: read }].concat(RUNS[root.dataset.runs] || []);
+    var mode = 0, at = 0, timer = null;
+
+    root.innerHTML = '<div class="row tabs"></div><div class="row"><button type="button" class="btn prev">السابق</button><button type="button" class="btn primary play">تشغيل</button><button type="button" class="btn next">التالي</button><span class="count"></span></div><div class="file">' + esc(root.dataset.file) + '</div><div class="codebox"></div><div class="vars" aria-live="polite"></div>';
+    var q = function (s) { return root.querySelector(s); };
+    var box = q(".codebox");
+    var els = lines.map(function (l, i) {
+      var d = document.createElement("div");
+      d.className = "ln"; d.tabIndex = 0;
+      d.innerHTML = '<span class="no">' + (i + 1) + '</span><span class="tx">' + color(l.code) + "</span>";
+      function go() {
+        stop();
+        var steps = modes[mode].steps, k;
+        for (k = 0; k < steps.length; k++) if ([].concat(steps[k].l).indexOf(i + 1) !== -1) break;
+        if (k === steps.length) { if (!l.ex) return; pickMode(0); modes[0].steps.forEach(function (s, n) { if (s.l === i + 1) k = n; }); }
+        at = k; show();
+      }
+      d.onclick = go;
+      d.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+      box.appendChild(d); return d;
+    });
+    var ex = document.createElement("div"); ex.className = "ex"; ex.setAttribute("aria-live", "polite");
+
+    function show(follow) {
+      var steps = modes[mode].steps, s = steps[at], ids = [].concat(s.l);
+      els.forEach(function (e) { e.className = "ln"; });
+      if (mode > 0) for (var k = 0; k < at; k++) [].concat(steps[k].l).forEach(function (n) { els[n - 1].classList.add("seen"); });
+      ids.forEach(function (n) { els[n - 1].className = "ln on" + (s.s ? " " + s.s : ""); });
+      var last = els[ids[ids.length - 1] - 1];
+      ex.className = "ex" + (s.s ? " " + s.s : ""); ex.innerHTML = rich(s.t);
+      box.insertBefore(ex, last.nextSibling);
+      q(".vars").innerHTML = s.v ? Object.keys(s.v).map(function (n) { return "<span><b>" + esc(n) + "</b> = " + esc(s.v[n]) + "</span>"; }).join("") : "";
+      q(".count").textContent = (at + 1) + " / " + steps.length;
+      q(".prev").disabled = at === 0; q(".next").disabled = at === steps.length - 1;
+      if (follow) ex.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    }
+    function stop() { if (timer) { clearTimeout(timer); timer = null; } q(".play").textContent = "تشغيل"; }
+    function tick() {
+      var steps = modes[mode].steps;
+      if (at >= steps.length - 1) { stop(); return; }
+      timer = setTimeout(function () { at++; show(true); tick(); }, Math.max(2200, steps[at].t.length * 55));
+    }
+    function pickMode(m) {
+      mode = m; at = 0;
+      Array.prototype.forEach.call(q(".tabs").children, function (b, n) { b.setAttribute("aria-pressed", n === m ? "true" : "false"); });
+      show();
+    }
+    if (modes.length > 1) modes.forEach(function (m, n) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = m.label;
+      b.onclick = function () { stop(); pickMode(n); }; q(".tabs").appendChild(b);
+    });
+    q(".prev").onclick = function () { stop(); if (at > 0) { at--; show(true); } };
+    q(".next").onclick = function () { stop(); if (at < modes[mode].steps.length - 1) { at++; show(true); } };
+    q(".play").onclick = function () {
+      if (timer) { stop(); return; }
+      if (at === modes[mode].steps.length - 1) at = 0;
+      q(".play").textContent = "إيقاف"; show(true); tick();
+    };
+    pickMode(0);
+  });
+
+  /* ---------- onion ---------- */
+  var ONION = [
+    { r: "rA", d: "الطلب يدخل A", log: "A before" },
+    { r: "rB", d: "A نادى $next، فالطلب دخل B", log: "B before" },
+    { r: "rC", d: "B نادى $next، فوصلنا للكنترولر", log: "Controller" },
+    { r: "rB", d: "الكنترولر رجّع الرد، وB يكمّل من بعد $next", log: "B after" },
+    { r: "rA", d: "الرد وصل A، ويكمّل هو ثاني", log: "A after" },
+    { r: null, d: "الرد طلع للتطبيق", log: "response sent" }
+  ];
+  var oAt = -1, oTimer = null;
+  function oShow() {
+    ["rA", "rB", "rC"].forEach(function (id) { $(id).classList.toggle("lit", oAt >= 0 && ONION[oAt].r === id); });
+    $("oDir").textContent = oAt < 0 ? "اضغط تشغيل وتابع الترتيب" : ONION[oAt].d;
+    $("oLog").innerHTML = ONION.slice(0, oAt + 1).map(function (s) { return "<li>" + s.log + "</li>"; }).join("");
+  }
+  function oStop() { if (oTimer) { clearInterval(oTimer); oTimer = null; } $("oPlay").textContent = "تشغيل"; }
+  $("oPlay").onclick = function () {
+    if (oTimer) { oStop(); return; }
+    if (oAt >= ONION.length - 1) oAt = -1;
+    $("oPlay").textContent = "إيقاف"; oAt++; oShow();
+    oTimer = setInterval(function () { if (oAt >= ONION.length - 1) { oStop(); return; } oAt++; oShow(); }, 1600);
+  };
+  $("oNext").onclick = function () { oStop(); if (oAt < ONION.length - 1) { oAt++; oShow(); } };
+  $("oReset").onclick = function () { oStop(); oAt = -1; oShow(); };
+  oShow();
+
+  /* ---------- simulator ---------- */
   var MODES = [{ id: "now", label: "كودك الحالي" }, { id: "new", label: "بعد الـ middleware" }];
   var EPS = [
     { id: "rlogin", t: "POST /api/react/login", login: true, allow: ["supervisor", "admin"], did: "دخل لوحة المشرفين" },
@@ -324,14 +750,11 @@ public function index(Request $request)
   ];
   var sel = { mode: "now", ep: "del", who: "inspector" };
   var timers = [];
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var $ = function (id) { return document.getElementById(id); };
   function find(list, id) { return list.filter(function (x) { return x.id === id; })[0]; }
   function has(list, v) { return list.indexOf(v) !== -1; }
 
   function allowedByPlan(ep, w) {
-    if (!w.role) return false;
-    if (!w.active) return false;
+    if (!w.role || !w.active) return false;
     if (ep.login) return has(ep.allow, w.role);
     if (!has(ep.group, w.role)) return false;
     if (ep.extra && !has(ep.extra, w.role)) return false;
@@ -341,11 +764,11 @@ public function index(Request $request)
 
   function simulate(mode, ep, w) {
     var planned = mode === "new";
-    var g = [], stop = null, warn = false;
+    var g = [], halt = null, warn = false;
     function add(name, ok, passText, code, failText) {
-      if (stop) { g.push({ n: name, d: "ما وصلهاش الطلب", s: "skip" }); return; }
+      if (halt) { g.push({ n: name, d: "ما وصلهاش الطلب", s: "skip" }); return; }
       if (ok) g.push({ n: name, d: passText, s: "pass" });
-      else { stop = { code: code, why: failText }; g.push({ n: name, d: failText, s: "block" }); }
+      else { halt = { code: code, why: failText }; g.push({ n: name, d: failText, s: "block" }); }
     }
     add("global middleware", true, "CORS وقص المسافات وغيرها");
     if (!planned && ep.planned) add("router", false, "", 404, "الرابط هذا مش موجود في ملفاتك توا");
@@ -371,14 +794,12 @@ public function index(Request $request)
         if (ep.extra) add("role:" + ep.extra.join(","), has(ep.extra, w.role), "أدمن، تفضّل", 403, "هذي للأدمن بس");
         if (ep.policy) add("UserPolicy@manage", w.role === "admin", "الأدمن يدير أي حساب", 403, "المشرف يدير المفتشين بس، ورقم 7 مشرف");
       }
-      var extraText = "الطلب وصل وتنفّذ";
-      if (planned && ep.id === "list" && w.role === "supervisor") extraText = "يرجّع المفتشين بس";
-      if (!planned) warn = !stop && !allowedByPlan(ep, w);
-      add("Controller", true, extraText);
+      if (!planned) warn = !halt && !allowedByPlan(ep, w);
+      add("Controller", true, planned && ep.id === "list" && w.role === "supervisor" ? "يرجّع المفتشين بس" : "الطلب وصل وتنفّذ");
     }
-    if (warn && !stop) { g[g.length - 1].s = "warn"; g[g.length - 1].d = "المفروض الطلب ما يوصلش لهنا"; }
+    if (warn && !halt) { g[g.length - 1].s = "warn"; g[g.length - 1].d = "المفروض الطلب ما يوصلش لهنا"; }
 
-    if (stop) return { g: g, code: stop.code, kind: "no", text: stop.code + " · " + stop.why };
+    if (halt) return { g: g, code: halt.code, kind: "no", text: halt.code + " · " + halt.why };
     var code = ep.login ? 200 : ep.ok;
     if (warn) {
       var label = w.id === "disabled" ? "الحساب الموقوف" : "ال" + w.short;
@@ -389,12 +810,10 @@ public function index(Request $request)
 
   var TAG = { pass: "عدّى", block: "توقف هنا", warn: "ثغرة", skip: "", wait: "" };
   var ICO = { pass: "✓", block: "✕", warn: "!", skip: "·", wait: "·" };
-
   function paint(li, gate, state) {
     li.className = "gate " + state;
     li.innerHTML = '<span class="ico">' + ICO[state] + '</span><span><span class="name">' + gate.n + '</span><span class="det">' + (state === "wait" ? "في الانتظار" : gate.d) + '</span></span><span class="tag">' + TAG[state] + "</span>";
   }
-
   function run(animate) {
     timers.forEach(clearTimeout); timers = [];
     var r = simulate(sel.mode, find(EPS, sel.ep), find(WHOS, sel.who));
@@ -407,20 +826,17 @@ public function index(Request $request)
     r.g.forEach(function (gate, i) { timers.push(setTimeout(function () { paint(items[i], gate, gate.s); }, 420 * (i + 1))); });
     timers.push(setTimeout(end, 420 * (r.g.length + 1)));
   }
-
   function chips(boxId, list, key, ltr) {
-    var box = $(boxId);
     list.forEach(function (o) {
       var b = document.createElement("button");
-      b.type = "button"; b.className = "chip" + (ltr ? " ltr" : ""); b.textContent = o.t || o.label; b.dataset.key = key; b.dataset.id = o.id;
+      b.type = "button"; b.className = "chip sim" + (ltr ? " ltr" : ""); b.textContent = o.t || o.label; b.dataset.key = key; b.dataset.id = o.id;
       b.onclick = function () { sel[key] = o.id; sync(); run(true); if (key === "mode") matrix(); };
-      box.appendChild(b);
+      $(boxId).appendChild(b);
     });
   }
   function sync() {
-    Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (b) { b.setAttribute("aria-pressed", sel[b.dataset.key] === b.dataset.id ? "true" : "false"); });
+    Array.prototype.forEach.call(document.querySelectorAll(".chip.sim"), function (b) { b.setAttribute("aria-pressed", sel[b.dataset.key] === b.dataset.id ? "true" : "false"); });
   }
-
   function matrix() {
     var h = "<tr><th>الطلب</th>" + WHOS.map(function (w) { return "<th>" + w.short + "</th>"; }).join("") + "</tr>";
     EPS.forEach(function (ep) {
@@ -434,7 +850,6 @@ public function index(Request $request)
       b.onclick = function () { sel.ep = b.dataset.ep; sel.who = b.dataset.who; sync(); run(true); $("sim-sec").scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); };
     });
   }
-
   chips("modes", MODES, "mode"); chips("eps", EPS, "ep", true); chips("whos", WHOS, "who");
   $("send").onclick = function () { run(true); };
   sync(); run(false); matrix();

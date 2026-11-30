@@ -18,7 +18,7 @@
 | 11 | [11-n-plus-one.md](11-n-plus-one.md) | مشكلة N+1 وحلها بـ `with()` |
 | 12 | [12-auth-tokens.pdf](12-auth-tokens.pdf) | توكنات Sanctum: إنشاء الجدول، `morphs`، `abilities`، والـ flow بالرسم (المصدر: [12-auth-tokens.html](12-auth-tokens.html)) |
 | 13 | [13-tokens-flow.html](13-tokens-flow.html) | رحلة التوكن بالأنيميشن: 4 سيناريوهات (login، طلب، توكن غلط، logout) والجداول تتغيّر، ومعنى كل عمود |
-| 14 | [14-middleware.html](14-middleware.html) | الـ middleware بمحاكي تفاعلي: كيف تنفصل التطبيقين، ومين يقدر يدير مين |
+| 14 | [14-middleware.html](14-middleware.html) | الـ middleware خطوة بخطوة: شرح متحرك لكل سطر، كيف تربطه، رحلة الطلب، ومحاكي لفصل التطبيقين |
 | - | [auth.html](auth.html) | صفحة شرح الـ auth كاملة (Flutter وReact) |
 
 ورسمة الـ ERD موجودة في [tax-erd.pdf](tax-erd.pdf).
