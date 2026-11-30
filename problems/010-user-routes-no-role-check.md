@@ -13,5 +13,3 @@ middleware `EnsureRole` على المجموعة، و`UserPolicy` باش المش
 الشرح في [../docs/14-middleware.html](../docs/14-middleware.html).
 
 ## الحل (تكتبه لما تصلّحها)
-- ✅ `routes/react.php`: كل روابط المستخدمين داخل `auth:sanctum` و`role:supervisor,admin`، وإضافة المشرف `role:admin`.
-- ⏳ باقي: المشرف لسا يقدر يعدّل ويمسح أي حساب (حتى الأدمن). يحتاج `UserPolicy`.

@@ -1,14 +1,9 @@
 <?php
-
-use App\Http\Controllers\UserController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\UserController;
+Route::apiResource("/users",UserController::class);
 Route::post('/login', [UserController::class, 'login']);
-
-Route::middleware(['auth:sanctum', 'role:supervisor,admin'])->group(function () {
-    Route::post('/logout', [UserController::class, 'logout']);
-    Route::post('/register-inspector', [UserController::class, 'registerInspector']);
-    Route::post('/register-supervisor', [UserController::class, 'registerSupervisor'])
-        ->middleware('role:admin');
-    Route::apiResource('users', UserController::class)->except('store');
-});
+ Route::middleware('auth:sanctum')->group(function () {
+   Route::post('/logout', [UserController::class, 'logout']);
+ });

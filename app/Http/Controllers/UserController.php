@@ -14,31 +14,19 @@ class UserController extends Controller
     }
    
 
-    public function registerInspector(Request $request)
-    {
-        return $this->createUser($request, 'inspector');
-    }
+    public function store(Request $request)
+    {  $data = $request->validate([
+        'name' => 'required|string|max:255',
+        'email'=> 'required|string|email|max:255|unique:users',
+        'password'=> 'required|string|min:8',
 
-    public function registerSupervisor(Request $request)
-    {
-        return $this->createUser($request, 'supervisor');
-    }
-
-    // الـ role يحدده الرابط من الباك اند، مش من الـ request
-    private function createUser(Request $request, string $role)
-    {
-        $data = $request->validate([
-            'name'     => 'required|string|max:255',
-            'email'    => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8',
-            'role'     => 'prohibited',
-        ]);
-
-        $user = new User($data);
-        $user->role = $role;
-        $user->save();
-
-        return response()->json($user->fresh(), 201);
+        'is_active' => 'boolean',
+        "must_change_password" => 'boolean',
+    ]);
+    $user = new User($data);          // في الذاكرة بس
+    $user->role = 'inspector';        // قبل الحفظ
+    $user->save();
+        return response()->json($user, 201);
     }
 
   
