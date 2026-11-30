@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الـ middleware والفصل بين التطبيقين</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg:#eef2f4; --surface:#fff; --ink:#13212c; --muted:#566572; --line:#d5dde3;
+  --brass:#a86b12; --brass-soft:#f6ead3; --teal:#0f7a64; --teal-soft:#dcf1ea;
+  --red:#b42318; --red-soft:#fbe4e1; --blue:#2a5f9e; --blue-soft:#e1ebf7;
+  --code-bg:#13212c; --code-fg:#dfe7ec; --code-dim:#8fa4b3; --code-str:#f2c879;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg:#0e161c; --surface:#16222b; --ink:#e3eaef; --muted:#93a3af; --line:#2a3a46;
+  --brass:#e0a345; --brass-soft:#3a2c14; --teal:#3fc39f; --teal-soft:#12352c;
+  --red:#f07a6c; --red-soft:#3d1b18; --blue:#7fb0ea; --blue-soft:#172b42;
+  --code-bg:#0a1116; color-scheme:dark; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif; font-size:16px; line-height:1.8; }
+main { max-width:980px; margin:0 auto; padding:28px 16px 64px; display:flex; flex-direction:column; gap:44px; }
+h1,h2 { font-family:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif; font-weight:600; margin:0; text-wrap:balance; }
+h1 { font-size:clamp(1.8rem,5vw,2.8rem); line-height:1.35; }
+h2 { font-size:1.5rem; }
+h3 { font-size:1.05rem; margin:0; font-weight:600; }
+p { margin:0; }
+section { display:flex; flex-direction:column; gap:14px; }
+.lead { color:var(--muted); max-width:66ch; }
+code { font-family:"JetBrains Mono",Consolas,monospace; font-size:.86em; direction:ltr; unicode-bidi:isolate; background:var(--brass-soft); padding:1px 6px; border-radius:5px; }
+pre { margin:0; direction:ltr; text-align:left; background:var(--code-bg); color:var(--code-fg); font-family:"JetBrains Mono",Consolas,monospace; font-size:.8rem; line-height:1.7; padding:14px 16px; border-radius:10px; overflow-x:auto; }
+pre .c { color:var(--code-dim); font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif; } pre .s { color:var(--code-str); }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px 20px; display:flex; flex-direction:column; gap:14px; }
+.two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; align-items:start; }
+.two > * { min-width:0; }
+.note { border:1px solid var(--brass); background:var(--brass-soft); border-radius:10px; padding:10px 14px; }
+.scroll { overflow-x:auto; background:var(--surface); border:1px solid var(--line); border-radius:12px; }
+table { border-collapse:collapse; width:100%; font-size:.9rem; }
+th,td { padding:9px 12px; border-bottom:1px solid var(--line); text-align:right; vertical-align:top; }
+th { color:var(--muted); font-weight:500; background:var(--bg); }
+tr:last-child td { border-bottom:0; }
+
+/* onion */
+.onion { direction:ltr; font-family:"JetBrains Mono",Consolas,monospace; font-size:.76rem; }
+.ring { border:1.5px solid var(--line); border-radius:12px; padding:8px 10px; text-align:center; }
+.ring > span { display:block; margin-bottom:6px; color:var(--muted); }
+.r1 { background:var(--bg); } .r2 { background:var(--blue-soft); border-color:var(--blue); } .r3 { background:var(--brass-soft); border-color:var(--brass); } .core { background:var(--teal-soft); border-color:var(--teal); padding:14px; }
+
+/* simulator */
+.pickrow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.pickrow > b { width:100%; font-size:.85rem; color:var(--muted); font-weight:500; }
+button { font:inherit; cursor:pointer; color:inherit; }
+.chip { font-size:.86rem; padding:5px 13px; border-radius:999px; border:1px solid var(--line); background:var(--surface); }
+.chip[aria-pressed="true"] { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+.chip.ltr { direction:ltr; font-family:"JetBrains Mono",Consolas,monospace; font-size:.76rem; }
+button:focus-visible { outline:2px solid var(--brass); outline-offset:2px; }
+.send { align-self:flex-start; background:var(--brass); color:#fff; border:0; border-radius:9px; padding:8px 20px; }
+.gates { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
+.gate { display:grid; grid-template-columns:38px minmax(0,1fr) auto; gap:12px; align-items:center; padding:10px 12px; border:1.5px solid var(--line); border-radius:11px; background:var(--surface); transition:opacity .25s, border-color .25s, background .25s; }
+.gate + .gate { margin-top:16px; position:relative; }
+.gate + .gate::before { content:""; position:absolute; top:-17px; right:30px; height:16px; border-right:2px dashed var(--line); }
+.gate .ico { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:var(--bg); font-weight:600; }
+.gate .name { font-family:"JetBrains Mono",Consolas,monospace; font-size:.84rem; direction:ltr; unicode-bidi:isolate; display:inline-block; }
+.gate .det { font-size:.86rem; color:var(--muted); display:block; }
+.gate .tag { font-size:.8rem; font-weight:600; white-space:nowrap; }
+.gate.pass { border-color:var(--teal); } .gate.pass .ico { background:var(--teal-soft); color:var(--teal); } .gate.pass .tag { color:var(--teal); }
+.gate.block { border-color:var(--red); background:var(--red-soft); } .gate.block .ico { background:var(--red); color:#fff; } .gate.block .tag { color:var(--red); }
+.gate.warn { border-color:var(--brass); background:var(--brass-soft); } .gate.warn .ico { background:var(--brass); color:#fff; } .gate.warn .tag { color:var(--brass); }
+.gate.skip, .gate.wait { opacity:.38; }
+.verdict { border-radius:11px; padding:12px 16px; font-weight:600; border:1.5px solid var(--line); }
+.verdict.ok { border-color:var(--teal); background:var(--teal-soft); } .verdict.no { border-color:var(--red); background:var(--red-soft); } .verdict.bad { border-color:var(--brass); background:var(--brass-soft); }
+td.cell { text-align:center; padding:4px; }
+td.cell button { width:100%; border:0; border-radius:7px; padding:6px; font-family:"JetBrains Mono",Consolas,monospace; font-size:.8rem; }
+.c-ok { background:var(--teal-soft); color:var(--teal); } .c-no { background:var(--red-soft); color:var(--red); } .c-bad { background:var(--brass-soft); color:var(--brass); font-weight:600; }
+td.ep { direction:ltr; text-align:left; font-family:"JetBrains Mono",Consolas,monospace; font-size:.76rem; white-space:nowrap; }
+ol { margin:0; padding-inline-start:22px; }
+@media (max-width:720px) { .two { grid-template-columns:minmax(0,1fr); } .gate { grid-template-columns:34px minmax(0,1fr); } .gate .tag { grid-column:2; } }
+@media (prefers-reduced-motion: reduce) { .gate { transition:none; } }
+</style>
+</head>
+<body>
+<main>
+
+<header style="display:flex;flex-direction:column;gap:10px">
+  <h1>الـ middleware والفصل بين التطبيقين</h1>
+  <p class="lead">كل طلب يوصل للسيرفر يمر على بوابات قبل ما يوصل للكنترولر. هنا تشوف كل بوابة شن تفحص، وتجرّب بنفسك مين يعدّي ومين يتوقف.</p>
+  <p class="note">الكود المقترح في الصفحة هذي <b>مش مطبّق في مشروعك</b>. تبديل «كودك الحالي / بعد الـ middleware» في المحاكي محاكاة بس.</p>
+</header>
+
+<section>
+  <h2>1. شن هو الـ middleware</h2>
+  <p class="lead">تخيّله حارس على باب. الطلب يوصله، والحارس عنده خيارين: <b>يمرّره</b> للي بعده، أو <b>يوقّفه</b> ويرد من مكانه. الطلب يدخل من برّا لجوّا، والرد يطلع من نفس الطريق.</p>
+  <div class="two">
+    <div class="onion" aria-label="طبقات الطلب">
+      <div class="ring r1"><span>global middleware</span>
+        <div class="ring r2"><span>auth:sanctum</span>
+          <div class="ring r2"><span>throttle:api · bindings</span>
+            <div class="ring r3"><span>role:supervisor,admin</span>
+              <div class="ring core">Controller</div>
+            </div></div></div></div>
+    </div>
+<pre>public function handle(Request $request,
+                       Closure $next)
+{
+    <span class="c">// 1) قبل الكنترولر: افحص</span>
+    if ( <span class="c">/* ممنوع */</span> ) {
+        <span class="c">// وقّف هنا. الكنترولر ما يشتغلش أبداً</span>
+        return response()->json(..., 403);
+    }
+
+    <span class="c">// 2) مرّر الطلب للي بعده</span>
+    $response = $next($request);
+
+    <span class="c">// 3) بعد الكنترولر: تقدر تعدّل الرد</span>
+    return $response;
+}</pre>
+  </div>
+  <p><code>$next($request)</code> هو أهم سطر: معناه «عدّي». لو رجّعت رد قبله، الطلب وقف عندك.</p>
+</section>
+
+<section id="sim-sec">
+  <h2>2. جرّب بنفسك</h2>
+  <div class="card">
+    <div class="pickrow" id="modes"><b>الكود</b></div>
+    <div class="pickrow" id="eps"><b>الطلب</b></div>
+    <div class="pickrow" id="whos"><b>مين يبعت</b></div>
+    <button class="send" id="send" type="button">ابعت الطلب</button>
+    <ul class="gates" id="gates"></ul>
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+  </div>
+</section>
+
+<section>
+  <h2>3. مصفوفة الصلاحيات</h2>
+  <p class="lead">تتبع اختيار «الكود» اللي فوق. <b>أصفر</b> = عدّى والمفروض يترفض. اضغط على أي خانة باش تشوف رحلتها في المحاكي.</p>
+  <div class="scroll"><table id="matrix"></table></div>
+</section>
+
+<section>
+  <h2>4. وين Laravel يعرف أنهي middleware يشغّل</h2>
+  <div class="scroll"><table>
+    <tr><th>النوع</th><th>وين مكتوب</th><th>يشتغل على</th></tr>
+    <tr><td>Global</td><td><code>app/Http/Kernel.php → $middleware</code></td><td>كل طلب (CORS، قص المسافات…)</td></tr>
+    <tr><td>Group</td><td><code>$middlewareGroups['api']</code></td><td>كل routes الـ api: <code>throttle:api</code> و<code>SubstituteBindings</code></td></tr>
+    <tr><td>Alias</td><td><code>$routeMiddleware</code></td><td>اللي تطلبه انت على route: <code>auth</code>، <code>throttle</code>، و<code>role</code> بعد ما تضيفه</td></tr>
+  </table></div>
+  <p>والربط بين الملف والمجموعة في <code>RouteServiceProvider</code>:</p>
+<pre>Route::middleware(<span class="s">'api'</span>)->prefix(<span class="s">'api/flutter'</span>)->group(base_path(<span class="s">'routes/flutter.php'</span>));
+Route::middleware(<span class="s">'api'</span>)->prefix(<span class="s">'api/react'</span>)->group(base_path(<span class="s">'routes/react.php'</span>));</pre>
+  <h3>الترتيب الفعلي في مشروعك (Laravel 13)</h3>
+  <p class="lead">Laravel يعيد ترتيب بعض الـ middleware بروحه، فـ <code>auth:sanctum</code> يشتغل قبل <code>throttle:api</code> حتى لو المجموعة مكتوبة قبله. <code>role</code> يجي بعدهم، فتلقى المستخدم جاهز في <code>$request->user()</code>.</p>
+<pre>Authenticate:sanctum → ThrottleRequests:api → SubstituteBindings → role:... → Controller</pre>
+</section>
+
+<section>
+  <h2>5. كيف تنفصل التطبيقين</h2>
+  <div class="scroll"><table>
+    <tr><th>الطبقة</th><th>شن تعمل</th><th>أمان؟</th></tr>
+    <tr><td>1. الـ prefix<br><code>/api/flutter</code> و<code>/api/react</code></td><td>ترتيب الروابط وكل تطبيق ملفه</td><td><b style="color:var(--red)">لا</b></td></tr>
+    <tr><td>2. فحص الـ role في login</td><td>مين ياخذ توكن من أنهي تطبيق</td><td>جزئي</td></tr>
+    <tr><td>3. <code>role</code> middleware على الـ routes</td><td>يفحص صاحب التوكن في <b>كل طلب</b></td><td><b style="color:var(--teal)">ايه، هذا الحاجز</b></td></tr>
+  </table></div>
+  <p class="note">توكن Sanctum <b>ما يعرفش</b> انعمل من أنهي رابط. مفتش ياخذ توكنه من Flutter ويحطه في طلب على <code>/api/react/users</code>، و<code>auth:sanctum</code> يقول «مستخدم معروف، تفضّل». عشان هذا لازم بوابة ثانية تسأل: «معروف، لكن مسموحلك؟»</p>
+</section>
+
+<section>
+  <h2>6. الكود اللي تكتبه</h2>
+  <h3>أ. اعمل الـ middleware</h3>
+<pre>php artisan make:middleware EnsureRole</pre>
+<pre><span class="c">// app/Http/Middleware/EnsureRole.php</span>
+public function handle(Request $request, Closure $next, string ...$roles)
+{
+    $user = $request->user();               <span class="c">// جابه auth:sanctum</span>
+
+    if (! $user->is_active || ! in_array($user->role, $roles, true)) {
+        return response()->json([<span class="s">'message'</span> => <span class="s">'Forbidden'</span>], 403);
+    }
+
+    return $next($request);
+}</pre>
+  <h3>ب. سجّل اسمه</h3>
+<pre><span class="c">// app/Http/Kernel.php → $routeMiddleware</span>
+<span class="s">'role'</span> => \App\Http\Middleware\EnsureRole::class,</pre>
+  <p>اللي بعد النقطتين يوصل للدالة: <code>role:supervisor,admin</code> يعطي <code>$roles = ['supervisor', 'admin']</code>.</p>
+  <h3>ج. الـ routes</h3>
+<pre><span class="c">// routes/react.php</span>
+Route::post(<span class="s">'/login'</span>, [AuthController::class, <span class="s">'loginSupervisor'</span>])
+    ->middleware(<span class="s">'throttle:5,1'</span>);
+
+Route::middleware([<span class="s">'auth:sanctum'</span>, <span class="s">'role:supervisor,admin'</span>])->group(function () {
+    Route::post(<span class="s">'/logout'</span>, [AuthController::class, <span class="s">'logout'</span>]);
+    Route::apiResource(<span class="s">'users'</span>, UserController::class)->except(<span class="s">'store'</span>);
+    Route::post(<span class="s">'/inspectors'</span>, [UserController::class, <span class="s">'storeInspector'</span>]);
+    Route::post(<span class="s">'/supervisors'</span>, [UserController::class, <span class="s">'storeSupervisor'</span>])
+        ->middleware(<span class="s">'role:admin'</span>);                <span class="c">// الأدمن بس</span>
+});</pre>
+<pre><span class="c">// routes/flutter.php</span>
+Route::post(<span class="s">'/login'</span>, [AuthController::class, <span class="s">'loginInspector'</span>])
+    ->middleware(<span class="s">'throttle:5,1'</span>);
+
+Route::middleware([<span class="s">'auth:sanctum'</span>, <span class="s">'role:inspector'</span>])->group(function () {
+    Route::post(<span class="s">'/logout'</span>, [AuthController::class, <span class="s">'logout'</span>]);
+});</pre>
+  <p class="lead">طلب <code>/supervisors</code> يمر على بوابتين: <code>role:supervisor,admin</code> امتاع المجموعة، بعدين <code>role:admin</code> امتاعه. المشرف يعدّي الأولى ويتوقف في الثانية.</p>
+
+  <h3>د. الـ login بمدخلين (AuthController)</h3>
+<pre>public function loginInspector(Request $request)
+{
+    return $this->loginAs($request, <span class="s">'flutter'</span>, [<span class="s">'inspector'</span>]);
+}
+public function loginSupervisor(Request $request)
+{
+    return $this->loginAs($request, <span class="s">'react'</span>, [<span class="s">'supervisor'</span>, <span class="s">'admin'</span>]);
+}
+private function loginAs(Request $request, string $app, array $roles)
+{
+    $data = $request->validate([<span class="s">'email'</span> => <span class="s">'required|email'</span>, <span class="s">'password'</span> => <span class="s">'required|string'</span>]);
+    $user = User::where(<span class="s">'email'</span>, $data[<span class="s">'email'</span>])->first();
+
+    if (! $user || ! Hash::check($data[<span class="s">'password'</span>], $user->password)) {
+        return response()->json([<span class="s">'message'</span> => <span class="s">'Invalid login credentials'</span>], 401);
+    }
+    if (! $user->is_active || ! in_array($user->role, $roles, true)) {
+        return response()->json([<span class="s">'message'</span> => <span class="s">'Not allowed'</span>], 403);
+    }
+
+    $user->tokens()->where(<span class="s">'name'</span>, $app)->delete();
+    $token = $user->createToken($app, [$user->role])->plainTextToken;
+    $user->forceFill([<span class="s">'last_login_at'</span> => now()])->save();
+
+    return response()->json([<span class="s">'access_token'</span> => $token, <span class="s">'token_type'</span> => <span class="s">'Bearer'</span>, <span class="s">'user'</span> => $user]);
+}</pre>
+
+  <h3>هـ. إضافة الحسابات: الـ role من الباك اند</h3>
+<pre><span class="c">// UserController</span>
+public function storeSupervisor(Request $request) { return $this->createUser($request, <span class="s">'supervisor'</span>); }
+public function storeInspector(Request $request)  { return $this->createUser($request, <span class="s">'inspector'</span>); }
+
+private function createUser(Request $request, string $role)
+{
+    $data = $request->validate([
+        <span class="s">'name'</span>     => <span class="s">'required|string|max:255'</span>,
+        <span class="s">'email'</span>    => <span class="s">'required|string|email|max:255|unique:users'</span>,
+        <span class="s">'password'</span> => <span class="s">'required|string|min:8'</span>,
+        <span class="s">'role'</span>     => <span class="s">'prohibited'</span>,
+    ]);
+    $user = new User($data);
+    $user->role = $role;               <span class="c">// الرابط هو اللي حدده، مش الـ request</span>
+    $user->save();
+
+    return response()->json($user->fresh(), 201);
+}</pre>
+</section>
+
+<section>
+  <h2>7. الـ middleware والـ Policy</h2>
+  <p class="lead">الـ middleware يسأل «<b>انت مين؟</b>». الـ Policy يسأل «<b>تقدر تلمس الحساب هذا بالذات؟</b>». المشرف مسموحله يدخل <code>/users</code>، لكن ما يمسحش مشرف غيره.</p>
+<pre>php artisan make:policy UserPolicy --model=User</pre>
+<pre><span class="c">// app/Policies/UserPolicy.php</span>
+public function manage(User $actor, User $target): bool
+{
+    return $actor->role === <span class="s">'admin'</span>
+        || ($actor->role === <span class="s">'supervisor'</span> && $target->role === <span class="s">'inspector'</span>);
+}</pre>
+<pre><span class="c">// UserController: نفس السطر في show و update و destroy</span>
+public function destroy(User $user)
+{
+    Gate::authorize(<span class="s">'manage'</span>, $user);     <span class="c">// false → 403</span>
+    $user->tokens()->delete();
+    $user->delete();
+    return response()->noContent();
+}
+
+<span class="c">// المشرف يشوف المفتشين بس</span>
+public function index(Request $request)
+{
+    return User::query()
+        ->when($request->user()->role === <span class="s">'supervisor'</span>,
+               fn ($q) => $q->where(<span class="s">'role'</span>, <span class="s">'inspector'</span>))
+        ->paginate(20);
+}</pre>
+  <div class="scroll"><table>
+    <tr><th>الكود</th><th>المعنى</th><th>مين يرجّعه</th></tr>
+    <tr><td><code>401</code></td><td>ما نعرفكش</td><td><code>auth:sanctum</code>، أو login ببيانات غلط</td></tr>
+    <tr><td><code>403</code></td><td>نعرفك، لكن ممنوع</td><td><code>role</code> أو الـ Policy</td></tr>
+    <tr><td><code>404</code></td><td>الرابط أو الصف مش موجود</td><td>الـ router أو <code>SubstituteBindings</code></td></tr>
+    <tr><td><code>429</code></td><td>محاولات ياسر</td><td><code>throttle</code></td></tr>
+  </table></div>
+  <p class="lead">ابعت ديما <code>Accept: application/json</code>. بدونه، طلب بلا توكن يرجّع 500 (<code>Route [login] not defined</code>) بدل 401، لأن <code>Authenticate.php</code> يحاول يحوّلك لصفحة login.</p>
+</section>
+
+<section>
+  <h2>8. بالترتيب</h2>
+  <ol>
+    <li><code>EnsureRole</code> وتسجيله في <code>Kernel.php</code>.</li>
+    <li><code>AuthController</code> فيه login للتطبيقين و<code>logout</code>.</li>
+    <li>تعديل <code>react.php</code> و<code>flutter.php</code>.</li>
+    <li><code>UserPolicy</code> ودوال الإضافة، وبعدها صف <code>employees</code> لكل مشرف ومفتش.</li>
+    <li>أول أدمن من seeder أو tinker، مش من الـ API.</li>
+    <li>جرّب في Postman: توكن مفتش على <code>/api/react/users</code> لازم يرجّع 403.</li>
+  </ol>
+</section>
+
+</main>
+
+<script>
+(function () {
+  var MODES = [{ id: "now", label: "كودك الحالي" }, { id: "new", label: "بعد الـ middleware" }];
+  var EPS = [
+    { id: "rlogin", t: "POST /api/react/login", login: true, allow: ["supervisor", "admin"], did: "دخل لوحة المشرفين" },
+    { id: "flogin", t: "POST /api/flutter/login", login: true, allow: ["inspector"], did: "دخل تطبيق المفتشين" },
+    { id: "list", t: "GET /api/react/users", group: ["supervisor", "admin"], did: "شاف كل المستخدمين", ok: 200 },
+    { id: "del", t: "DELETE /api/react/users/7", group: ["supervisor", "admin"], policy: true, did: "مسح حساب المشرف رقم 7", ok: 204 },
+    { id: "addsup", t: "POST /api/react/supervisors", group: ["supervisor", "admin"], extra: ["admin"], planned: true, ok: 201 },
+    { id: "addins", t: "POST /api/react/inspectors", group: ["supervisor", "admin"], planned: true, ok: 201 },
+    { id: "flogout", t: "POST /api/flutter/logout", group: ["inspector"], did: "نفّذ طلب في تطبيق مش امتاعه", ok: 200 }
+  ];
+  var WHOS = [
+    { id: "guest", label: "بدون توكن / كلمة سر غلط", short: "ضيف", role: null, active: false },
+    { id: "inspector", label: "مفتش", short: "مفتش", role: "inspector", active: true },
+    { id: "supervisor", label: "مشرف", short: "مشرف", role: "supervisor", active: true },
+    { id: "admin", label: "أدمن", short: "أدمن", role: "admin", active: true },
+    { id: "disabled", label: "مشرف موقوف", short: "موقوف", role: "supervisor", active: false }
+  ];
+  var sel = { mode: "now", ep: "del", who: "inspector" };
+  var timers = [];
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var $ = function (id) { return document.getElementById(id); };
+  function find(list, id) { return list.filter(function (x) { return x.id === id; })[0]; }
+  function has(list, v) { return list.indexOf(v) !== -1; }
+
+  function allowedByPlan(ep, w) {
+    if (!w.role) return false;
+    if (!w.active) return false;
+    if (ep.login) return has(ep.allow, w.role);
+    if (!has(ep.group, w.role)) return false;
+    if (ep.extra && !has(ep.extra, w.role)) return false;
+    if (ep.policy && w.role !== "admin") return false;
+    return true;
+  }
+
+  function simulate(mode, ep, w) {
+    var planned = mode === "new";
+    var g = [], stop = null, warn = false;
+    function add(name, ok, passText, code, failText) {
+      if (stop) { g.push({ n: name, d: "ما وصلهاش الطلب", s: "skip" }); return; }
+      if (ok) g.push({ n: name, d: passText, s: "pass" });
+      else { stop = { code: code, why: failText }; g.push({ n: name, d: failText, s: "block" }); }
+    }
+    add("global middleware", true, "CORS وقص المسافات وغيرها");
+    if (!planned && ep.planned) add("router", false, "", 404, "الرابط هذا مش موجود في ملفاتك توا");
+
+    if (ep.login) {
+      add("throttle:api", true, "أقل من 60 طلب في الدقيقة");
+      if (planned) add("throttle:5,1", true, "أقل من 5 محاولات في الدقيقة");
+      add("SubstituteBindings", true, "ما فيش متغيّر في الرابط");
+      var who = planned ? "AuthController@loginAs" : "UserController@login";
+      if (!w.role) add(who, false, "", 401, "الإيميل أو كلمة السر غلط");
+      else if (planned && !w.active) add(who, false, "", 403, "كلمة السر صح، لكن الحساب موقوف");
+      else if (planned && !has(ep.allow, w.role)) add(who, false, "", 403, "كلمة السر صح، لكن الـ role ما يناسبش التطبيق");
+      else {
+        warn = !allowedByPlan(ep, w);
+        add(who, true, planned ? "فحص كلمة السر و is_active و role، وعمل توكن" : "يفحص كلمة السر بس، ويعطي توكن");
+      }
+    } else {
+      add("auth:sanctum", !!w.role, "التوكن صحيح، وعرفنا المستخدم", 401, "ما فيش توكن صحيح");
+      add("throttle:api", true, "أقل من 60 طلب في الدقيقة");
+      add("SubstituteBindings", true, ep.policy && planned ? "جاب المستخدم رقم 7" : "جاهز");
+      if (planned) {
+        add("role:" + ep.group.join(","), w.active && has(ep.group, w.role), "الحساب مفعّل والـ role مسموح", 403, w.active ? "الـ role مش في القائمة" : "الحساب موقوف");
+        if (ep.extra) add("role:" + ep.extra.join(","), has(ep.extra, w.role), "أدمن، تفضّل", 403, "هذي للأدمن بس");
+        if (ep.policy) add("UserPolicy@manage", w.role === "admin", "الأدمن يدير أي حساب", 403, "المشرف يدير المفتشين بس، ورقم 7 مشرف");
+      }
+      var extraText = "الطلب وصل وتنفّذ";
+      if (planned && ep.id === "list" && w.role === "supervisor") extraText = "يرجّع المفتشين بس";
+      if (!planned) warn = !stop && !allowedByPlan(ep, w);
+      add("Controller", true, extraText);
+    }
+    if (warn && !stop) { g[g.length - 1].s = "warn"; g[g.length - 1].d = "المفروض الطلب ما يوصلش لهنا"; }
+
+    if (stop) return { g: g, code: stop.code, kind: "no", text: stop.code + " · " + stop.why };
+    var code = ep.login ? 200 : ep.ok;
+    if (warn) {
+      var label = w.id === "disabled" ? "الحساب الموقوف" : "ال" + w.short;
+      return { g: g, code: code, kind: "bad", text: code + " · " + label + " " + ep.did + "، والمفروض يترفض" };
+    }
+    return { g: g, code: code, kind: "ok", text: code + " · الطلب مسموح وتنفّذ" };
+  }
+
+  var TAG = { pass: "عدّى", block: "توقف هنا", warn: "ثغرة", skip: "", wait: "" };
+  var ICO = { pass: "✓", block: "✕", warn: "!", skip: "·", wait: "·" };
+
+  function paint(li, gate, state) {
+    li.className = "gate " + state;
+    li.innerHTML = '<span class="ico">' + ICO[state] + '</span><span><span class="name">' + gate.n + '</span><span class="det">' + (state === "wait" ? "في الانتظار" : gate.d) + '</span></span><span class="tag">' + TAG[state] + "</span>";
+  }
+
+  function run(animate) {
+    timers.forEach(clearTimeout); timers = [];
+    var r = simulate(sel.mode, find(EPS, sel.ep), find(WHOS, sel.who));
+    var box = $("gates"), v = $("verdict"), moving = animate && !reduce;
+    box.innerHTML = "";
+    var items = r.g.map(function (gate) { var li = document.createElement("li"); paint(li, gate, moving ? "wait" : gate.s); box.appendChild(li); return li; });
+    function end() { v.className = "verdict " + r.kind; v.textContent = r.text; }
+    if (!moving) { end(); return; }
+    v.className = "verdict"; v.textContent = "الطلب في الطريق…";
+    r.g.forEach(function (gate, i) { timers.push(setTimeout(function () { paint(items[i], gate, gate.s); }, 420 * (i + 1))); });
+    timers.push(setTimeout(end, 420 * (r.g.length + 1)));
+  }
+
+  function chips(boxId, list, key, ltr) {
+    var box = $(boxId);
+    list.forEach(function (o) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip" + (ltr ? " ltr" : ""); b.textContent = o.t || o.label; b.dataset.key = key; b.dataset.id = o.id;
+      b.onclick = function () { sel[key] = o.id; sync(); run(true); if (key === "mode") matrix(); };
+      box.appendChild(b);
+    });
+  }
+  function sync() {
+    Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (b) { b.setAttribute("aria-pressed", sel[b.dataset.key] === b.dataset.id ? "true" : "false"); });
+  }
+
+  function matrix() {
+    var h = "<tr><th>الطلب</th>" + WHOS.map(function (w) { return "<th>" + w.short + "</th>"; }).join("") + "</tr>";
+    EPS.forEach(function (ep) {
+      h += '<tr><td class="ep">' + ep.t + "</td>" + WHOS.map(function (w) {
+        var r = simulate(sel.mode, ep, w);
+        return '<td class="cell"><button type="button" class="c-' + r.kind + '" data-ep="' + ep.id + '" data-who="' + w.id + '" aria-label="' + ep.t + " " + w.short + " " + r.code + '">' + (r.kind === "bad" ? "⚠ " : "") + r.code + "</button></td>";
+      }).join("") + "</tr>";
+    });
+    $("matrix").innerHTML = h;
+    Array.prototype.forEach.call($("matrix").querySelectorAll("button"), function (b) {
+      b.onclick = function () { sel.ep = b.dataset.ep; sel.who = b.dataset.who; sync(); run(true); $("sim-sec").scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); };
+    });
+  }
+
+  chips("modes", MODES, "mode"); chips("eps", EPS, "ep", true); chips("whos", WHOS, "who");
+  $("send").onclick = function () { run(true); };
+  sync(); run(false); matrix();
+})();
+</script>
+</body>
+</html>
