@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الـ Closure خطوة بخطوة</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg:#eef2f4; --surface:#fff; --ink:#13212c; --muted:#566572; --line:#d5dde3;
+  --brass:#a86b12; --brass-soft:#f6ead3; --teal:#0f7a64; --teal-soft:#dcf1ea;
+  --red:#b42318; --red-soft:#fbe4e1; --blue:#2a5f9e; --blue-soft:#e1ebf7;
+  --code-bg:#13212c; --code-fg:#dfe7ec; --code-dim:#7f95a6; --code-str:#f2c879; --code-kw:#8cc4ff; --code-var:#9fe0c8; --code-on:#33475a;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg:#0e161c; --surface:#16222b; --ink:#e3eaef; --muted:#93a3af; --line:#2a3a46;
+  --brass:#e0a345; --brass-soft:#3a2c14; --teal:#3fc39f; --teal-soft:#12352c;
+  --red:#f07a6c; --red-soft:#3d1b18; --blue:#7fb0ea; --blue-soft:#172b42;
+  --code-bg:#0a1116; --code-on:#223443; color-scheme:dark; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif; font-size:16px; line-height:1.8; }
+main { max-width:980px; margin:0 auto; padding:28px 16px 80px; display:flex; flex-direction:column; gap:48px; }
+h1,h2 { font-family:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif; font-weight:600; margin:0; text-wrap:balance; }
+h1 { font-size:clamp(1.8rem,5vw,2.8rem); line-height:1.35; }
+h2 { font-size:1.5rem; }
+h3 { font-size:1.05rem; margin:6px 0 0; font-weight:600; }
+p { margin:0; }
+a { color:var(--blue); }
+section { display:flex; flex-direction:column; gap:14px; scroll-margin-top:12px; }
+.lead { color:var(--muted); max-width:68ch; }
+.step { font-size:.8rem; font-weight:600; color:var(--brass); }
+code { font-family:"JetBrains Mono",Consolas,monospace; font-size:.86em; direction:ltr; unicode-bidi:isolate; background:var(--brass-soft); color:var(--ink); padding:1px 6px; border-radius:5px; }
+pre { margin:0; direction:ltr; text-align:left; background:var(--code-bg); color:var(--code-fg); font-family:"JetBrains Mono",Consolas,monospace; font-size:.8rem; line-height:1.7; padding:14px 16px; border-radius:10px; overflow-x:auto; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px 20px; display:flex; flex-direction:column; gap:14px; }
+.note { border:1px solid var(--brass); background:var(--brass-soft); border-radius:10px; padding:10px 14px; }
+.toc { columns:2; margin:0; padding-inline-start:22px; }
+.scroll { overflow-x:auto; background:var(--surface); border:1px solid var(--line); border-radius:12px; }
+table { border-collapse:collapse; width:100%; font-size:.9rem; }
+th,td { padding:9px 12px; border-bottom:1px solid var(--line); text-align:right; vertical-align:top; }
+th { color:var(--muted); font-weight:500; background:var(--bg); }
+tr:last-child td { border-bottom:0; }
+button { font:inherit; cursor:pointer; color:inherit; }
+button:focus-visible, .ln:focus-visible { outline:2px solid var(--brass); outline-offset:2px; }
+button:disabled { opacity:.4; cursor:default; }
+.chip { font-size:.86rem; padding:5px 13px; border-radius:999px; border:1px solid var(--line); background:var(--surface); }
+.chip[aria-pressed="true"] { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+.chip.ltr { direction:ltr; font-family:"JetBrains Mono",Consolas,monospace; font-size:.76rem; }
+.btn { font-size:.9rem; padding:6px 15px; border-radius:9px; border:1px solid var(--line); background:var(--surface); }
+.btn.primary { background:var(--brass); border-color:var(--brass); color:#fff; min-width:96px; }
+.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+
+/* backpack drawing */
+.bag { direction:ltr; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); border:2.5px solid var(--brass); border-radius:26px 26px 14px 14px; overflow:hidden; background:var(--surface); position:relative; margin-top:14px; }
+.bag > div { padding:16px; display:flex; flex-direction:column; gap:8px; align-items:center; text-align:center; min-width:0; }
+.bag > div + div { border-left:2px dashed var(--brass); background:var(--brass-soft); }
+.bag b { font-family:"Reem Kufi",Tahoma,sans-serif; font-weight:600; }
+.pill { font-family:"JetBrains Mono",Consolas,monospace; font-size:.8rem; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:5px 10px; overflow-wrap:anywhere; }
+
+/* anatomy */
+.anat { direction:ltr; display:flex; flex-wrap:wrap; gap:6px; background:var(--code-bg); padding:16px; border-radius:12px; }
+.part { font-family:"JetBrains Mono",Consolas,monospace; font-size:.84rem; color:var(--code-fg); background:transparent; border:1.5px dashed var(--code-dim); border-radius:8px; padding:7px 10px; transition:transform .2s, background .2s; }
+.part[aria-pressed="true"] { background:var(--code-on); border-style:solid; border-color:#e0a345; transform:translateY(-3px); }
+.explain { background:var(--bg); border-right:4px solid var(--brass); border-radius:9px; padding:10px 14px; min-height:3.6em; }
+
+/* walkthrough */
+.walk { display:flex; flex-direction:column; gap:10px; }
+.walk .count { font-size:.82rem; color:var(--muted); margin-inline-start:auto; direction:ltr; unicode-bidi:isolate; }
+.file { direction:ltr; text-align:left; font-family:"JetBrains Mono",Consolas,monospace; font-size:.76rem; color:var(--muted); }
+.codebox { direction:ltr; background:var(--code-bg); color:var(--code-fg); border-radius:12px; padding:10px 0; overflow-x:auto; }
+.ln { display:flex; gap:12px; padding:0 12px; font-family:"JetBrains Mono",Consolas,monospace; font-size:.79rem; line-height:1.85; cursor:pointer; border-left:3px solid transparent; min-width:max-content; transition:background .25s; }
+.ln:hover { background:color-mix(in srgb, var(--code-on) 55%, transparent); }
+.ln .no { width:22px; text-align:right; color:var(--code-dim); user-select:none; flex:none; }
+.ln .tx { white-space:pre; text-align:left; }
+.ln.seen { border-left-color:var(--code-dim); }
+.ln.on { background:var(--code-on); border-left-color:#e0a345; }
+.ln.on.pass { border-left-color:#3fc39f; } .ln.on.block { border-left-color:#f07a6c; background:#4a2420; }
+.tx .c { color:var(--code-dim); } .tx .s { color:var(--code-str); } .tx .k { color:var(--code-kw); } .tx .v { color:var(--code-var); }
+.ex { direction:rtl; position:sticky; left:0; margin:4px 12px 8px; padding:9px 14px; background:var(--surface); color:var(--ink); border-radius:9px; border-right:4px solid var(--brass); font-size:.93rem; line-height:1.75; max-width:min(100%, 820px); animation:pop .3s ease-out; }
+.ex.pass { border-right-color:var(--teal); } .ex.block { border-right-color:var(--red); }
+@keyframes pop { from { opacity:0; transform:translateY(-6px); } }
+.panels { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.panel { background:var(--surface); border:1px solid var(--line); border-radius:11px; padding:10px 12px; display:flex; flex-direction:column; gap:6px; min-height:110px; }
+.panel > b { font-size:.8rem; color:var(--muted); font-weight:500; }
+.panel .items { direction:ltr; display:flex; flex-direction:column; gap:5px; }
+.var { font-family:"JetBrains Mono",Consolas,monospace; font-size:.74rem; background:var(--bg); border-radius:7px; padding:4px 8px; overflow-wrap:anywhere; text-align:left; }
+.var i { color:var(--brass); font-style:normal; }
+.frame { font-family:"JetBrains Mono",Consolas,monospace; font-size:.74rem; border:1.5px solid var(--line); border-radius:7px; padding:4px 8px; text-align:center; }
+.frame.top { border-color:var(--brass); background:var(--brass-soft); animation:pop .3s ease-out; }
+.screen { direction:ltr; text-align:left; margin:0; background:var(--code-bg); color:#9fe0c8; border-radius:7px; padding:6px 10px; font-family:"JetBrains Mono",Consolas,monospace; font-size:.78rem; white-space:pre-wrap; overflow-wrap:anywhere; flex:1; }
+
+/* lab */
+.lab { display:grid; grid-template-columns:minmax(0,1fr) 90px minmax(0,1fr); gap:0; align-items:stretch; direction:ltr; }
+.scope { border:2px solid var(--line); border-radius:14px; padding:14px; text-align:center; display:flex; flex-direction:column; gap:8px; align-items:center; justify-content:center; min-height:140px; background:var(--bg); min-width:0; }
+.scope.fn { border-color:var(--brass); background:var(--brass-soft); }
+.scope.flash { animation:flash .8s ease-out; }
+@keyframes flash { 0% { box-shadow:0 0 0 0 var(--brass); } 100% { box-shadow:0 0 0 14px transparent; } }
+.big { font-family:"JetBrains Mono",Consolas,monospace; font-size:1.5rem; font-weight:500; overflow-wrap:anywhere; }
+.wire { position:relative; }
+.wire::before { content:""; position:absolute; left:0; right:0; top:50%; border-top:2.5px dashed var(--line); }
+.wire.link::before { border-top-color:var(--teal); border-top-style:solid; }
+.wire span { position:absolute; top:calc(50% - 30px); left:0; right:0; text-align:center; font-size:.72rem; color:var(--muted); }
+.fly { position:absolute; top:calc(50% - 13px); left:4px; background:var(--brass); color:#fff; border-radius:999px; padding:1px 10px; font-family:"JetBrains Mono",Consolas,monospace; font-size:.8rem; opacity:0; }
+.fly.go { animation:fly 1s ease-in-out; }
+@keyframes fly { 0% { opacity:1; left:0; } 85% { opacity:1; } 100% { opacity:0; left:calc(100% - 36px); } }
+
+/* quiz */
+.quiz { display:flex; flex-direction:column; gap:10px; }
+.panels[hidden] { display:none; }
+.quiz pre { white-space:pre; } .quiz pre .s { color:var(--code-str); } .quiz pre .k { color:var(--code-kw); } .quiz pre .v { color:var(--code-var); }
+.answer { min-height:1.8em; font-weight:600; }
+.answer.yes { color:var(--teal); } .answer.no { color:var(--red); }
+@media (max-width:720px) { .toc { columns:1; } .panels { grid-template-columns:minmax(0,1fr); } .bag { grid-template-columns:minmax(0,1fr); } .bag > div + div { border-left:0; border-top:2px dashed var(--brass); } .lab { grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr); } .wire span { display:none; } .ex { max-width:calc(100vw - 80px); } }
+@media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<main>
+
+<header style="display:flex;flex-direction:column;gap:12px">
+  <h1>الـ Closure خطوة بخطوة</h1>
+  <p class="lead">دالة بدون اسم، تقدر تشيلها في متغيّر وتمشي بيها. كل صندوق كود فيه <b>شرح سطر سطر</b>، و<b>تشغيل الكود</b> اللي يوريك الذاكرة وترتيب النداء واللي يطلع على الشاشة.</p>
+  <div class="card"><ol class="toc">
+    <li><a href="#a">الفكرة بالرسم</a></li>
+    <li><a href="#b">أجزاؤها</a></li>
+    <li><a href="#c">دالة عادية و Closure</a></li>
+    <li><a href="#d">تمرّرها لدالة ثانية</a></li>
+    <li><a href="#e">الشنطة: <code>use</code></a></li>
+    <li><a href="#f">مختبر القيمة والمرجع</a></li>
+    <li><a href="#g">نسخة أو مرجع <code>&amp;</code></a></li>
+    <li><a href="#h">الشكل المختصر <code>fn</code></a></li>
+    <li><a href="#i">دالة ترجّع Closure</a></li>
+    <li><a href="#j">دالة تنادي الـ Closure امتاعك</a></li>
+    <li><a href="#k"><code>$next</code> في الـ middleware</a></li>
+    <li><a href="#l">في Laravel ومشروعك</a></li>
+    <li><a href="#m">الأخطاء المشهورة</a></li>
+    <li><a href="#n">اختبر روحك</a></li>
+  </ol></div>
+</header>
+
+<section id="a">
+  <span class="step">1. الفكرة</span>
+  <h2>كود ومعاه شنطة</h2>
+  <p>الـ Closure <b>قيمة</b>، زي الرقم والنص، لكن اللي جواها <b>كود</b>. وتقدر تحمل معاها متغيّرات من المكان اللي انعملت فيه.</p>
+  <div class="bag">
+    <div><b>الكود</b><span class="pill">return $userRole === $role;</span><span>يتنفذ <u>لما تناديها</u> بس</span></div>
+    <div><b>الشنطة</b><span class="pill">$role = 'admin'</span><span>تتعبّى <u>لما تنعمل</u></span></div>
+  </div>
+  <div class="scroll"><table>
+    <tr><th></th><th>دالة عادية</th><th>Closure</th></tr>
+    <tr><td>الاسم</td><td>عندها اسم</td><td>بدون اسم</td></tr>
+    <tr><td>تتخزّن في متغيّر؟</td><td>لا</td><td>ايه</td></tr>
+    <tr><td>تتمرّر لدالة ثانية؟</td><td>باسمها كنص</td><td>ايه، كقيمة</td></tr>
+    <tr><td>تشوف متغيّرات المكان اللي حواليها؟</td><td>لا</td><td>ايه، بـ <code>use</code> أو <code>fn</code></td></tr>
+  </table></div>
+</section>
+
+<section id="b">
+  <span class="step">2. الشكل</span>
+  <h2>كل جزء فيها</h2>
+  <p class="lead">اضغط على أي قطعة.</p>
+  <div class="card">
+    <div class="anat" id="anat"></div>
+    <div class="explain" id="anatEx" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="c">
+  <span class="step">3. أول Closure</span>
+  <h2>دالة عادية مقابل Closure</h2>
+  <p class="lead">لاحظ في «تشغيل الكود»: لما PHP يوصل للـ Closure <b>يعملها بس</b>، وما ينفذش اللي جواها لين تناديها.</p>
+  <div class="walk" data-src="c-basic" data-run="basic"></div>
+</section>
+
+<section id="d">
+  <span class="step">4. تمريرها</span>
+  <h2>تعطي كود لدالة ثانية</h2>
+  <p class="lead">تابع صندوق «ترتيب النداء»: التنفيذ يقفز من دالة لدالة ويرجع.</p>
+  <div class="walk" data-src="c-pass" data-run="pass"></div>
+</section>
+
+<section id="e">
+  <span class="step">5. الشنطة</span>
+  <h2><code>use</code>: تاخذ متغيّر من برّا</h2>
+  <p class="lead">القيمة <b>تتنسخ وقت الإنشاء</b>. لو بدّلت المتغيّر بعدها، الشنطة ما تتبدلش.</p>
+  <div class="walk" data-src="c-use" data-run="use"></div>
+</section>
+
+<section id="f">
+  <span class="step">جرّب</span>
+  <h2>مختبر: نسخة والا مرجع؟</h2>
+  <div class="card">
+    <div class="row" id="labModes"></div>
+    <pre id="labCode"></pre>
+    <div class="lab">
+      <div class="scope" id="outer"><b dir="rtl">برّا</b><span class="big" id="outerVal"></span></div>
+      <div class="wire" id="wire"><span id="wireText" dir="rtl"></span><div class="fly" id="fly"></div></div>
+      <div class="scope fn" id="inner"><b dir="rtl">الـ Closure <code>$f</code></b><span class="big" id="innerVal"></span></div>
+    </div>
+    <div class="row"><button class="btn" id="labMake" type="button">اعمل الـ Closure</button><button class="btn" id="labInc" type="button">زيد $x برّا</button><button class="btn primary" id="labCall" type="button">ناديها</button><button class="btn" id="labReset" type="button">من الأول</button></div>
+    <div class="explain" id="labOut" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="g">
+  <span class="step">6. المرجع</span>
+  <h2><code>use ($x)</code> مقابل <code>use (&amp;$x)</code></h2>
+  <div class="walk" data-src="c-ref" data-run="ref"></div>
+</section>
+
+<section id="h">
+  <span class="step">7. المختصر</span>
+  <h2>الـ arrow function: <code>fn</code></h2>
+  <p class="lead">سطر واحد، تاخذ المتغيّرات من برّا <b>بروحها</b> (نسخة)، و<code>return</code> مفهوم.</p>
+  <div class="walk" data-src="c-arrow" data-run="arrow"></div>
+</section>
+
+<section id="i">
+  <span class="step">8. ليش اسمها كده</span>
+  <h2>دالة ترجّع Closure</h2>
+  <p class="lead">الدالة <code>makeRoleCheck</code> تخلص وتنتهي، لكن <code>$role</code> <b>يبقى عايش</b> في شنطة الـ Closure. «قفلت» عليه.</p>
+  <div class="walk" data-src="c-factory" data-run="factory"></div>
+</section>
+
+<section id="j">
+  <span class="step">9. callback</span>
+  <h2>دالة تنادي الـ Closure امتاعك</h2>
+  <p class="lead">انت تكتب <b>الشرط</b>، و<code>array_filter</code> تناديه على كل عنصر.</p>
+  <div class="walk" data-src="c-filter" data-run="filter"></div>
+</section>
+
+<section id="k">
+  <span class="step">10. اللي بدينا بيه</span>
+  <h2><code>$next</code> في الـ middleware</h2>
+  <p class="lead">نسخة صغيرة من الفكرة: <code>$next</code> Closure فيها «باقي الطريق». لو ما ناديتهاش، الكنترولر ما يشتغلش.</p>
+  <div class="walk" data-src="c-next" data-run="next"></div>
+</section>
+
+<section id="l">
+  <span class="step">11. الواقع</span>
+  <h2>في Laravel ومشروعك</h2>
+  <p class="lead">انت تكتب الـ Closure، وLaravel يقرر <b>متى</b> يناديها.</p>
+  <div class="walk" data-src="c-laravel"></div>
+  <div class="scroll"><table>
+    <tr><th>وين</th><th>متى Laravel ينادي الـ Closure</th></tr>
+    <tr><td><code>Route::get('/', function ...)</code></td><td>لما يجي طلب على الرابط بس</td></tr>
+    <tr><td><code>Route::...-&gt;group(function ...)</code></td><td><b>طول</b>، وقت تحميل ملف الـ routes، يعني مع كل طلب</td></tr>
+    <tr><td><code>when($x, fn ...)</code></td><td>لو <code>$x</code> صح بس</td></tr>
+    <tr><td><code>Closure $next</code></td><td>لما انت تكتب <code>$next($request)</code></td></tr>
+  </table></div>
+</section>
+
+<section id="m">
+  <span class="step">12. انتبه</span>
+  <h2>الأخطاء المشهورة</h2>
+  <div class="scroll"><table>
+    <tr><th>الغلط</th><th>شن يصير</th><th>الصح</th></tr>
+    <tr><td>نسيت <code>use ($role)</code></td><td><code>Undefined variable $role</code></td><td><code>use ($role)</code> أو <code>fn</code></td></tr>
+    <tr><td>نسيت الأقواس: <code>echo $f;</code></td><td><code>Object of class Closure could not be converted to string</code></td><td><code>echo $f();</code></td></tr>
+    <tr><td>نسيت <code>return</code> داخل <code>function () { }</code></td><td>ترجّع <code>null</code></td><td>زيد <code>return</code></td></tr>
+    <tr><td>تستنى القيمة الجديدة بعد <code>use ($x)</code></td><td>تلقى القديمة</td><td><code>use (&amp;$x)</code>، أو مرّرها كمعامل</td></tr>
+    <tr><td>نسيت <code>;</code> بعد <code>}</code> الإسناد</td><td><code>syntax error</code></td><td><code>};</code></td></tr>
+  </table></div>
+</section>
+
+<section id="n">
+  <span class="step">13. اختبار</span>
+  <h2>اختبر روحك</h2>
+  <div id="quiz" style="display:flex;flex-direction:column;gap:14px"></div>
+</section>
+
+</main>
+
+<!-- كل سطر: الكود ‖ الشرح -->
+<script type="text/plain" id="c-basic">
+<?php‖بداية ملف PHP.
+‖
+function sayHiNamed($name)‖دالة **عادية**: عندها اسم، و`$name` معامل.
+{‖بداية الجسم.
+    return "Hi $name";‖ترجّع النص، و`$name` يتبدّل بقيمته داخل `""`.
+}‖نهاية الدالة.
+‖
+$sayHi = function ($name) {‖**Closure**: `function` بدون اسم، ونخزّنها في `$sayHi`. اللي جواها لسا ما يتنفذ.
+    return "Hi $name";‖نفس الجسم.
+};‖لاحظ `;` لأن السطر كله إسناد قيمة لمتغيّر.
+‖
+echo sayHiNamed('Sara'), "\n";‖ننادي العادية باسمها. و`"\n"` سطر جديد.
+echo $sayHi('Ali'), "\n";‖ننادي الـ Closure: المتغيّر وبعده `()`.
+echo get_class($sayHi), "\n";‖PHP يخزّنها كـ object من class اسمه `Closure`.
+</script>
+
+<script type="text/plain" id="c-pass">
+<?php‖بداية ملف PHP.
+‖
+function run(Closure $action)‖دالة تستقبل **Closure**. النوع `Closure` يمنع أي حاجة ثانية.
+{‖
+    echo "before\n";‖تطبع قبل.
+    $result = $action();‖**هنا بس** تتنفذ الـ Closure، ونتيجتها تتخزّن.
+    echo "after\n";‖تطبع بعد.
+    return $result;‖ترجّع نتيجة الـ Closure.
+}‖
+‖
+$job = function () {‖نعمل الشغل ونخزّنه. ما فيش تنفيذ لسا.
+    echo "inside closure\n";‖هذا يتطبع وقت النداء.
+    return 'done';‖يرجّع قيمة للي ناداها.
+};‖
+‖
+echo run($job), "\n";‖نعطي `run` الـ Closure **بدون `()`**، لأننا نبعتوها مش ننفذوها.
+</script>
+
+<script type="text/plain" id="c-use">
+<?php‖بداية ملف PHP.
+‖
+$role = 'admin';‖متغيّر برّا.
+‖
+$isAllowed = function (string $userRole) use ($role) {‖`$userRole` تعطيه وقت النداء. `use ($role)` ينسخ `$role` **توا** في الشنطة.
+    return $userRole === $role;‖يقارن المعامل باللي في الشنطة.
+};‖
+‖
+$role = 'inspector';‖نبدّل المتغيّر البرّاني. الشنطة ما تتأثرش.
+‖
+var_dump($isAllowed('admin'));‖`var_dump` يطبع القيمة ونوعها.
+var_dump($isAllowed('inspector'));‖الشنطة لسا فيها `'admin'`.
+</script>
+
+<script type="text/plain" id="c-ref">
+<?php‖بداية ملف PHP.
+‖
+$count = 0;‖عدّاد برّا.
+‖
+$byValue = function () use ($count) {‖**نسخة** من `$count`.
+    $count++;‖يزيد النسخة اللي جوّا، وكل نداء يبدا من النسخة المحفوظة.
+    return $count;‖
+};‖
+‖
+$byRef = function () use (&$count) {‖`&` معناها **نفس المتغيّر**، مش نسخة.
+    $count++;‖يزيد المتغيّر البرّاني نفسه.
+    return $count;‖
+};‖
+‖
+echo $byValue(), "\n";‖يطبع نتيجة النسخة.
+echo $count, "\n";‖البرّاني ما تغيّرش.
+echo $byRef(), "\n";‖ينادي نسخة المرجع.
+echo $count, "\n";‖البرّاني تغيّر.
+</script>
+
+<script type="text/plain" id="c-arrow">
+<?php‖بداية ملف PHP.
+‖
+$tax = 10;‖نسبة الضريبة 10%.
+‖
+$old = function ($price) use ($tax) {‖الشكل الطويل: لازم `use`.
+    return $price + $price * $tax / 100;‖السعر زائد الضريبة.
+};‖
+‖
+$short = fn ($price) => $price + $price * $tax / 100;‖نفس الشي: `fn (معاملات) => قيمة`. `$tax` ينسخ بروحه.
+‖
+echo $old(200), "\n";‖الطويل.
+echo $short(200), "\n";‖المختصر: نفس النتيجة.
+</script>
+
+<script type="text/plain" id="c-factory">
+<?php‖بداية ملف PHP.
+‖
+function makeRoleCheck(string $role): Closure‖دالة عادية، **ترجّع Closure**.
+{‖
+    return fn (string $userRole) => $userRole === $role;‖تعمل Closure جديدة وفي شنطتها `$role`.
+}‖
+‖
+$isAdmin = makeRoleCheck('admin');‖Closure شنطتها `'admin'`.
+$isInspector = makeRoleCheck('inspector');‖Closure ثانية مستقلة، شنطتها `'inspector'`.
+‖
+var_dump($isAdmin('admin'));‖`'admin' === 'admin'`
+var_dump($isInspector('admin'));‖`'admin' === 'inspector'`
+</script>
+
+<script type="text/plain" id="c-filter">
+<?php‖بداية ملف PHP.
+‖
+$users = ['admin', 'inspector', 'admin'];‖قائمة أدوار.
+‖
+$admins = array_filter($users, function ($role) {‖نعطي `array_filter` القائمة و**Closure** فيها الشرط.
+    return $role === 'admin';‖`true` = خلّي العنصر، `false` = شيله.
+});‖`}` تقفل الـ Closure، و`)` تقفل `array_filter`.
+‖
+echo count($admins), "\n";‖كم بقى.
+</script>
+
+<script type="text/plain" id="c-next">
+<?php‖بداية ملف PHP.
+‖
+$controller = fn ($request) => "controller got $request";‖«الكنترولر»: آخر محطة.
+‖
+$checkRole = function ($request, Closure $next) {‖«middleware»: ياخذ الطلب و`$next`.
+    if ($request !== 'admin') {‖مش أدمن؟
+        return '403';‖وقّف. `$next` ما تنتناداش.
+    }‖
+    return $next($request);‖عدّي: نادي باقي الطريق.
+};‖
+‖
+echo $checkRole('admin', $controller), "\n";‖نمرّر الكنترولر كـ `$next`.
+echo $checkRole('inspector', $controller), "\n";‖نفس الحارس، شخص ثاني.
+</script>
+
+<script type="text/plain" id="c-laravel">
+Route::get('/', function (Request $request) {‖Closure هي «الكنترولر» امتاع الرابط. Laravel يعطيها `$request`.
+    return 'hello';‖اللي ترجّعه هو الرد.
+});‖تقفل الـ Closure ثم `get(`.
+‖
+Route::middleware('auth:sanctum')->group(function () {‖Laravel ينادي هذي طول، باش يسجّل الـ routes اللي جوّا بنفس الـ middleware.
+    Route::post('/logout', [UserController::class, 'logout']);‖route داخل المجموعة.
+});‖
+‖
+User::query()‖استعلام على المستخدمين.
+    ->when($isSupervisor, fn ($q) => $q->where('role', 'inspector'))‖لو `$isSupervisor` صح، Laravel ينادي الـ `fn` ويعطيها الاستعلام `$q`.
+    ->paginate(20);‖ينفّذ الاستعلام.
+</script>
+
+<script>
+(function () {
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function rich(s) { return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>"); }
+  function color(code) {
+    return esc(code).replace(/(\/\/.*$)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|(\$[A-Za-z_]\w*)|\b(function|return|if|use|fn|echo|string|new)\b/g,
+      function (m, c, s, v, k) { return '<span class="' + (c ? "c" : s ? "s" : v ? "v" : "k") + '">' + m + "</span>"; });
+  }
+
+  /* execution traces: line, text, variables, call stack, printed output, style */
+  function st(l, t, v, k, o, s) { return { l: l, t: t, v: v || {}, k: k || ["main"], o: o || "", s: s }; }
+  var M = ["main"];
+  var RUNS = {
+    basic: [
+      st(3, "PHP يسجّل الدالة العادية باسمها. ما يتنفذش شي."),
+      st(8, "يعمل **Closure** ويحطها في `$sayHi`. السطر 9 لسا ما يتنفذ.", { "$sayHi": "Closure" }),
+      st(12, "ننادي `sayHiNamed`.", { "$sayHi": "Closure" }),
+      st(5, "جوّا الدالة العادية.", { "$name": "'Sara'" }, ["main", "sayHiNamed()"]),
+      st(12, "رجعت، ونطبع.", { "$sayHi": "Closure" }, M, "Hi Sara\n"),
+      st(13, "توا ننادي الـ Closure.", { "$sayHi": "Closure" }),
+      st(9, "**هنا** يتنفذ جسم الـ Closure.", { "$name": "'Ali'" }, ["main", "{closure}"]),
+      st(13, "رجعت، ونطبع.", { "$sayHi": "Closure" }, M, "Hi Ali\n"),
+      st(14, "اسم الـ class.", { "$sayHi": "Closure" }, M, "Closure\n", "pass")
+    ],
+    pass: [
+      st(3, "تسجيل `run`."),
+      st(11, "نعمل الـ Closure في `$job`. جوّاها ما يتنفذش.", { "$job": "Closure" }),
+      st(16, "ننادي `run` ونعطيها `$job`.", { "$job": "Closure" }),
+      st(5, "دخلنا `run`.", { "$action": "Closure" }, ["main", "run()"], "before\n"),
+      st(6, "`$action()`: توا ننادي الـ Closure.", { "$action": "Closure" }, ["main", "run()"]),
+      st(12, "قفزنا لجسم الـ Closure.", {}, ["main", "run()", "{closure}"], "inside closure\n"),
+      st(13, "ترجّع `'done'`.", {}, ["main", "run()", "{closure}"]),
+      st(6, "رجعنا لـ `run`، والنتيجة في `$result`.", { "$action": "Closure", "$result": "'done'" }, ["main", "run()"]),
+      st(7, "تكمّل.", { "$result": "'done'" }, ["main", "run()"], "after\n"),
+      st(8, "ترجّع النتيجة.", { "$result": "'done'" }, ["main", "run()"]),
+      st(16, "`echo` يطبع اللي رجع من `run`.", { "$job": "Closure" }, M, "done\n", "pass")
+    ],
+    use: [
+      st(3, "متغيّر برّا.", { "$role": "'admin'" }),
+      st(5, "تنعمل الـ Closure، و`$role` **يتنسخ** في شنطتها.", { "$role": "'admin'", "bag $role": "'admin'" }),
+      st(9, "البرّاني يتبدّل، والشنطة كما هي.", { "$role": "'inspector'", "bag $role": "'admin'" }),
+      st(11, "نداء بـ `'admin'`.", { "$role": "'inspector'", "bag $role": "'admin'" }),
+      st(6, "`'admin' === 'admin'` صح.", { "$userRole": "'admin'", "$role": "'admin'" }, ["main", "{closure}"]),
+      st(11, "يطبع.", { "$role": "'inspector'", "bag $role": "'admin'" }, M, "bool(true)\n", "pass"),
+      st(12, "نداء بـ `'inspector'`.", { "$role": "'inspector'", "bag $role": "'admin'" }),
+      st(6, "جوّا `$role` هو اللي في الشنطة: `'admin'`.", { "$userRole": "'inspector'", "$role": "'admin'" }, ["main", "{closure}"]),
+      st(12, "**false**، رغم أن البرّاني `'inspector'`.", { "$role": "'inspector'", "bag $role": "'admin'" }, M, "bool(false)\n", "block")
+    ],
+    ref: [
+      st(3, "العدّاد.", { "$count": "0" }),
+      st(5, "شنطة `$byValue` فيها **نسخة**: 0.", { "$count": "0", "byValue bag": "0" }),
+      st(10, "`$byRef` ماسكة **المتغيّر نفسه**.", { "$count": "0", "byValue bag": "0", "byRef": "→ $count" }),
+      st(15, "ننادي `$byValue`.", { "$count": "0" }),
+      st(6, "يزيد النسخة المحلية.", { "local $count": "1" }, ["main", "byValue"]),
+      st(15, "يطبع 1.", { "$count": "0" }, M, "1\n"),
+      st(16, "البرّاني لسا 0.", { "$count": "0" }, M, "0\n"),
+      st(17, "ننادي `$byRef`.", { "$count": "0" }),
+      st(11, "يزيد **البرّاني** مباشرة.", { "$count": "1" }, ["main", "byRef"]),
+      st(17, "يطبع 1.", { "$count": "1" }, M, "1\n"),
+      st(18, "البرّاني ولّى 1.", { "$count": "1" }, M, "1\n", "pass")
+    ],
+    arrow: [
+      st(3, "النسبة.", { "$tax": "10" }),
+      st(5, "الطويلة تنعمل.", { "$tax": "10", "$old": "Closure" }),
+      st(9, "المختصرة تنعمل، و`$tax` ينسخ بروحه.", { "$tax": "10", "$old": "Closure", "$short": "Closure" }),
+      st(11, "ننادي الطويلة.", { "$tax": "10" }),
+      st(6, "`200 + 200 * 10 / 100`", { "$price": "200", "$tax": "10" }, ["main", "$old"]),
+      st(11, "يطبع.", { "$tax": "10" }, M, "220\n"),
+      st(12, "ننادي المختصرة.", { "$tax": "10" }),
+      st(9, "نفس الحساب في سطر الإنشاء نفسه.", { "$price": "200", "$tax": "10" }, ["main", "$short"]),
+      st(12, "نفس النتيجة.", { "$tax": "10" }, M, "220\n", "pass")
+    ],
+    factory: [
+      st(8, "ننادي `makeRoleCheck('admin')`."),
+      st(5, "تعمل Closure و`$role` يدخل الشنطة.", { "$role": "'admin'" }, ["main", "makeRoleCheck"]),
+      st(8, "الدالة **خلصت**، لكن الشنطة عايشة في `$isAdmin`.", { "$isAdmin bag": "'admin'" }),
+      st(9, "ننادي الدالة مرة ثانية.", { "$isAdmin bag": "'admin'" }),
+      st(5, "Closure جديدة بشنطة ثانية.", { "$role": "'inspector'" }, ["main", "makeRoleCheck"]),
+      st(9, "عندنا اثنين، كل وحدة بشنطتها.", { "$isAdmin bag": "'admin'", "$isInspector bag": "'inspector'" }),
+      st(11, "ننادي الأولى.", { "$isAdmin bag": "'admin'", "$isInspector bag": "'inspector'" }),
+      st(5, "`'admin' === 'admin'`", { "$userRole": "'admin'", "$role": "'admin'" }, ["main", "$isAdmin"]),
+      st(11, "صح.", {}, M, "bool(true)\n", "pass"),
+      st(12, "ننادي الثانية.", { "$isInspector bag": "'inspector'" }),
+      st(5, "`'admin' === 'inspector'`", { "$userRole": "'admin'", "$role": "'inspector'" }, ["main", "$isInspector"]),
+      st(12, "غلط.", {}, M, "bool(false)\n", "block")
+    ],
+    filter: [
+      st(3, "القائمة.", { "$users": "['admin','inspector','admin']" }),
+      st(5, "ننادي `array_filter` ونعطيها الـ Closure.", { "$users": "3 items" }, ["main", "array_filter"]),
+      st(6, "النداء **الأول**.", { "$role": "'admin'", "return": "true ✓ يبقى" }, ["main", "array_filter", "{closure}"], "", "pass"),
+      st(6, "النداء **الثاني**.", { "$role": "'inspector'", "return": "false ✗ ينشال" }, ["main", "array_filter", "{closure}"], "", "block"),
+      st(6, "النداء **الثالث**.", { "$role": "'admin'", "return": "true ✓ يبقى" }, ["main", "array_filter", "{closure}"], "", "pass"),
+      st(7, "`array_filter` ترجّع اللي بقى.", { "$admins": "[0=>'admin', 2=>'admin']" }),
+      st(9, "عنصرين.", { "$admins": "2 items" }, M, "2\n", "pass")
+    ],
+    next: [
+      st(3, "الكنترولر Closure.", { "$controller": "Closure" }),
+      st(5, "والحارس Closure.", { "$controller": "Closure", "$checkRole": "Closure" }),
+      st(12, "ننادي الحارس ونعطيه الكنترولر.", {}),
+      st(6, "هل `'admin' !== 'admin'`؟ لا.", { "$request": "'admin'", "$next": "= $controller" }, ["main", "$checkRole"]),
+      st(9, "ننادي `$next`.", { "$request": "'admin'", "$next": "= $controller" }, ["main", "$checkRole"]),
+      st(3, "**الكنترولر يتنفذ.**", { "$request": "'admin'" }, ["main", "$checkRole", "$next"], "", "pass"),
+      st(9, "النتيجة ترجع للحارس.", { "$request": "'admin'" }, ["main", "$checkRole"]),
+      st(12, "وتتطبع.", {}, M, "controller got admin\n", "pass"),
+      st(13, "توا مفتش.", {}),
+      st(6, "`'inspector' !== 'admin'` صح.", { "$request": "'inspector'" }, ["main", "$checkRole"]),
+      st(7, "**وقّف.** الكنترولر ما يشتغلش.", { "$request": "'inspector'" }, ["main", "$checkRole"], "", "block"),
+      st(13, "يتطبع 403.", {}, M, "403\n", "block")
+    ]
+  };
+
+  Array.prototype.forEach.call(document.querySelectorAll(".walk"), function (root) {
+    var lines = $(root.dataset.src).textContent.replace(/^\n/, "").replace(/\n$/, "").split("\n").map(function (l) {
+      var p = l.split("‖"); return { code: p[0], ex: p[1] || "" };
+    });
+    var read = [];
+    lines.forEach(function (l, i) { if (l.ex) read.push({ l: i + 1, t: l.ex }); });
+    var modes = [{ label: "شرح سطر سطر", steps: read }];
+    if (root.dataset.run) modes.push({ label: "▶ تشغيل الكود", steps: RUNS[root.dataset.run], trace: true });
+    var mode = 0, at = 0, timer = null;
+
+    root.innerHTML = '<div class="row tabs"></div><div class="row"><button type="button" class="btn prev">السابق</button><button type="button" class="btn primary play">تشغيل</button><button type="button" class="btn next">التالي</button><span class="count"></span></div><div class="codebox"></div><div class="panels" hidden><div class="panel"><b>الذاكرة</b><div class="items mem"></div></div><div class="panel"><b>ترتيب النداء</b><div class="items stack"></div></div><div class="panel"><b>الشاشة</b><pre class="screen"></pre></div></div>';
+    var q = function (s) { return root.querySelector(s); };
+    var box = q(".codebox");
+    var els = lines.map(function (l, i) {
+      var d = document.createElement("div");
+      d.className = "ln"; d.tabIndex = 0;
+      d.innerHTML = '<span class="no">' + (i + 1) + '</span><span class="tx">' + color(l.code) + "</span>";
+      function go() {
+        if (!l.ex) return;
+        stop(); pickMode(0);
+        read.forEach(function (s, n) { if (s.l === i + 1) at = n; });
+        show();
+      }
+      d.onclick = go;
+      d.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+      box.appendChild(d); return d;
+    });
+    var ex = document.createElement("div"); ex.className = "ex"; ex.setAttribute("aria-live", "polite");
+
+    function show(follow) {
+      var m = modes[mode], s = m.steps[at];
+      els.forEach(function (e) { e.className = "ln"; });
+      if (m.trace) for (var k = 0; k < at; k++) els[m.steps[k].l - 1].classList.add("seen");
+      var line = els[s.l - 1];
+      line.className = "ln on" + (s.s ? " " + s.s : "");
+      ex.className = "ex" + (s.s ? " " + s.s : ""); ex.innerHTML = rich(s.t);
+      box.insertBefore(ex, line.nextSibling);
+      q(".panels").hidden = !m.trace;
+      if (m.trace) {
+        var names = Object.keys(s.v);
+        q(".mem").innerHTML = names.length ? names.map(function (n) { return '<span class="var"><i>' + esc(n) + "</i> = " + esc(s.v[n]) + "</span>"; }).join("") : '<span class="var">—</span>';
+        q(".stack").innerHTML = s.k.slice().reverse().map(function (f, n) { return '<span class="frame' + (n === 0 ? " top" : "") + '">' + esc(f) + "</span>"; }).join("");
+        q(".screen").textContent = m.steps.slice(0, at + 1).map(function (x) { return x.o; }).join("");
+      }
+      q(".count").textContent = (at + 1) + " / " + m.steps.length;
+      q(".prev").disabled = at === 0; q(".next").disabled = at === m.steps.length - 1;
+      if (follow) ex.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    }
+    function stop() { if (timer) { clearTimeout(timer); timer = null; } q(".play").textContent = "تشغيل"; }
+    function tick() {
+      var steps = modes[mode].steps;
+      if (at >= steps.length - 1) { stop(); return; }
+      timer = setTimeout(function () { at++; show(true); tick(); }, Math.max(1900, steps[at].t.length * 55));
+    }
+    function pickMode(n) {
+      mode = n; at = 0;
+      Array.prototype.forEach.call(q(".tabs").children, function (b, i) { b.setAttribute("aria-pressed", i === n ? "true" : "false"); });
+      show();
+    }
+    if (modes.length > 1) modes.forEach(function (m, n) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = m.label;
+      b.onclick = function () { stop(); pickMode(n); }; q(".tabs").appendChild(b);
+    });
+    q(".prev").onclick = function () { stop(); if (at > 0) { at--; show(true); } };
+    q(".next").onclick = function () { stop(); if (at < modes[mode].steps.length - 1) { at++; show(true); } };
+    q(".play").onclick = function () {
+      if (timer) { stop(); return; }
+      if (at === modes[mode].steps.length - 1) at = 0;
+      q(".play").textContent = "إيقاف"; show(true); tick();
+    };
+    pickMode(0);
+  });
+
+  /* anatomy */
+  var PARTS = [
+    ["$isAllowed =", "**المتغيّر** اللي نخزّنوا فيه الـ Closure. بيه تناديها بعدين."],
+    ["function", "كلمة التعريف، و**ما بعدهاش اسم**."],
+    ["(string $userRole)", "**المعاملات**: قيم تعطيها **وقت النداء**، وتتبدّل في كل مرة."],
+    ["use ($role)", "**الشنطة**: متغيّرات من برّا، تتنسخ **وقت الإنشاء**."],
+    [": bool", "**نوع الإرجاع**: ترجّع صح أو غلط. اختياري."],
+    ["{ return $userRole === $role; }", "**الجسم**: الكود اللي يتنفذ وقت النداء."],
+    [";", "نهاية جملة الإسناد."]
+  ];
+  PARTS.forEach(function (p, i) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "part"; b.textContent = p[0];
+    b.onclick = function () { pickPart(i); }; $("anat").appendChild(b);
+  });
+  function pickPart(i) {
+    Array.prototype.forEach.call($("anat").children, function (b, n) { b.setAttribute("aria-pressed", n === i ? "true" : "false"); });
+    $("anatEx").innerHTML = rich(PARTS[i][1]);
+  }
+  pickPart(3);
+
+  /* lab */
+  var LAB = [
+    { label: "use ($x)", code: "$f = function () use ($x) { return $x; };", ref: false },
+    { label: "use (&$x)", code: "$f = function () use (&$x) { return $x; };", ref: true },
+    { label: "fn () => $x", code: "$f = fn () => $x;", ref: false }
+  ];
+  var lab = { m: 0, x: 10, bag: 10, made: true };
+  function labDraw(msg) {
+    var m = LAB[lab.m];
+    Array.prototype.forEach.call($("labModes").children, function (b, n) { b.setAttribute("aria-pressed", n === lab.m ? "true" : "false"); });
+    $("labCode").textContent = "$x = " + lab.x + ";\n" + (lab.made ? m.code : "// $f لسا ما انعملتش");
+    $("outerVal").textContent = "$x = " + lab.x;
+    $("innerVal").textContent = !lab.made ? "—" : m.ref ? "→ $x" : "bag: " + lab.bag;
+    $("wire").classList.toggle("link", lab.made && m.ref);
+    $("wireText").textContent = !lab.made ? "" : m.ref ? "مربوطة" : "نسخة";
+    $("labMake").disabled = lab.made; $("labCall").disabled = !lab.made;
+    $("labOut").innerHTML = rich(msg);
+  }
+  function flash(id) { var e = $(id); e.classList.remove("flash"); void e.offsetWidth; e.classList.add("flash"); }
+  function fly(text) { var f = $("fly"); f.textContent = text; f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
+  function labReset(m) { lab = { m: m, x: 10, bag: 10, made: true }; labDraw("الـ Closure انعملت و`$x = 10`. اضغط **زيد $x** وبعدين **ناديها**."); }
+  LAB.forEach(function (m, n) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "chip ltr"; b.textContent = m.label;
+    b.onclick = function () { labReset(n); }; $("labModes").appendChild(b);
+  });
+  $("labReset").onclick = function () { lab.made = false; lab.x = 10; labDraw("زيد `$x` لو تبي، بعدين **اعمل الـ Closure** وشوف أنهي قيمة تاخذ."); };
+  $("labMake").onclick = function () {
+    lab.made = true; lab.bag = lab.x; flash("inner"); fly(LAB[lab.m].ref ? "&$x" : String(lab.x));
+    labDraw(LAB[lab.m].ref ? "ربطت روحها بالمتغيّر `$x` نفسه." : "نسخت القيمة **" + lab.x + "** في الشنطة.");
+  };
+  $("labInc").onclick = function () {
+    lab.x++; flash("outer");
+    labDraw(!lab.made ? "`$x` ولّى **" + lab.x + "**." : LAB[lab.m].ref ? "`$x` ولّى **" + lab.x + "**، والـ Closure تشوفه." : "`$x` ولّى **" + lab.x + "**، والشنطة لسا **" + lab.bag + "**.");
+  };
+  $("labCall").onclick = function () {
+    flash("inner");
+    var r = LAB[lab.m].ref ? lab.x : lab.bag;
+    labDraw("`$f()` رجّعت **" + r + "**" + (r !== lab.x ? "، رغم أن `$x` برّا = " + lab.x + "." : "."));
+  };
+  labReset(0);
+
+  /* quiz */
+  var QUIZ = [
+    { code: "$a = function () { echo 'A'; };\necho 'B';", opts: ["AB", "B", "BA"], right: 1, why: "الـ Closure انعملت بس، وما حد ناداها." },
+    { code: "$x = 1;\n$f = fn () => $x;\n$x = 2;\necho $f();", opts: ["1", "2", "خطأ"], right: 0, why: "`fn` نسخت `$x` وقت ما انعملت." },
+    { code: "$x = 1;\n$f = function () use (&$x) { return $x; };\n$x = 2;\necho $f();", opts: ["1", "2", "خطأ"], right: 1, why: "`&` مرجع: تشوف القيمة الحالية." }
+  ];
+  QUIZ.forEach(function (qz, i) {
+    var d = document.createElement("div"); d.className = "card quiz";
+    d.innerHTML = "<b>سؤال " + (i + 1) + ": شن يطبع؟</b><pre>" + color(qz.code) + '</pre><div class="row"></div><div class="answer" aria-live="polite"></div>';
+    d.querySelector("pre").style.whiteSpace = "pre";
+    qz.opts.forEach(function (o, n) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = o;
+      b.onclick = function () {
+        var a = d.querySelector(".answer");
+        a.className = "answer " + (n === qz.right ? "yes" : "no");
+        a.innerHTML = (n === qz.right ? "✓ صح. " : "✗ لا، جرّب مرة ثانية. ") + (n === qz.right ? rich(qz.why) : "");
+        Array.prototype.forEach.call(d.querySelectorAll(".chip"), function (c, k) { c.setAttribute("aria-pressed", k === n ? "true" : "false"); });
+      };
+      d.querySelector(".row").appendChild(b);
+    });
+    $("quiz").appendChild(d);
+  });
+})();
+</script>
+</body>
+</html>
