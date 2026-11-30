@@ -14,6 +14,8 @@
 | 007 | [أعمدة الـ FK بدون index](007-fk-columns-without-index.md) | منخفضة | ⏳ مفتوحة |
 | 008 | [ملف schema_tables فاضي](008-empty-schema-tables-migration.md) | منخفضة | ⏳ مفتوحة |
 | 009 | [إضافة intl مقفولة](009-intl-extension-disabled.md) | منخفضة | ⏳ مفتوحة |
+| 010 | [أي مستخدم مسجّل يقدر يدير المستخدمين](010-user-routes-no-role-check.md) | عالية | ⏳ مفتوحة |
+| 011 | [اسم ملف الـ middleware بحروف صغيرة](011-middleware-file-name-case.md) | متوسطة | ⏳ مفتوحة |
 
 ## شكل ملف المشكلة
 ```
