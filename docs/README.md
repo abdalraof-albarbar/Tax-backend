@@ -26,6 +26,7 @@
 | 19 | [19-problems-explained.html](19-problems-explained.html) | المشاكل 012 و014 و015 بالتفصيل: أرقام الردود، الرسم، كيف تشوفها وكيف تتصلح |
 | 20 | [20-auth-status.md](20-auth-status.md) | ليش `APP_KEY`، شن يخدم في الـ auth توا، وشن ناقص |
 | 21 | [21-git-pull-request.md](21-git-pull-request.md) | برانش و Pull Request ودمج في `main`: الأوامر ومعناها |
+| 22 | [22-change-password.html](22-change-password.html) | تغيير كلمة السر وفرض `must_change_password`: شرح متحرك وخطوة بخطوة (مقترح، مش مطبّق) |
 | - | [auth.html](auth.html) | صفحة شرح الـ auth كاملة (Flutter وReact) |
 
 ورسمة الـ ERD موجودة في [tax-erd.pdf](tax-erd.pdf).
