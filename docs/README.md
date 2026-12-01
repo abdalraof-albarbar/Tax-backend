@@ -24,6 +24,7 @@
 | 17 | [17-supervisor-policy.html](17-supervisor-policy.html) | المشرف يشوف مفتشينه بس: محاكي، `UserPolicy`، والـ diff (مقترح، مش مطبّق) |
 | 18 | [18-users-status.html](18-users-status.html) | شن اتنفذ وشن لا، الـ pagination بالرسم، «مفتشيني»، وإيقاف الأدمن لروحه |
 | 19 | [19-problems-explained.html](19-problems-explained.html) | المشاكل 012 و014 و015 بالتفصيل: أرقام الردود، الرسم، كيف تشوفها وكيف تتصلح |
+| 20 | [20-auth-status.md](20-auth-status.md) | ليش `APP_KEY`، شن يخدم في الـ auth توا، وشن ناقص |
 | - | [auth.html](auth.html) | صفحة شرح الـ auth كاملة (Flutter وReact) |
 
 ورسمة الـ ERD موجودة في [tax-erd.pdf](tax-erd.pdf).

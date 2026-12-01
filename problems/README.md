@@ -5,18 +5,18 @@
 
 | # | المشكلة | الخطورة | الحالة |
 |---|---|---|---|
-| 001 | [أعمدة users اختيارية (nullable)](001-users-nullable-columns.md) | عالية | ⏳ مفتوحة |
-| 002 | [جدول التوكنز ناقص، وتسجيل الدخول ما يخدمش](002-missing-tokens-table.md) | عالية | ⏳ مفتوحة |
+| 001 | [أعمدة users اختيارية (nullable)](001-users-nullable-columns.md) | عالية | ✅ محلولة |
+| 002 | [جدول التوكنز ناقص، وتسجيل الدخول ما يخدمش](002-missing-tokens-table.md) | عالية | ✅ محلولة |
 | 003 | [الـ Models ناقصة إعدادات](003-models-missing-settings.md) | عالية | ⏳ مفتوحة |
 | 004 | [.env متصل بداتا بيس السيرفر](004-env-points-to-server-db.md) | عالية | ⏳ مفتوحة |
-| 005 | [route تجريبي فيه كلمة سر نص عادي](005-raw-sql-route-plain-password.md) | متوسطة | ⏳ مفتوحة |
+| 005 | [route تجريبي فيه كلمة سر نص عادي](005-raw-sql-route-plain-password.md) | متوسطة | ✅ محلولة |
 | 006 | [ما فيش seeder لأول مشرف](006-no-first-supervisor-seeder.md) | متوسطة | ⏳ مفتوحة |
 | 007 | [أعمدة الـ FK بدون index](007-fk-columns-without-index.md) | منخفضة | ⏳ مفتوحة |
 | 008 | [ملف schema_tables فاضي](008-empty-schema-tables-migration.md) | منخفضة | ⏳ مفتوحة |
 | 009 | [إضافة intl مقفولة](009-intl-extension-disabled.md) | منخفضة | ⏳ مفتوحة |
 | 010 | [أي مستخدم مسجّل يقدر يدير المستخدمين](010-user-routes-no-role-check.md) | عالية | ✅ محلولة |
 | 011 | [اسم ملف الـ middleware بحروف صغيرة](011-middleware-file-name-case.md) | متوسطة | ✅ محلولة |
-| 012 | [بدون `Accept: application/json` يطلع 500 أو 302](012-api-without-accept-header.md) | عالية | ⏳ مفتوحة |
+| 012 | [بدون `Accept: application/json` يطلع 500 أو 302](012-api-without-accept-header.md) | عالية | ✅ محلولة |
 | 013 | [الإيميل يفرّق بين الحروف الكبيرة والصغيرة](013-email-case-sensitive.md) | - | ✅ مقصود، مش مشكلة |
 | 014 | [مسح مستخدم عنده صف موظف يطلع 500](014-delete-user-with-employee.md) | متوسطة | ⏳ مفتوحة |
 | 015 | [رقم مستخدم مش رقم يطلع 500 على PostgreSQL](015-non-numeric-user-id.md) | متوسطة | ⏳ مفتوحة |

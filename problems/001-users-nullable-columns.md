@@ -1,6 +1,6 @@
 # 001: أعمدة users اختيارية (nullable)
 
-- **الحالة:** ⏳ مفتوحة
+- **الحالة:** ✅ محلولة في ملف الـ migration
 - **الخطورة:** عالية
 - **الملف:** `database/migrations/2014_10_12_000000_create_users_table.php`
 
@@ -22,3 +22,6 @@ $table->string('password')->nullable();
 قبلها تأكد ما فيش صفوف فيها `null`، وإلا الـ migration تفشل.
 
 ## الحل
+
+في ملف الـ migration توا `name` و `role` و `password` مطلوبين.
+(أعمدة جدول السيرفر نفسه ما تفحصتش يوم 2026-12-01.)

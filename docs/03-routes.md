@@ -1,6 +1,6 @@
 # 3. الـ Routes (الـ API متاعنا)
 
-آخر تحديث: 2026-11-30. يوصف الكود الحالي في `routes/` و`UserController`.
+آخر تحديث: 2026-12-01. يوصف الكود الحالي في `routes/` و`UserController`.
 
 ## 1. التقسيم
 
@@ -24,12 +24,12 @@ Route::middleware('api')->prefix('api/react')
 
 | Header | القيمة | متى |
 |---|---|---|
-| `Accept` | `application/json` | **في كل طلب** |
+| `Accept` | `application/json` | اختياري: السيرفر يفرضه على `api/*` |
 | `Content-Type` | `application/json` | لو فيه body |
 | `Authorization` | `Bearer <access_token>` | كل الروابط ما عدا `login` |
 
-> ⚠️ بدون `Accept: application/json` يطلع **500** (بدون توكن) أو **302** (خطأ validation).
-> شوف [المشكلة 012](../problems/012-api-without-accept-header.md).
+> `ForceJsonResponse` تخلي كل ردود `api/*` JSON حتى بدون الـ header.
+> شوف [المشكلة 012](../problems/012-api-without-accept-header.md) (محلولة).
 
 ## 3. كل الروابط
 

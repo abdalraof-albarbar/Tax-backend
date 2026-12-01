@@ -18,4 +18,6 @@ Seeder يعمل صف في `users` (role = supervisor) وصف في `supervisors`.
 php artisan db:seed
 ```
 
+> تحديث 2026-12-01: أول حساب لازم يكون `admin` (هو بس يضيف المشرفين والمفتشين)، و جدول `supervisors` اندمج في `employees`.
+
 ## الحل

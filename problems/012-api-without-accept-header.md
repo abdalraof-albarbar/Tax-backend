@@ -1,6 +1,6 @@
 # 012: طلب API بدون `Accept: application/json` يطلع 500 أو 302
 
-الحالة: ⏳ مفتوحة / الخطورة: عالية / الملف: `app/Http/Middleware/Authenticate.php`
+الحالة: ✅ محلولة (2026-12-01) / الخطورة: عالية / الملف: `app/Http/Middleware/Authenticate.php`
 
 ## شن المشكلة
 جُربت يوم 2026-11-30 بـ `Accept: */*` (زي Postman بدون إعداد):
@@ -34,3 +34,7 @@ public function handle(Request $request, Closure $next): Response
 الشرح المفصّل: [19-problems-explained.html](../docs/19-problems-explained.html)
 
 ## الحل (تكتبه لما تصلّحها)
+
+`ForceJsonResponse` تضيف `Accept: application/json` على `api/*`، ومسجّلة في `$middleware` العامة.
+و `redirectTo` في `Authenticate` ترجّع `null`.
+جُربت يوم 2026-12-01 على الكود الحالي بدون الـ header: بدون توكن 401، validation 422، مش موجود 404، كلهم JSON.
