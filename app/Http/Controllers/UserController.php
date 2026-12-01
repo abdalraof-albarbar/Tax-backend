@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use App\Models\Employee;
+use Illuminate\Support\Facades\DB;
 
 class UserController extends Controller
 {
@@ -14,7 +16,7 @@ class UserController extends Controller
         $query = User::query();
 
         // المشرف يشوف المفتشين بس
-        if ($request->user()->role === 'supervisor') {
+        if ($request->user()->role === 'supervisor' ) {
             $query->where('role', 'inspector');
         }
 
@@ -90,9 +92,13 @@ class UserController extends Controller
     public function destroy(User $user)
     {
         Gate::authorize('delete', $user);
-
-        $user->tokens()->delete();
-        $user->delete();
+        if(Employee::where('user_id', $user->id)->exists()) {
+            return response()->json(['message' => 'this is linked to an employment,Disable the user instead'], 403);
+        }
+       DB::transaction(function () use ($user) {
+    $user->tokens()->delete();
+    $user->delete();
+});
 
         return response()->noContent();
     }
@@ -114,6 +120,12 @@ class UserController extends Controller
         ]);
 
         $user = User::where('email', $data['email'])->first();
+
+        // Unknown email: do the same slow hashing work as a password check,
+        // so the response time does not reveal whether the email exists.
+        if (! $user) {
+            Hash::make($data['password']);
+        }
 
         if (! $user || ! Hash::check($data['password'], $user->password)) {
             return response()->json(['message' => 'Invalid login credentials'], 401);

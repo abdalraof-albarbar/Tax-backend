@@ -27,4 +27,35 @@ Route::pattern('user', '[0-9]{1,18}');
 جُربت الفكرة بدون تعديل المشروع: `GET` و`PATCH` و`DELETE` رجعوا 404.
 وتأكدت المشكلة على داتا بيس السيرفر (PostgreSQL 17.11).
 
+## ليش ما ينفعش validation داخل الدالة العادية
+```
+1. route match      <- pattern / whereNumber check here
+2. middleware
+3. model binding    <- select ... where id = 'abc'   (500)
+4. your function    <- too late
+```
+`show(User $user)` معناها Laravel يجيب المستخدم **قبل** ما تبدا دالتك.
+
+## الخيارات (جُربت يوم 2026-12-01 على PostgreSQL 18.3 محلي مؤقت، بنسخ من الكود)
+| الطريقة | `users/abc` | رقم ضخم | وين تنكتب |
+|---|---|---|---|
+| بدون شي | 500 | 500 | - |
+| `->whereNumber('user')` على **السطرين** | 404 | 500 | `routes/react.php` |
+| `resolveRouteBinding` فيها `filter_var` | 404 | 404 | `User.php` (مكان واحد) |
+| `show(string $user)` و `filter_var` | 404 | 404 | كل دالة: `show` و `update` و `destroy` |
+
+لو حطيت `whereNumber` على سطر واحد بس، `users/abc` يرجع **405**.
+
+`resolveRouteBinding` (في `User`):
+```php
+public function resolveRouteBinding($value, $field = null)
+{
+    if (filter_var($value, FILTER_VALIDATE_INT) === false) {
+        return null;   // Laravel turns null into 404
+    }
+
+    return parent::resolveRouteBinding($value, $field);
+}
+```
+
 ## الحل (تكتبه لما تصلّحها)
