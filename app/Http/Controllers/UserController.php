@@ -146,5 +146,10 @@ class UserController extends Controller
         $request->user()->currentAccessToken()->delete();
         return response()->json(['message' => 'Logged out successfully'], 200);
     }
- 
+
+    public function me(Request $request)
+    {
+        return response()->json($request->user(), 200);
+    }
+
 }
