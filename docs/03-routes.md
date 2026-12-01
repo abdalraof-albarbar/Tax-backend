@@ -37,8 +37,10 @@ Route::middleware('api')->prefix('api/react')
 |---|---|---|---|
 | POST | `/api/flutter/login` | الكل (يقبل المفتش بس) | `loginInspector` |
 | POST | `/api/flutter/logout` | أي مسجّل | `logout` |
+| GET | `/api/flutter/me` | مفتش | `me` |
 | POST | `/api/react/login` | الكل (يقبل المشرف والأدمن) | `loginSupervisor` |
 | POST | `/api/react/logout` | مشرف، أدمن | `logout` |
+| GET | `/api/react/me` | مشرف، أدمن | `me` |
 | GET | `/api/react/users` | مشرف (المفتشين بس)، أدمن | `index` |
 | GET | `/api/react/users/{id}` | مشرف (مفتش بس)، أدمن | `show` |
 | POST | `/api/react/registerInspector` | أدمن | `registerInspector` |
@@ -47,7 +49,7 @@ Route::middleware('api')->prefix('api/react')
 | DELETE | `/api/react/users/{id}` | أدمن | `destroy` |
 
 باقي routes مش جزء من الـ API: `GET /` (صفحة welcome)، و`GET /api` فاضي في `routes/api.php` (تقدر تمسحه).
-مجموعة `role:inspector` في `flutter.php` فاضية توا، تنحط فيها روابط الزيارات والتقارير.
+مجموعة `role:inspector` في `flutter.php` فيها `/me`، وتنحط فيها روابط الزيارات والتقارير.
 
 ## 4. طبقات الحماية
 
@@ -99,6 +101,27 @@ controller
 ```json
 { "message": "Logged out successfully" }
 ```
+
+### `GET .../me`
+"مين أنا؟": يرجّع بيانات **صاحب التوكن**. بدون body وبدون `{id}`.
+التطبيق يناديه لما يتفتح ومعاه توكن محفوظ.
+
+**200**
+```json
+{
+  "id": 1, "name": "Admin", "email": "admin@example.com", "role": "admin",
+  "is_active": true, "must_change_password": true,
+  "last_login_at": "2026-11-30 19:41:37",
+  "created_at": "...", "updated_at": "..."
+}
+```
+| الرد | متى | شن يدير التطبيق |
+|---|---|---|
+| 200 | التوكن صالح | يفتح الصفحة الرئيسية |
+| 401 | بدون توكن، أو توكن غلط أو ممسوح | يمسح التوكن ويرجع للـ login |
+| 403 | الحساب موقوف، أو التوكن لتطبيق ثاني | يمسح التوكن ويبيّن رسالة |
+
+لو ما فيش إنترنت، التطبيق **ما يمسحش** التوكن.
 
 ## 6. المستخدمين (React)
 
@@ -183,7 +206,6 @@ $u->save();
 ## 9. لسه ما اندارش
 | الحاجة | الملاحظة |
 |---|---|
-| `GET /me` | التطبيق ما يقدرش يجيب بيانات صاحب التوكن |
 | تغيير المستخدم لكلمة سره | توا الأدمن بس يغيّرها |
 | فرض `must_change_password` | القيمة تنحفظ، وما فيش شي يفرضها |
 | انتهاء صلاحية التوكن | `config/sanctum.php` |

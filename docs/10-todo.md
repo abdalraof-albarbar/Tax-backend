@@ -9,6 +9,7 @@
 - [x] إرجاع migration جدول `personal_access_tokens` (Sanctum) قبل ما تبدا في تسجيل الدخول.
 - [ ] تعبئة الـ Models: `Employee` فاضي، والباقين يحتاجوا `$primaryKey` و`$timestamps = false` و`$fillable` والعلاقات (شوف [04-models.md](04-models.md) و[08-relations.md](08-relations.md)).
 - [ ] Seeder لأول أدمن، والبيانات من `.env`.
-- [ ] باقي الـ auth: `GET /me`، تغيير كلمة السر، فرض `must_change_password` (شوف [20-auth-status.md](20-auth-status.md)).
+- [x] `GET /me` للتطبيقين.
+- [ ] باقي الـ auth: تغيير كلمة السر، فرض `must_change_password` (شوف [20-auth-status.md](20-auth-status.md)).
 - [ ] تفعيل `extension=intl` في `C:\php\php.ini`.
 - [ ] (اختياري) indexes لأعمدة الـ FK، وGIST index للـ location.

@@ -7,6 +7,7 @@ Route::post('/login', [UserController::class, 'loginSupervisor'])->middleware('t
 
 // المشاهدة: المشرف (المفتشين بس) والأدمن
 Route::middleware(['auth:sanctum', 'role:supervisor,admin'])->group(function () {
+    Route::get('/me', [UserController::class, 'me']);
     Route::post('/logout', [UserController::class, 'logout']);
     Route::apiResource('users', UserController::class)->only(['index', 'show']);
 });
