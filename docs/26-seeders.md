@@ -1,61 +1,65 @@
-# 26. Seed data (Seeders)
+# 26. الـ seeder متاع المستخدم (الأدمن)
 
-## شنو هي
-- **Migration** تبني **شكل** الجداول (الأعمدة والمفاتيح)، والجداول تطلع فاضية.
-- **Seeder** تعبّي الجداول ببيانات جاهزة.
+## شنو هو الـ seed
+- **Migration** تبني **شكل** الجداول، والجداول تطلع فاضية.
+- **Seeder** تعبّي الجداول ببيانات.
 
-مثال: بعد `migrate:refresh` كل شي يتمسح، حتى الأدمن. الـ seeder يرجّعلك المناطق وأنواع المخالفات والأدمن بأمر واحد.
+عندنا seeder واحد: `AdminSeeder`، يعمل **أول أدمن**. نحتاجه لأن `migrate:refresh` يمسح كل شي، وبدون أدمن ما تقدر تسجل دخول ولا تضيف مشرفين.
 
-## نوعين من البيانات
-| النوع | شنو | وين |
-|---|---|---|
-| **بيانات مرجعية** | لازم تكون موجودة دايماً: المناطق (`regions`)، أنواع المخالفات (`violation_types`)، أول أدمن | `DatabaseSeeder` |
-| **بيانات تجريبية** | للتجربة بس: مشرف ومفتش ومنشأة وزيارة | `DemoDataSeeder` (ما يتشغلش لوحده) |
-
-## الملفات (في `database/seeders`)
-| الملف | شنو يدير |
+## الملفات اللي تهمنا
+| الملف | دوره |
 |---|---|
-| `RegionSeeder` | 10 مناطق |
-| `ViolationTypeSeeder` | 5 أنواع مخالفات |
-| `AdminSeeder` | أدمن واحد، إيميله وكلمة سره من `.env` |
-| `DemoDataSeeder` | مشرف `SUP-001` ومفتش `INS-001` تحته، ومنشأة `TAX-0001`، وزيارة |
-| `DatabaseSeeder` | ينادي الثلاثة الأولى بالترتيب (الـ DemoDataSeeder مش فيهم) |
+| `.env` | يحمل القيم السرية: `SEED_ADMIN_EMAIL` و`SEED_PASSWORD` (مش في git) |
+| `.env.example` | قالب فاضي يوري الأسماء المطلوبة (في git، بدون قيم) |
+| `config/seed.php` | يقرا القيم من `.env` ويحطها في اسم نقدر نناديه: `config('seed.email')` |
+| `database/seeders/AdminSeeder.php` | ياخذ القيمتين ويعمل المستخدم |
+| `database/seeders/DatabaseSeeder.php` | الباب الرئيسي: ينادي `AdminSeeder` |
 
-كل واحد تقدر تعدل أسماءه (المناطق والمخالفات) حسب شغلك.
+## `config/seed.php` خطوة خطوة
+```php
+return [
+    'email'    => env('SEED_ADMIN_EMAIL'),
+    'password' => env('SEED_PASSWORD'),
+];
+```
+1. **`.env`** فيه سطر: `SEED_PASSWORD=abc`.
+2. **`env('SEED_PASSWORD')`** تقرا السطر هذا من `.env`.
+3. **الملف يرجّع مصفوفة**، ومفتاحها `password`. Laravel يسمّي الملف `seed` (من اسمه).
+4. في أي مكان تكتب **`config('seed.password')`**: `seed` اسم الملف، و`password` المفتاح. ترجعلك `abc`.
 
-## كلمة السر في `.env`
-الـ seeders ما تحطش كلمة سر في الكود. تحط في `.env` (مش `.env.example`):
+الرسمة:
 ```
-SEED_ADMIN_EMAIL=الإيميل اللي تبيه للأدمن
-SEED_PASSWORD=كلمة السر
+.env  ──env()──►  config/seed.php  ──config('seed.password')──►  AdminSeeder
+(القيمة)          (يسميها ويعبّيها)                               (يستعملها)
 ```
-- لو ناقصين، الـ seeder يوقف برسالة واضحة (`SEED_PASSWORD is not set in .env`)، وما يحطش قيمة افتراضية.
-- نفس `SEED_PASSWORD` تستعمله المستخدمين التجريبيين (`supervisor@demo.test` و`inspector@demo.test`).
-- القيم تتقرا من `config/seed.php`.
+
+### ليش ما نقراش `env()` مباشرة في الـ seeder؟
+Laravel يقول: `env()` يتنادى **داخل ملفات `config/` بس**. السبب: في production نعمل `php artisan config:cache`، وبعدها Laravel ما يقراش `.env` أبداً، فـ `env()` برا `config/` ترجع `null`. أما `config('seed.password')` تشتغل دايماً.
+
+### ليش في ملف config وما نكتبهاش في الكود؟
+كلمة السر ما تنكتبش في كود ينرفع على GitHub (ريبو public). كلها في `.env` اللي git يتجاهله.
+
+## `AdminSeeder` خطوة خطوة
+```php
+$email    = config('seed.email')    ?: throw new RuntimeException('SEED_ADMIN_EMAIL is not set in .env');
+$password = config('seed.password') ?: throw new RuntimeException('SEED_PASSWORD is not set in .env');
+```
+1. يقرا الإيميل وكلمة السر. لو واحد منهم ناقص يوقف **برسالة واضحة** (ما فيش قيمة افتراضية).
+```php
+if (User::where('email', $email)->exists()) { return; }
+```
+2. لو الأدمن موجود يتخطى. تشغيله أكثر من مرة ما يكرر شي.
+```php
+User::forceCreate([... 'role' => 'admin', 'must_change_password' => true]);
+```
+3. يخلق المستخدم. `forceCreate` لأن `role` مش في `$fillable` (مقصود). وكلمة السر تتشفر لوحدها بسبب `'password' => 'hashed'` في `User`.
 
 ## الأوامر
+حط القيمتين في `.env`، وبعدين:
 ```powershell
-php artisan db:seed                                   # المرجعية + الأدمن
-php artisan db:seed --class=DemoDataSeeder            # بيانات تجريبية (للتطوير بس)
-php artisan migrate:refresh --seed                    # امسح كل شي، وابني من جديد، وعبّي
+php artisan db:seed
 ```
-
-## ليش نقدر نشغلها أكثر من مرة
-كل seeder يفحص أولاً: لو الصف موجود يتخطاه. يعني تشغيله مرتين ما يكرر شي.
-
-## ليش `forceCreate` ومش `create`
-`create` يشتغل بس على الأعمدة اللي في `$fillable` (حماية mass assignment). بعض الأعمدة (مثل `role`) مقصود ما تكونش فيه، فنستعمل `forceCreate` اللي يتجاوزها. والـ seeder كود إحنا نتحكم فيه، مش بيانات جاية من مستخدم.
-
-## الترتيب مهم (الـ foreign keys)
-الصف اللي يشير لصف ثاني لازم الثاني يكون موجود قبله:
-```
-regions ──► employees ──► visits
-users   ──► employees
-businesses ───────────► visits
-```
-عشان هذا `DemoDataSeeder` يسوي المستخدمين، بعدين الموظفين (المشرف أول)، بعدين المنشأة، بعدين الزيارة. وفي `DatabaseSeeder` المناطق قبل أي شي يعتمد عليها.
-
-## `DemoDataSeeder` يرفض يشتغل في production
-```php
-if (app()->environment('production')) { throw ... }
+أو مع المسح وإعادة البناء:
+```powershell
+php artisan migrate:refresh --seed
 ```

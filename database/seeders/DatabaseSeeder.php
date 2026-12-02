@@ -8,13 +8,11 @@ class DatabaseSeeder extends Seeder
 {
     /**
      * Seed the application's database.
-     * Reference data and the first admin only. Sample data is in DemoDataSeeder.
+     * Only the first admin user for now.
      */
     public function run(): void
     {
         $this->call([
-            RegionSeeder::class,
-            ViolationTypeSeeder::class,
             AdminSeeder::class,
         ]);
     }

@@ -30,7 +30,7 @@
 | 23 | [23-model-relations.html](23-model-relations.html) | رسمة تفاعلية للجداول وعلاقاتها، والكود اللي يتحط في كل Model (`$primaryKey` والعلاقات) |
 | 24 | [24-subordinates-relation.html](24-subordinates-relation.html) | علاقة `subordinates()` الذاتية: تفكيك الكود وتجربة على بيانات وليش لازم نكتب أسماء المفاتيح |
 | 25 | [25-belongs-to-many.html](25-belongs-to-many.html) | علاقة `belongsToMany` (Report وViolationType): الوسائط الستة، SQL الناتج، وتجربة `attach` و`detach` و`sync` |
-| 26 | [26-seeders.md](26-seeders.md) | الـ seed data: شنو هي، الـ seeders اللي عندنا، `.env`، والأوامر |
+| 26 | [26-seeders.md](26-seeders.md) | الـ seeder متاع الأدمن: `config/seed.php` و`.env` و`AdminSeeder` خطوة بخطوة |
 | - | [auth.html](auth.html) | صفحة شرح الـ auth كاملة (Flutter وReact) |
 
 ورسمة الـ ERD موجودة في [tax-erd.pdf](tax-erd.pdf).
