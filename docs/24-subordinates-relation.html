@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>علاقة subordinates()</title>
+<style>
+:root{
+  --bg:#f7f6f2;--card:#ffffff;--ink:#23221f;--muted:#6b6a64;--line:#d9d7cf;
+  --blue:#185fa5;--blue-bg:#e6f1fb;--teal:#0f6e56;--teal-bg:#e1f5ee;
+  --amber:#854f0b;--amber-bg:#faeeda;--purple:#534ab7;--purple-bg:#eeedfe;
+  --coral:#993c1d;--coral-bg:#faece7;
+  --code-bg:#1f1e1b;--code-ink:#e8e6dc;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#171715;--card:#22221f;--ink:#ecebe4;--muted:#a3a198;--line:#3a3935;
+  --blue:#85b7eb;--blue-bg:#0c447c;--teal:#5dcaa5;--teal-bg:#085041;
+  --amber:#fac775;--amber-bg:#633806;--purple:#afa9ec;--purple-bg:#3c3489;
+  --coral:#f0997b;--coral-bg:#712b13;
+  --code-bg:#0f0f0e;--code-ink:#e8e6dc;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.8;font-size:16px}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:26px;margin:8px 0 4px}
+h2{font-size:20px;margin:38px 0 8px}
+p.lead{color:var(--muted);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:isolate}
+code.i{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:.92em}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:14px 16px;margin:0;overflow-x:auto;font-size:15px;line-height:2;text-align:left}
+.part{border-radius:5px;padding:1px 4px;cursor:pointer;transition:background .2s;border-bottom:2px solid transparent}
+.part:hover,.part.on{background:rgba(255,255,255,.14)}
+.p1{color:#afa9ec;border-color:#afa9ec}.p2{color:#fac775;border-color:#fac775}.p3{color:#85b7eb;border-color:#85b7eb}
+.p4{color:#97c459;border-color:#97c459}.p5{color:#f0997b;border-color:#f0997b}.p6{color:#5dcaa5;border-color:#5dcaa5}
+.kw{color:#8f8d82}
+.explain{margin-top:12px;min-height:84px;border-inline-start:5px solid var(--line);padding:8px 14px;background:var(--card);border-radius:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip,.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 16px;cursor:pointer;font:inherit;font-size:14px}
+.chip:hover,.btn:hover{border-color:var(--blue)}
+.chip[aria-pressed=true]{background:var(--blue-bg);border-color:var(--blue);color:var(--blue)}
+.btn{border-radius:8px}
+.btn.primary{background:var(--blue-bg);border-color:var(--blue);color:var(--blue)}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:820px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;direction:ltr;font-family:Consolas,monospace;font-size:14.5px}
+th,td{padding:5px 8px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500}
+tr.me td{background:var(--blue-bg);color:var(--blue)}
+tr.yes td{background:var(--teal-bg);color:var(--teal)}
+tr.no td{color:var(--muted)}
+td.mark{width:48px;text-align:center}
+.sql{direction:ltr;text-align:left;background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:10px 14px;font-family:Consolas,monospace;font-size:14px;min-height:44px;overflow-x:auto}
+.stepbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.step{flex:1 1 170px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;color:var(--muted);transition:all .25s}
+.step.on{border-color:var(--teal);background:var(--teal-bg);color:var(--teal)}
+.step.cur{border-color:var(--blue);background:var(--blue-bg);color:var(--blue)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:Consolas,monospace;font-size:14px;fill:var(--ink)}
+.tn rect{fill:var(--card);stroke:var(--line);stroke-width:1.2;rx:8;transition:all .25s}
+.tn.me rect{fill:var(--blue-bg);stroke:var(--blue);stroke-width:2.2}
+.tn.res rect{fill:var(--teal-bg);stroke:var(--teal);stroke-width:2.2}
+.tn.dim{opacity:.35}
+.te line{stroke:var(--line);stroke-width:2}
+.te.on line{stroke:var(--teal);stroke-width:3.2}
+.note{border-inline-start:4px solid var(--amber);background:var(--amber-bg);color:var(--amber);padding:8px 14px;border-radius:6px;margin:12px 0}
+.bad{border-inline-start:4px solid var(--coral);background:var(--coral-bg);color:var(--coral);padding:8px 14px;border-radius:6px;margin:10px 0;direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:14px}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.dirs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>علاقة <code class="i">subordinates()</code></h1>
+<p class="lead">الدالة هذي تجيب الموظفين اللي تحت موظف معين. الصفحة فيها ثلاث أجزاء: تفكيك الكود، وتجربة على بيانات حقيقية، وليش لازم نكتب الأسماء.</p>
+
+<h2>1. الكود جزء جزء</h2>
+<p class="lead">اضغط على أي جزء ملوّن في الكود يظهرلك معناه.</p>
+<pre id="code"><span class="kw">public function</span> <span class="part p1" data-k="1">subordinates</span>(): <span class="part p2" data-k="2">HasMany</span>
+{
+    <span class="kw">return</span> $this-&gt;<span class="part p3" data-k="3">hasMany</span>(<span class="part p4" data-k="4">Employee::class</span>, <span class="part p5" data-k="5">'supervisor_no'</span>, <span class="part p6" data-k="6">'employee_no'</span>);
+}</pre>
+<div class="explain" id="explain">اضغط على جزء من الكود.</div>
+
+<h2>2. جرّبها على بيانات</h2>
+<p class="lead">اختار الموظف الحالي واتجاه العلاقة، وبعدين اضغط "التالي" وشوف Laravel شن يدير خطوة بخطوة.</p>
+
+<div class="card">
+  <div>الموظف الحالي:</div>
+  <div class="chips" id="emps" role="group" aria-label="الموظف الحالي"></div>
+  <div>العلاقة:</div>
+  <div class="dirs" id="dirs" role="group" aria-label="اتجاه العلاقة">
+    <button class="chip" data-d="sub" aria-pressed="true" style="direction:ltr">$employee-&gt;subordinates</button>
+    <button class="chip" data-d="sup" aria-pressed="false" style="direction:ltr">$employee-&gt;supervisor</button>
+  </div>
+
+  <div class="stepbar" id="steps">
+    <div class="step" data-s="1">1. ناخذ القيمة من الموظف الحالي</div>
+    <div class="step" data-s="2">2. نقارنها مع كل صف</div>
+    <div class="step" data-s="3">3. الصفوف المطابقة هي النتيجة</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+    <button class="btn primary" id="next">التالي</button>
+    <button class="btn" id="play">تشغيل تلقائي</button>
+    <button class="btn" id="reset">من الأول</button>
+  </div>
+
+  <div class="row">
+    <div>
+      <table id="tbl"></table>
+    </div>
+    <div>
+      <svg id="tree" viewBox="0 0 600 290" role="img" aria-label="شجرة الموظفين"></svg>
+    </div>
+  </div>
+  <div class="sql" id="sql" style="margin-top:12px"></div>
+  <div id="result" style="margin-top:10px"></div>
+</div>
+
+<div class="note">النتيجة هنا فيها المرؤوسين <b>المباشرين</b> فقط. جرّب <code class="i">E1</code>: ترجع <code class="i">E2</code> و<code class="i">E3</code>، وما ترجعش <code class="i">E4</code> و<code class="i">E5</code> لأنهم تحت E2 وE3. لو تبي كل المستويات لازم تلف عليهم بنفسك أو تكتب استعلام ثاني.</div>
+
+<h2>3. ليش لازم نكتب الأسماء</h2>
+<p class="lead">Laravel يخمّن اسم العمود لو ما كتبتهوش. شوف شن يخمّن في حالتنا.</p>
+<div class="cmp">
+  <div class="card">
+    <b>اللي كتبناه</b>
+    <pre style="margin-top:8px;font-size:13.5px;line-height:1.7">hasMany(Employee::class,
+        'supervisor_no',
+        'employee_no')</pre>
+    <div class="sql" style="margin-top:8px">WHERE supervisor_no = 'E1'</div>
+    <div style="margin-top:8px;color:var(--teal)">يخدم صح.</div>
+  </div>
+  <div class="card">
+    <b>لو كتبنا الاسم بس</b>
+    <pre style="margin-top:8px;font-size:13.5px;line-height:1.7">hasMany(Employee::class)</pre>
+    <div class="sql" style="margin-top:8px">WHERE employee_id = 1</div>
+    <div class="bad">column "employee_id" does not exist</div>
+    <div style="color:var(--coral)">يخمّن العمود <code class="i">employee_id</code> ويقارنه برقم <code class="i">id</code>، وعندنا العمود اسمه <code class="i">supervisor_no</code> والمفتاح <code class="i">employee_no</code>.</div>
+  </div>
+</div>
+
+<h2>الخلاصة</h2>
+<div class="card">
+  <ul style="margin:0;padding-inline-start:20px">
+    <li>العلاقة ذاتية: الموديل <code class="i">Employee</code> يشير لنفسه، والفرق في اسم الدالة بس.</li>
+    <li><code class="i">supervisor()</code> لفوق (واحد أو null)، و<code class="i">subordinates()</code> لتحت (قائمة).</li>
+    <li>في <code class="i">hasMany</code> الترتيب: الموديل، عمود الـ FK <b>عندهم</b>، ومفتاحي <b>أنا</b>. وفي <code class="i">belongsTo</code> العكس.</li>
+    <li>فوق الكلاس: <code class="i">use Illuminate\Database\Eloquent\Relations\HasMany;</code></li>
+  </ul>
+</div>
+</div>
+
+<script>
+const EXPL = {
+  1:['subordinates','اسم الدالة، وهو اللي تستعمله كـ property: <code class="i">$employee->subordinates</code>. جمع لأنها ترجّع أكثر من موظف.','var(--purple)'],
+  2:['HasMany','نوع الرجوع: علاقة "واحد لعدة". لازم تكتب فوق الكلاس: <code class="i">use Illuminate\\Database\\Eloquent\\Relations\\HasMany;</code>','var(--amber)'],
+  3:['hasMany','تقول لـ Laravel: الموظف الحالي عنده عدة صفوف تابعة له في جدول ثاني (أو في نفس الجدول).','var(--blue)'],
+  4:['Employee::class','الموديل اللي نجيبوه. نفس الموديل لأن العلاقة ذاتية: موظفين يتبعوا موظف.','var(--teal)'],
+  5:["'supervisor_no'",'عمود الـ FK في الجدول الثاني (عند المرؤوسين): هذا العمود اللي نبحث بيه.','var(--coral)'],
+  6:["'employee_no'",'المفتاح عندي أنا: قيمته هي اللي نقارنها بـ <code class="i">supervisor_no</code>.','var(--teal)']
+};
+document.querySelectorAll('.part').forEach(p=>p.addEventListener('click',()=>{
+  document.querySelectorAll('.part').forEach(x=>x.classList.remove('on'));
+  p.classList.add('on');
+  const [n,t,c]=EXPL[p.dataset.k];
+  const e=document.getElementById('explain');
+  e.style.borderColor=c;
+  e.innerHTML='<b style="font-family:Consolas,monospace;direction:ltr;display:inline-block">'+n+'</b><br>'+t;
+}));
+
+const DATA=[['E1',null],['E2','E1'],['E3','E1'],['E4','E2'],['E5','E3']];
+const POS={E1:[300,36],E2:[170,130],E3:[430,130],E4:[170,224],E5:[430,224]};
+const EDGES=[['E1','E2'],['E1','E3'],['E2','E4'],['E3','E5']];
+let cur='E1',dir='sub',step=0,timer=null;
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+
+const emps=$('emps');
+DATA.forEach(([e])=>{
+  const b=document.createElement('button');b.className='chip';b.textContent=e;b.setAttribute('aria-pressed',String(e===cur));
+  b.style.direction='ltr';
+  b.onclick=()=>{cur=e;reset()};emps.appendChild(b);
+});
+document.querySelectorAll('#dirs .chip').forEach(b=>b.onclick=()=>{dir=b.dataset.d;
+  document.querySelectorAll('#dirs .chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));reset()});
+
+function matches(){
+  const me=DATA.find(r=>r[0]===cur);
+  if(dir==='sub') return DATA.filter(r=>r[1]===cur).map(r=>r[0]);
+  return me[1]?[me[1]]:[];
+}
+function render(){
+  [...emps.children].forEach(c=>c.setAttribute('aria-pressed',String(c.textContent===cur)));
+  const res=matches();
+  const me=DATA.find(r=>r[0]===cur);
+  const sub=dir==='sub';
+  const leftCol=sub?'supervisor_no':'employee_no';
+  const myVal=sub?cur:me[1];
+  let h='<tr><th>employee_no</th><th>supervisor_no</th><th></th></tr>';
+  DATA.forEach(([e,s])=>{
+    let cls='',mark='';
+    if(e===cur&&step<2) cls='me';
+    if(step>=2){
+      const ok=res.includes(e);
+      cls=ok&&step>=3?'yes':(e===cur?'me':'no');
+      const v=sub?s:e;
+      mark=v!==null&&v===myVal?'✓':'✗';
+      if(step<3&&mark==='✓') cls='yes';
+    }
+    h+=`<tr class="${cls}"><td>${e}</td><td>${s===null?'NULL':s}</td><td class="mark">${mark}</td></tr>`;
+  });
+  $('tbl').innerHTML=h;
+
+  document.querySelectorAll('#steps .step').forEach(s=>{
+    const n=+s.dataset.s;
+    s.classList.toggle('on',step>n);
+    s.classList.toggle('cur',step===n);
+  });
+
+  let sql='';
+  if(step===0) sql='<span style="color:#8f8d82">اضغط "التالي" للبداية</span>';
+  else{
+    const w=sub?`supervisor_no = ${myVal===null?'NULL':"'"+myVal+"'"}`:`employee_no = ${myVal===null?'NULL':"'"+myVal+"'"}`;
+    sql=`SELECT * FROM employees WHERE ${w}`;
+    if(step===1) sql+=`<br><span style="color:#8f8d82">// القيمة اللي ناخذها: ${sub?"employee_no":"supervisor_no"} متاع ${cur} = ${myVal===null?'NULL':"'"+myVal+"'"}</span>`;
+  }
+  $('sql').innerHTML=sql;
+
+  let r='';
+  if(step>=3){
+    if(sub) r=res.length?`<b>النتيجة:</b> <code class="i">${res.join(' ، ')}</code>`:`<b>النتيجة:</b> قائمة فاضية. ${cur} ما عندوش مرؤوسين.`;
+    else r=res.length?`<b>النتيجة:</b> <code class="i">${res[0]}</code>`:`<b>النتيجة:</b> <code class="i">null</code>. ${cur} ما عندوش مشرف.`;
+  }
+  $('result').innerHTML=r;
+
+  drawTree(res);
+  $('next').disabled=step>=3;
+}
+function drawTree(res){
+  const s=$('tree');s.innerHTML='';
+  const mk=(n,a={},p=s)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+  EDGES.forEach(([a,b])=>{
+    const g=mk('g',{class:'te'+(step>=3&&((dir==='sub'&&a===cur&&res.includes(b))||(dir==='sup'&&b===cur&&res.includes(a)))?' on':'')});
+    mk('line',{x1:POS[a][0],y1:POS[a][1]+17,x2:POS[b][0],y2:POS[b][1]-17},g);
+  });
+  DATA.forEach(([e])=>{
+    const [x,y]=POS[e];
+    const isRes=step>=3&&res.includes(e);
+    const cls='tn'+(e===cur?' me':'')+(isRes?' res':'')+((step>=3&&e!==cur&&!isRes)?' dim':'');
+    const g=mk('g',{class:cls});
+    mk('rect',{x:x-40,y:y-17,width:80,height:34},g);
+    const t=mk('text',{x:x,y:y+5,'text-anchor':'middle'},g);t.textContent=e;
+  });
+}
+function reset(){stop();step=0;render()}
+function stop(){if(timer){clearInterval(timer);timer=null;$('play').textContent='تشغيل تلقائي'}}
+$('next').onclick=()=>{if(step<3){step++;render()}};
+$('reset').onclick=reset;
+$('play').onclick=()=>{
+  if(timer){stop();return}
+  if(step>=3)step=0;
+  $('play').textContent='إيقاف';
+  render();
+  timer=setInterval(()=>{if(step<3){step++;render()}else stop()},1200);
+};
+render();
+</script>
+</body>
+</html>

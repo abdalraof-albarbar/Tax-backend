@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>علاقة belongsToMany</title>
+<style>
+:root{
+  --bg:#f7f6f2;--card:#ffffff;--ink:#23221f;--muted:#6b6a64;--line:#d9d7cf;
+  --blue:#185fa5;--blue-bg:#e6f1fb;--teal:#0f6e56;--teal-bg:#e1f5ee;
+  --amber:#854f0b;--amber-bg:#faeeda;--purple:#534ab7;--purple-bg:#eeedfe;
+  --coral:#993c1d;--coral-bg:#faece7;--pink:#993556;--pink-bg:#fbeaf0;
+  --code-bg:#1f1e1b;--code-ink:#e8e6dc;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#171715;--card:#22221f;--ink:#ecebe4;--muted:#a3a198;--line:#3a3935;
+  --blue:#85b7eb;--blue-bg:#0c447c;--teal:#5dcaa5;--teal-bg:#085041;
+  --amber:#fac775;--amber-bg:#633806;--purple:#afa9ec;--purple-bg:#3c3489;
+  --coral:#f0997b;--coral-bg:#712b13;--pink:#ed93b1;--pink-bg:#72243e;
+  --code-bg:#0f0f0e;--code-ink:#e8e6dc;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.8;font-size:16px}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:26px;margin:8px 0 4px}
+h2{font-size:20px;margin:38px 0 8px}
+p.lead{color:var(--muted);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:isolate}
+code.i{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:.92em}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:14px 16px;margin:0;overflow-x:auto;font-size:14.5px;line-height:2;text-align:left}
+.part{border-radius:5px;padding:1px 4px;cursor:pointer;border-bottom:2px solid transparent;transition:background .2s}
+.part:hover,.part.on{background:rgba(255,255,255,.16)}
+.p1{color:#afa9ec;border-color:#afa9ec}.p2{color:#fac775;border-color:#fac775}.p3{color:#85b7eb;border-color:#85b7eb}
+.p4{color:#ed93b1;border-color:#ed93b1}.p5{color:#97c459;border-color:#97c459}.p6{color:#f0997b;border-color:#f0997b}
+.kw{color:#8f8d82}
+.explain{margin-top:12px;min-height:80px;border-inline-start:5px solid var(--line);padding:8px 14px;background:var(--card);border-radius:8px}
+.schema{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px;direction:ltr}
+@media(max-width:700px){.schema{grid-template-columns:1fr}}
+.tb{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;transition:border-color .25s,box-shadow .25s}
+.tb.hl{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-bg)}
+.tb h4{margin:0;padding:6px 10px;font:500 14px Consolas,monospace;background:var(--bg);border-bottom:1px solid var(--line)}
+.tb.piv h4{font-style:italic}
+table{width:100%;border-collapse:collapse;font-family:Consolas,monospace;font-size:14px}
+th,td{padding:4px 10px;text-align:left;border-bottom:1px solid var(--line);transition:background .25s,color .25s}
+th{color:var(--muted);font-weight:500;font-size:13px}
+tr:last-child td{border-bottom:0}
+.c1{background:var(--purple-bg);color:var(--purple)}.c3{background:var(--blue-bg);color:var(--blue)}
+.c4{background:var(--pink-bg);color:var(--pink)}.c5{background:var(--teal-bg);color:var(--teal)}.c6{background:var(--coral-bg);color:var(--coral)}
+.me td{background:var(--blue-bg);color:var(--blue)}
+.mid td{background:var(--amber-bg);color:var(--amber)}
+.res td{background:var(--teal-bg);color:var(--teal)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip,.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 16px;cursor:pointer;font:inherit;font-size:14px}
+.chip:hover,.btn:hover{border-color:var(--blue)}
+.chip[aria-pressed=true]{background:var(--blue-bg);border-color:var(--blue);color:var(--blue)}
+.btn{border-radius:8px;direction:ltr;font-family:Consolas,monospace;font-size:13.5px}
+.btn.primary{background:var(--blue-bg);border-color:var(--blue);color:var(--blue);font-family:inherit;direction:rtl}
+.btn.plain{font-family:inherit;direction:rtl}
+.btn:disabled{opacity:.4;cursor:default}
+.stepbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.step{flex:1 1 200px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;color:var(--muted);transition:all .25s}
+.step.on{border-color:var(--teal);background:var(--teal-bg);color:var(--teal)}
+.step.cur{border-color:var(--blue);background:var(--blue-bg);color:var(--blue)}
+.sql{direction:ltr;text-align:left;background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:10px 14px;font-family:Consolas,monospace;font-size:13.5px;line-height:1.8;min-height:44px;overflow-x:auto;white-space:pre}
+.bad{border-inline-start:4px solid var(--coral);background:var(--coral-bg);color:var(--coral);padding:8px 14px;border-radius:6px;margin:10px 0;direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:13.5px}
+.ok{border-inline-start:4px solid var(--teal);background:var(--teal-bg);color:var(--teal);padding:8px 14px;border-radius:6px;margin:10px 0}
+.note{border-inline-start:4px solid var(--amber);background:var(--amber-bg);color:var(--amber);padding:8px 14px;border-radius:6px;margin:12px 0}
+.dirs{display:flex;gap:8px;flex-wrap:wrap}
+.guess{width:100%;direction:ltr}
+.guess th,.guess td{font-size:14px;padding:6px 10px}
+.guess td.w{color:var(--coral)}.guess td.r{color:var(--teal)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>علاقة <code class="i">belongsToMany</code></h1>
+<p class="lead">التقرير الواحد فيه عدة مخالفات، والمخالفة الواحدة تظهر في عدة تقارير. والربط بينهم في جدول وسيط اسمه <code class="i">report_violations</code>. الصفحة تشرح الدالة <code class="i">violationTypes()</code> في ثلاث خطوات.</p>
+
+<h2>1. الكود والوسائط الستة</h2>
+<p class="lead">اضغط على أي وسيط ملوّن، وشوف في الجداول تحت لوين يشير.</p>
+<pre id="code"><span class="kw">public function</span> violationTypes(): BelongsToMany
+{
+    <span class="kw">return</span> $this-&gt;belongsToMany(
+        <span class="part p1" data-k="1">ViolationType::class</span>, <span class="part p2" data-k="2">'report_violations'</span>,
+        <span class="part p3" data-k="3">'report_id'</span>, <span class="part p4" data-k="4">'violation_type_id'</span>,
+        <span class="part p5" data-k="5">'report_id'</span>, <span class="part p6" data-k="6">'violation_type_id'</span>
+    );
+}</pre>
+<div class="explain" id="explain">اضغط على وسيط من الكود.</div>
+<div class="schema" id="schema1"></div>
+
+<h2>2. شوف Laravel شن يدير</h2>
+<p class="lead">اختار الاتجاه والصف، وبعدين اضغط "التالي".</p>
+<div class="card">
+  <div class="dirs" id="dirs">
+    <button class="chip" data-d="rt" aria-pressed="true" style="direction:ltr">$report-&gt;violationTypes</button>
+    <button class="chip" data-d="tr" aria-pressed="false" style="direction:ltr">$type-&gt;reports</button>
+  </div>
+  <div id="pickLabel" style="margin-top:8px"></div>
+  <div class="chips" id="picks"></div>
+  <div class="stepbar" id="steps">
+    <div class="step" data-s="1"></div>
+    <div class="step" data-s="2"></div>
+    <div class="step" data-s="3"></div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn primary" id="next">التالي</button>
+    <button class="btn plain" id="play">تشغيل تلقائي</button>
+    <button class="btn plain" id="reset">من الأول</button>
+  </div>
+  <div class="schema" id="schema2"></div>
+  <div class="sql" id="sql" style="margin-top:12px"></div>
+  <div id="result" style="margin-top:10px"></div>
+  <div style="margin-top:12px"><b>الدالة المقابلة في الموديل الثاني:</b></div>
+  <pre id="code2" style="margin-top:6px;font-size:13.5px;line-height:1.8"></pre>
+</div>
+<div class="note">في الاتجاه المعاكس نبدّل أماكن الوسيطين (3 و4) والوسيطين (5 و6)، لأن "موديلي" يصير <code class="i">ViolationType</code>.</div>
+
+<h2>3. جرّب attach و detach و sync</h2>
+<p class="lead">كلها تغيّر في الجدول الوسيط مباشرة، وتشتغل على التقرير <code class="i">10</code>. شوف الـ SQL اللي يتنفذ.</p>
+<div class="card">
+  <div style="display:flex;gap:8px;flex-wrap:wrap" id="ops">
+    <button class="btn" data-o="attach5">attach([5])</button>
+    <button class="btn" data-o="attach1">attach([1])</button>
+    <button class="btn" data-o="detach3">detach(3)</button>
+    <button class="btn" data-o="sync15">sync([1, 5])</button>
+    <button class="btn" data-o="syncw5">syncWithoutDetaching([5])</button>
+    <button class="btn plain" data-o="reset">رجّع البيانات</button>
+  </div>
+  <div class="two" style="margin-top:12px">
+    <div class="tb piv"><h4>report_violations (لتقرير 10 بس)</h4><table id="pvt"></table></div>
+    <div>
+      <div class="sql" id="opsql">اضغط على عملية.</div>
+      <div id="opmsg"></div>
+    </div>
+  </div>
+</div>
+
+<h2>ليش لازم نكتب الأسماء</h2>
+<p class="lead">لو كتبت <code class="i">belongsToMany(ViolationType::class)</code> بس، Laravel يركّب الأسماء بنفسه من اسم الموديل واسم مفتاحه الأساسي. ومفاتيحنا مش <code class="i">id</code>، فتطلع غلط.</p>
+<div class="card">
+  <table class="guess">
+    <tr><th>الشي</th><th>تخمين Laravel</th><th>الصحيح عندنا</th></tr>
+    <tr><td>اسم الجدول الوسيط</td><td class="w">report_violation_type</td><td class="r">report_violations</td></tr>
+    <tr><td>عمود Report في الوسيط</td><td class="w">report_report_id</td><td class="r">report_id</td></tr>
+    <tr><td>عمود ViolationType في الوسيط</td><td class="w">violation_type_violation_type_id</td><td class="r">violation_type_id</td></tr>
+  </table>
+  <div style="margin-top:10px;color:var(--muted)">الوسيطين الأخيرين (5 و6) اختياريين لو كتبت <code class="i">$primaryKey</code> في الموديلين، لأن Laravel يأخذهم منه. كتابتهم تخلي الكود واضح.</div>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const REPORTS=[[10],[11],[12]];
+const TYPES=[[1,'no license'],[3,'no invoices'],[5,'late filing']];
+const PIV=[[10,1],[10,3],[11,1]];
+
+const EXPL={
+  1:['ViolationType::class','الموديل اللي نبي نجيبوه: المخالفات.','var(--purple)'],
+  2:["'report_violations'",'اسم الجدول الوسيط اللي يربط الطرفين.','var(--amber)'],
+  3:["'report_id'",'عمود <b>موديلي أنا</b> (Report) داخل الجدول الوسيط: نفلتر بيه بقيمة تقريري.','var(--blue)'],
+  4:["'violation_type_id'",'عمود <b>الموديل الثاني</b> (ViolationType) داخل الجدول الوسيط: نربط بيه مع جدول المخالفات.','var(--pink)'],
+  5:["'report_id'",'مفتاحي الأصلي في جدول <code class="i">reports</code>: قيمته اللي نقارنها بالعمود (3).','var(--teal)'],
+  6:["'violation_type_id'",'مفتاح الموديل الثاني الأصلي في جدول <code class="i">violation_types</code>: نقارنه بالعمود (4).','var(--coral)']
+};
+function tbl(kind,opts={}){
+  const hl=opts.hl||{};
+  let t='';
+  if(kind==='reports'){
+    t=`<div class="tb ${hl.table?'hl':''}"><h4>reports</h4><table><tr><th>report_id</th></tr>`+
+      REPORTS.map(r=>`<tr class="${(opts.rowCls&&opts.rowCls('reports',r))||''}"><td class="${hl.col5?'c5':''}">${r[0]}</td></tr>`).join('')+`</table></div>`;
+  }else if(kind==='pivot'){
+    t=`<div class="tb piv ${hl.table?'hl':''}"><h4>report_violations</h4><table><tr><th>report_id</th><th>violation_type_id</th></tr>`+
+      PIV.map(r=>`<tr class="${(opts.rowCls&&opts.rowCls('pivot',r))||''}"><td class="${hl.col3?'c3':''}">${r[0]}</td><td class="${hl.col4?'c4':''}">${r[1]}</td></tr>`).join('')+`</table></div>`;
+  }else{
+    t=`<div class="tb ${hl.table?'hl':''}"><h4>violation_types</h4><table><tr><th>violation_type_id</th><th>name</th></tr>`+
+      TYPES.map(r=>`<tr class="${(opts.rowCls&&opts.rowCls('types',r))||''}"><td class="${hl.col6?'c6':''}${hl.all?' c1':''}">${r[0]}</td><td class="${hl.all?'c1':''}">${r[1]}</td></tr>`).join('')+`</table></div>`;
+  }
+  return t;
+}
+function schema1(k){
+  const h={};
+  if(k==1)h.types={table:1,all:1};
+  if(k==2)h.pivot={table:1};
+  if(k==3)h.pivot={col3:1};
+  if(k==4)h.pivot={col4:1};
+  if(k==5)h.reports={col5:1};
+  if(k==6)h.types={col6:1};
+  $('schema1').innerHTML=tbl('reports',{hl:h.reports})+tbl('pivot',{hl:h.pivot})+tbl('types',{hl:h.types});
+}
+document.querySelectorAll('.part').forEach(p=>p.addEventListener('click',()=>{
+  document.querySelectorAll('.part').forEach(x=>x.classList.remove('on'));
+  p.classList.add('on');
+  const k=+p.dataset.k,[n,t,c]=EXPL[k];
+  const e=$('explain');e.style.borderColor=c;
+  e.innerHTML=`<b style="font-family:Consolas,monospace;direction:ltr;display:inline-block">${n}</b> (وسيط ${k})<br>${t}`;
+  schema1(k);
+}));
+schema1(0);
+
+let dir='rt',cur=10,step=0,timer=null;
+const STEPTXT={
+  rt:['1. ناخذ report_id متاع التقرير','2. نفلتر الوسيط: report_id = تقريري','3. نربط بـ violation_types بالعمود violation_type_id'],
+  tr:['1. ناخذ violation_type_id متاع المخالفة','2. نفلتر الوسيط: violation_type_id = مخالفتي','3. نربط بـ reports بالعمود report_id']
+};
+function picks(){
+  const ids=dir==='rt'?REPORTS.map(r=>r[0]):TYPES.map(t=>t[0]);
+  if(!ids.includes(cur))cur=ids[0];
+  $('pickLabel').textContent=dir==='rt'?'التقرير الحالي:':'المخالفة الحالية:';
+  const c=$('picks');c.innerHTML='';
+  ids.forEach(i=>{const b=document.createElement('button');b.className='chip';b.textContent=i;b.style.direction='ltr';
+    b.setAttribute('aria-pressed',String(i===cur));b.onclick=()=>{cur=i;reset()};c.appendChild(b)});
+}
+function render2(){
+  [...$('picks').children].forEach(b=>b.setAttribute('aria-pressed',String(+b.textContent===cur)));
+  const rt=dir==='rt';
+  const mid=PIV.filter(r=>rt?r[0]===cur:r[1]===cur);
+  const resIds=rt?mid.map(r=>r[1]):mid.map(r=>r[0]);
+  const rowCls=(tb,r)=>{
+    if(rt){
+      if(tb==='reports'&&r[0]===cur&&step>=1)return 'me';
+      if(tb==='pivot'&&step>=2&&r[0]===cur)return step>=3?'res':'mid';
+      if(tb==='types'&&step>=3&&resIds.includes(r[0]))return 'res';
+    }else{
+      if(tb==='types'&&r[0]===cur&&step>=1)return 'me';
+      if(tb==='pivot'&&step>=2&&r[1]===cur)return step>=3?'res':'mid';
+      if(tb==='reports'&&step>=3&&resIds.includes(r[0]))return 'res';
+    }
+    return '';
+  };
+  $('schema2').innerHTML=tbl('reports',{rowCls})+tbl('pivot',{rowCls})+tbl('types',{rowCls});
+  document.querySelectorAll('#steps .step').forEach(s=>{
+    const n=+s.dataset.s;s.textContent=STEPTXT[dir][n-1];
+    s.classList.toggle('on',step>n);s.classList.toggle('cur',step===n);
+  });
+  let sql='<span style="color:#8f8d82">اضغط "التالي" للبداية</span>';
+  if(step>0){
+    sql=rt?
+`SELECT violation_types.*
+FROM violation_types
+INNER JOIN report_violations
+   ON violation_types.violation_type_id = report_violations.violation_type_id
+WHERE report_violations.report_id = ${cur}`:
+`SELECT reports.*
+FROM reports
+INNER JOIN report_violations
+   ON reports.report_id = report_violations.report_id
+WHERE report_violations.violation_type_id = ${cur}`;
+  }
+  $('sql').textContent=sql;if(step===0)$('sql').innerHTML=sql;
+  let r='';
+  if(step>=3){
+    r=resIds.length?`<div class="ok"><b>النتيجة:</b> <code class="i">${resIds.join(' ، ')}</code></div>`
+      :`<div class="note"><b>النتيجة:</b> قائمة فاضية، ما فيش صفوف في الوسيط.</div>`;
+  }
+  $('result').innerHTML=r;
+  $('code2').innerHTML=rt?
+`<span class="kw">// في Report</span>
+belongsToMany(ViolationType::class, 'report_violations',
+    'report_id', 'violation_type_id',
+    'report_id', 'violation_type_id')`:
+`<span class="kw">// في ViolationType</span>
+belongsToMany(Report::class, 'report_violations',
+    'violation_type_id', 'report_id',
+    'violation_type_id', 'report_id')`;
+  $('next').disabled=step>=3;
+}
+document.querySelectorAll('#dirs .chip').forEach(b=>b.onclick=()=>{
+  dir=b.dataset.d;
+  document.querySelectorAll('#dirs .chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  picks();reset();
+});
+function stop(){if(timer){clearInterval(timer);timer=null;$('play').textContent='تشغيل تلقائي'}}
+function reset(){stop();step=0;render2()}
+$('next').onclick=()=>{if(step<3){step++;render2()}};
+$('reset').onclick=reset;
+$('play').onclick=()=>{
+  if(timer){stop();return}
+  if(step>=3)step=0;
+  $('play').textContent='إيقاف';render2();
+  timer=setInterval(()=>{if(step<3){step++;render2()}else stop()},1300);
+};
+picks();render2();
+
+let pv=[1,3];
+function drawPv(){
+  $('pvt').innerHTML='<tr><th>report_id</th><th>violation_type_id</th></tr>'+
+    (pv.length?pv.slice().sort((a,b)=>a-b).map(t=>`<tr><td>10</td><td>${t}</td></tr>`).join('')
+      :'<tr><td colspan="2" style="color:var(--muted)">فاضي</td></tr>');
+}
+function show(sql,msg,cls){
+  $('opsql').textContent=sql;
+  $('opmsg').innerHTML=msg?`<div class="${cls}">${msg}</div>`:'';
+}
+const ins=(a)=>a.map(t=>`INSERT INTO report_violations (report_id, violation_type_id) VALUES (10, ${t})`).join('\n');
+$('ops').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const o=b.dataset.o;
+  if(o==='reset'){pv=[1,3];drawPv();show('تم الرجوع للبيانات الأصلية: 10 ← 1 و 3','', '');return}
+  if(o==='attach5'||o==='attach1'){
+    const t=o==='attach5'?5:1;
+    if(pv.includes(t)){
+      show(ins([t]),`duplicate key value violates unique constraint "report_violations_pkey"`,'bad');
+      return;
+    }
+    pv.push(t);drawPv();show(ins([t]),'attach يضيف صف بدون ما يفحص. لو الصف موجود يطلع خطأ (المفتاح مركّب).','ok');return;
+  }
+  if(o==='detach3'){
+    const had=pv.includes(3);pv=pv.filter(x=>x!==3);drawPv();
+    show('DELETE FROM report_violations\nWHERE report_id = 10 AND violation_type_id IN (3)',had?'':'ما كانش موجود، فما انمسح شي.',had?'':'note');return;
+  }
+  if(o==='sync15'){
+    const target=[1,5],del=pv.filter(x=>!target.includes(x)),add=target.filter(x=>!pv.includes(x));
+    pv=target.slice();drawPv();
+    show((del.length?`DELETE FROM report_violations\nWHERE report_id = 10 AND violation_type_id IN (${del.join(', ')})\n`:'-- ما فيش شي ينمسح\n')+(add.length?ins(add):'-- ما فيش شي يتضاف'),
+      'sync يخلي القائمة هذي بس: يمسح الزايد ويضيف الناقص.','ok');return;
+  }
+  if(o==='syncw5'){
+    const add=pv.includes(5)?[]:[5];if(add.length)pv.push(5);drawPv();
+    show(add.length?ins(add):'-- 5 موجود، ما تغير شي','نفس sync بس ما يمسح شي، ويضيف الناقص. ما يطلعش خطأ لو الصف موجود.','ok');
+  }
+});
+drawPv();
+</script>
+</body>
+</html>

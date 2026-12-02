@@ -1,10 +1,34 @@
 <?php
 
 namespace App\Models;
-
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Model;
 
 class Employee extends Model
 {
-    //
+    protected $keyType = "string";
+    public $incrementing = false;
+    public $primaryKey = "employee_no";
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+    public function region(): BelongsTo
+    {
+      return $this->belongsTo(Region::class, 'region_id', 'region_id');
+    }
+    public function supervisor(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class, 'supervisor_no', 'employee_no');
+    }
+    public function subordinates(): HasMany      //shows the employees that are supervised by this employee
+{
+    return $this->hasMany(Employee::class, 'supervisor_no', 'employee_no');
+}
+    public function visits(): HasMany
+    {
+        return $this->hasMany(Visit::class, 'employee_no', 'employee_no');
+    }
+
 }

@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ربط الجداول بالـ Models</title>
+<style>
+:root{
+  --bg:#f7f6f2;--card:#ffffff;--ink:#23221f;--muted:#6b6a64;--line:#d9d7cf;
+  --blue:#185fa5;--blue-bg:#e6f1fb;--teal:#0f6e56;--teal-bg:#e1f5ee;
+  --amber:#854f0b;--amber-bg:#faeeda;--purple:#534ab7;--purple-bg:#eeedfe;
+  --code-bg:#1f1e1b;--code-ink:#e8e6dc;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#171715;--card:#22221f;--ink:#ecebe4;--muted:#a3a198;--line:#3a3935;
+  --blue:#85b7eb;--blue-bg:#0c447c;--teal:#5dcaa5;--teal-bg:#085041;
+  --amber:#fac775;--amber-bg:#633806;--purple:#afa9ec;--purple-bg:#3c3489;
+  --code-bg:#0f0f0e;--code-ink:#e8e6dc;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.8;font-size:16px}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:26px;margin:8px 0 4px}
+h2{font-size:20px;margin:36px 0 10px}
+p.lead{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.rules .card b{display:block;margin-bottom:4px}
+code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:isolate}
+code.i{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:.92em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 14px;cursor:pointer;font:inherit;font-size:14px;direction:ltr}
+.chip:hover{border-color:var(--blue)}
+.chip[aria-pressed=true]{background:var(--blue-bg);border-color:var(--blue);color:var(--blue)}
+.chip.pivot{border-style:dashed}
+.stage{overflow-x:auto}
+svg{display:block;width:100%;min-width:760px;height:auto}
+svg text{font-family:Consolas,"Courier New",monospace;font-size:13px;fill:var(--ink);direction:ltr}
+svg .sub{font-size:11px;fill:var(--muted)}
+.node rect{fill:var(--card);stroke:var(--line);stroke-width:1.2;rx:8}
+.node.pivot rect{stroke-dasharray:5 4}
+.node{cursor:pointer;transition:opacity .2s}
+.node:focus{outline:none}
+.node:focus rect{stroke:var(--blue);stroke-width:2}
+.node.sel rect{fill:var(--blue-bg);stroke:var(--blue);stroke-width:2}
+.node.rel rect{stroke:var(--teal);stroke-width:2}
+.node.dim,.edge.dim{opacity:.22}
+.edge line,.edge path{stroke:var(--muted);stroke-width:1.3;fill:none}
+.edge.on line,.edge.on path{stroke:var(--teal);stroke-width:2.6}
+.edge text{font-size:11px;fill:var(--muted)}
+.edge.on text{fill:var(--teal);font-weight:600}
+.panel{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}
+@media(min-width:860px){.panel{grid-template-columns:300px minmax(0,1fr)}}
+table.cols{width:100%;border-collapse:collapse;direction:ltr;font-size:14px}
+table.cols td{padding:3px 6px;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;font-size:11px;border-radius:4px;padding:0 6px;margin-inline-start:4px}
+.tag.pk{background:var(--amber-bg);color:var(--amber)}
+.tag.fk{background:var(--teal-bg);color:var(--teal)}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:14px 16px;margin:0;overflow-x:auto;font-size:13.5px;line-height:1.65;text-align:left}
+.cm{color:#8f8d82}.kw{color:#85b7eb}.st{color:#97c459}.fn{color:#fac775}
+.codehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 12px;cursor:pointer;font:inherit;font-size:14px}
+.btn:hover{border-color:var(--blue)}
+ul.why{margin:10px 0 0;padding-inline-start:20px}
+ul.why li{margin:4px 0}
+.argrow{display:flex;flex-wrap:wrap;gap:6px;direction:ltr;margin:8px 0;font-family:Consolas,monospace;font-size:14px}
+.arg{border-radius:6px;padding:2px 10px}
+.a1{background:var(--purple-bg);color:var(--purple)}.a2{background:var(--blue-bg);color:var(--blue)}.a3{background:var(--teal-bg);color:var(--teal)}.a4{background:var(--amber-bg);color:var(--amber)}
+ol.steps{padding-inline-start:22px}
+ol.steps li{margin:6px 0}
+.note{border-inline-start:4px solid var(--amber);background:var(--amber-bg);color:var(--amber);padding:8px 14px;border-radius:6px;margin:12px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>ربط الجداول بالـ Models</h1>
+<p class="lead">اضغط على أي جدول في الرسمة (أو على اسمه تحت). تشوف أعمدته، والخطوط المرتبطة بيه تضوي، ويطلعلك الكود اللي تحطه في الـ Model.</p>
+
+<div class="rules">
+  <div class="card"><b>1. الجدول اللي فيه الـ FK</b>ياخذ <code class="i">belongsTo</code>. مثال: <code class="i">visits</code> فيه <code class="i">employee_no</code>، فـ <code class="i">Visit</code> يكتب <code class="i">employee()</code>.</div>
+  <div class="card"><b>2. الجدول الثاني (الأب)</b>ياخذ <code class="i">hasMany</code>. مثال: <code class="i">Employee</code> يكتب <code class="i">visits()</code>.</div>
+  <div class="card"><b>3. لو الـ FK عليه unique</b>تكون <code class="i">hasOne</code> بدل <code class="i">hasMany</code>. مثال: <code class="i">reports.visit_id</code>.</div>
+  <div class="card"><b>4. الجدول الوسيط</b>ما عنده Model. نستعمل <code class="i">belongsToMany</code> من الطرفين.</div>
+</div>
+
+<h2>الرسمة</h2>
+<div class="chips" id="chips" role="group" aria-label="اختار جدول"></div>
+<div class="card stage">
+<svg id="svg" viewBox="0 0 1030 610" role="img" aria-label="رسمة الجداول والعلاقات بينها"></svg>
+</div>
+
+<div class="panel" id="panel">
+  <div class="card">
+    <b id="tname" style="direction:ltr;display:block;font-family:Consolas,monospace"></b>
+    <table class="cols" id="cols"></table>
+    <ul class="why" id="why"></ul>
+  </div>
+  <div class="card">
+    <div class="codehead">
+      <b>الكود اللي تحطه في <span id="mname" style="font-family:Consolas,monospace"></span>.php</b>
+      <button class="btn" id="copy">نسخ الكود</button>
+    </div>
+    <pre id="code"></pre>
+  </div>
+</div>
+
+<h2>كيف نقرا أسماء المفاتيح</h2>
+<p class="lead">أغلب الأخطاء تجي من ترتيب الأسماء. الألوان تبيّن كل اسم يروح لوين.</p>
+<div class="rules">
+  <div class="card">
+    <b>belongsTo (الابن، فيه الـ FK)</b>
+    <div class="argrow"><span class="arg a1">Employee::class</span><span class="arg a2">'employee_no'</span><span class="arg a3">'employee_no'</span></div>
+    <div><span class="arg a1" style="direction:ltr;display:inline-block">1</span> الموديل اللي نروحله &nbsp; <span class="arg a2" style="display:inline-block">2</span> اسم عمود الـ FK <b>عندي</b> &nbsp; <span class="arg a3" style="display:inline-block">3</span> اسم العمود <b>عنده</b></div>
+  </div>
+  <div class="card">
+    <b>hasMany / hasOne (الأب)</b>
+    <div class="argrow"><span class="arg a1">Visit::class</span><span class="arg a2">'employee_no'</span><span class="arg a3">'employee_no'</span></div>
+    <div><span class="arg a1" style="display:inline-block">1</span> الموديل اللي نروحله &nbsp; <span class="arg a2" style="display:inline-block">2</span> اسم عمود الـ FK <b>عنده</b> &nbsp; <span class="arg a3" style="display:inline-block">3</span> اسم العمود <b>عندي</b></div>
+  </div>
+  <div class="card">
+    <b>belongsToMany (جدول وسيط)</b>
+    <div class="argrow"><span class="arg a1">ViolationType::class</span><span class="arg a4">'report_violations'</span><span class="arg a2">'report_id'</span><span class="arg a3">'violation_type_id'</span></div>
+    <div>الموديل، اسم الجدول الوسيط، عمود <b>موديلي</b> في الوسيط، عمود <b>الموديل الثاني</b> في الوسيط. ونزيد في الآخر مفاتيحهم الأصلية.</div>
+  </div>
+</div>
+
+<h2>ترتيب العمل</h2>
+<ol class="steps card" style="margin:0">
+  <li>في كل Model: ضيف <code class="i">$primaryKey</code> (والنصي: <code class="i">$incrementing = false</code> و<code class="i">$keyType = 'string'</code>).</li>
+  <li>ضيف الـ <code class="i">use</code> فوق الكلاس للأنواع اللي تستعملها.</li>
+  <li>ضيف العلاقات من الطرفين.</li>
+  <li>جرّب علاقة وحدة قبل ما تكمل، مثلاً <code class="i">Employee::first()->region</code>، وبعدين ابدا الـ controllers.</li>
+</ol>
+<div class="note">الـ <code class="i">$timestamps = false</code> تضافت قبل في الموديلات اللي جداولها ما فيهاش <code class="i">created_at</code>. <code class="i">Employee</code> و<code class="i">User</code> يخلوها.</div>
+</div>
+
+<script>
+const T = {
+  users: {model:'User', cols:[['id','pk'],['name'],['email'],['role'],['password'],['is_active'],['must_change_password'],['last_login_at']],
+    imports:['HasOne'], head:'', rels:[
+      {fn:'employee', type:'hasOne', to:'employees', why:'المستخدم عنده سجل موظف واحد: employees.user_id (unique)'}],
+    code:`    // User موجود عندك: ضيف هذي الدالة بس
+    public function employee(): HasOne
+    {
+        return $this->hasOne(Employee::class);   // user_id و id: الأسماء الافتراضية تمشي
+    }`},
+  employees: {model:'Employee', cols:[['employee_no','pk'],['supervisor_no','fk'],['title'],['photo_url'],['user_id','fk'],['region_id','fk'],['created_at'],['updated_at']],
+    imports:['BelongsTo','HasMany'], head:`    protected $primaryKey = 'employee_no';
+    public $incrementing = false;
+    protected $keyType = 'string';
+`, rels:[
+      {fn:'user', type:'belongsTo', to:'users', why:'فيه user_id'},
+      {fn:'region', type:'belongsTo', to:'regions', why:'فيه region_id'},
+      {fn:'supervisor', type:'belongsTo', to:'employees', why:'مشرفي: supervisor_no يأشر على employee_no (علاقة ذاتية)'},
+      {fn:'subordinates', type:'hasMany', to:'employees', why:'اللي تحتي: نفس العمود من الجهة الثانية'},
+      {fn:'visits', type:'hasMany', to:'visits', why:'visits فيه employee_no'}],
+    code:`    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);   // user_id → users.id
+    }
+
+    public function region(): BelongsTo
+    {
+        return $this->belongsTo(Region::class, 'region_id', 'region_id');
+    }
+
+    public function supervisor(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class, 'supervisor_no', 'employee_no');
+    }
+
+    public function subordinates(): HasMany
+    {
+        return $this->hasMany(Employee::class, 'supervisor_no', 'employee_no');
+    }
+
+    public function visits(): HasMany
+    {
+        return $this->hasMany(Visit::class, 'employee_no', 'employee_no');
+    }`},
+  regions: {model:'Region', cols:[['region_id','pk'],['name']],
+    imports:['HasMany'], head:`    protected $primaryKey = 'region_id';
+`, rels:[
+      {fn:'employees', type:'hasMany', to:'employees', why:'employees فيه region_id'},
+      {fn:'businesses', type:'hasMany', to:'businesses', why:'businesses فيه region_id'}],
+    code:`    public function employees(): HasMany
+    {
+        return $this->hasMany(Employee::class, 'region_id', 'region_id');
+    }
+
+    public function businesses(): HasMany
+    {
+        return $this->hasMany(Business::class, 'region_id', 'region_id');
+    }`},
+  businesses: {model:'Business', cols:[['tax_number','pk'],['name'],['activity_type'],['status'],['region_id','fk']],
+    imports:['BelongsTo','HasMany'], head:`    protected $primaryKey = 'tax_number';
+    public $incrementing = false;
+    protected $keyType = 'string';
+`, rels:[
+      {fn:'region', type:'belongsTo', to:'regions', why:'فيه region_id'},
+      {fn:'taxDeclarations', type:'hasMany', to:'tax_declarations', why:'tax_declarations فيه tax_number'},
+      {fn:'visits', type:'hasMany', to:'visits', why:'visits فيه tax_number'}],
+    code:`    public function region(): BelongsTo
+    {
+        return $this->belongsTo(Region::class, 'region_id', 'region_id');
+    }
+
+    public function taxDeclarations(): HasMany
+    {
+        return $this->hasMany(TaxDeclaration::class, 'tax_number', 'tax_number');
+    }
+
+    public function visits(): HasMany
+    {
+        return $this->hasMany(Visit::class, 'tax_number', 'tax_number');
+    }`},
+  tax_declarations: {model:'TaxDeclaration', cols:[['declaration_id','pk'],['declaration_date'],['file_url'],['tax_number','fk']],
+    imports:['BelongsTo'], head:`    protected $primaryKey = 'declaration_id';
+`, rels:[
+      {fn:'business', type:'belongsTo', to:'businesses', why:'فيه tax_number'}],
+    code:`    public function business(): BelongsTo
+    {
+        return $this->belongsTo(Business::class, 'tax_number', 'tax_number');
+    }`},
+  visits: {model:'Visit', cols:[['visit_id','pk'],['visit_date'],['status'],['risk_level'],['tax_number','fk'],['employee_no','fk']],
+    imports:['BelongsTo','HasOne'], head:`    protected $primaryKey = 'visit_id';
+`, rels:[
+      {fn:'business', type:'belongsTo', to:'businesses', why:'فيه tax_number'},
+      {fn:'employee', type:'belongsTo', to:'employees', why:'فيه employee_no'},
+      {fn:'report', type:'hasOne', to:'reports', why:'reports.visit_id عليه unique، يعني زيارة وحدة لها تقرير واحد'}],
+    code:`    public function business(): BelongsTo
+    {
+        return $this->belongsTo(Business::class, 'tax_number', 'tax_number');
+    }
+
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class, 'employee_no', 'employee_no');
+    }
+
+    public function report(): HasOne
+    {
+        return $this->hasOne(Report::class, 'visit_id', 'visit_id');
+    }`},
+  reports: {model:'Report', cols:[['report_id','pk'],['location'],['report_time'],['qr_code'],['status'],['visit_id','fk']],
+    imports:['BelongsTo','HasMany','BelongsToMany'], head:`    protected $primaryKey = 'report_id';
+`, rels:[
+      {fn:'visit', type:'belongsTo', to:'visits', why:'فيه visit_id'},
+      {fn:'photos', type:'hasMany', to:'report_photos', why:'report_photos فيه report_id'},
+      {fn:'documents', type:'hasMany', to:'report_documents', why:'report_documents فيه report_id'},
+      {fn:'violationTypes', type:'belongsToMany', to:'violation_types', why:'عبر الجدول الوسيط report_violations'}],
+    code:`    public function visit(): BelongsTo
+    {
+        return $this->belongsTo(Visit::class, 'visit_id', 'visit_id');
+    }
+
+    public function photos(): HasMany
+    {
+        return $this->hasMany(ReportPhoto::class, 'report_id', 'report_id');
+    }
+
+    public function documents(): HasMany
+    {
+        return $this->hasMany(ReportDocument::class, 'report_id', 'report_id');
+    }
+
+    public function violationTypes(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            ViolationType::class, 'report_violations',
+            'report_id', 'violation_type_id',     // عمود موديلي، ثم عمود الثاني في الوسيط
+            'report_id', 'violation_type_id'      // مفتاحي الأصلي، ثم مفتاح الثاني الأصلي
+        );
+    }`},
+  report_photos: {model:'ReportPhoto', cols:[['photo_id','pk'],['photo_url'],['report_id','fk']],
+    imports:['BelongsTo'], head:`    protected $primaryKey = 'photo_id';
+`, rels:[
+      {fn:'report', type:'belongsTo', to:'reports', why:'فيه report_id'}],
+    code:`    public function report(): BelongsTo
+    {
+        return $this->belongsTo(Report::class, 'report_id', 'report_id');
+    }`},
+  report_documents: {model:'ReportDocument', cols:[['document_id','pk'],['document_url'],['report_id','fk']],
+    imports:['BelongsTo'], head:`    protected $primaryKey = 'document_id';
+`, rels:[
+      {fn:'report', type:'belongsTo', to:'reports', why:'فيه report_id'}],
+    code:`    public function report(): BelongsTo
+    {
+        return $this->belongsTo(Report::class, 'report_id', 'report_id');
+    }`},
+  violation_types: {model:'ViolationType', cols:[['violation_type_id','pk'],['name']],
+    imports:['BelongsToMany'], head:`    protected $primaryKey = 'violation_type_id';
+`, rels:[
+      {fn:'reports', type:'belongsToMany', to:'reports', why:'عبر الجدول الوسيط report_violations'}],
+    code:`    public function reports(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Report::class, 'report_violations',
+            'violation_type_id', 'report_id',
+            'violation_type_id', 'report_id'
+        );
+    }`},
+  report_violations: {model:null, pivot:true, cols:[['report_id','pk fk'],['violation_type_id','pk fk']],
+    imports:[], head:'', rels:[
+      {fn:'(بدون دوال)', type:'pivot', to:'reports', why:'جدول وسيط: رابط بس، وما عنده Model'}],
+    code:`// ما فيش ملف Model للجدول هذا.
+// الربط يتم من Report و ViolationType بـ belongsToMany،
+// والإضافة والحذف بـ:
+$report->violationTypes()->attach([1, 3]);
+$report->violationTypes()->sync([1, 5]);
+$report->violationTypes()->detach(3);`}
+};
+
+const N = {  // x, y of each box (w=180,h=62)
+  users:[110,20], employees:[110,170], regions:[350,95], businesses:[610,95], tax_declarations:[820,20],
+  visits:[350,290], reports:[350,440], report_photos:[110,440], report_documents:[110,520],
+  report_violations:[610,440], violation_types:[820,440]
+};
+const W=180,H=62;
+const E = [
+  ['users','employees','1 : 1'],['regions','employees','1 : N'],['regions','businesses','1 : N'],
+  ['employees','employees','1 : N'],['businesses','tax_declarations','1 : N'],['businesses','visits','1 : N'],
+  ['employees','visits','1 : N'],['visits','reports','1 : 1'],['reports','report_photos','1 : N'],
+  ['reports','report_documents','1 : N'],['reports','report_violations','1 : N'],['violation_types','report_violations','1 : N']
+];
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('svg');
+const el=(n,a={},p=svg)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const ctr=k=>[N[k][0]+W/2,N[k][1]+H/2];
+function edgePoint(k,tx,ty){
+  const [cx,cy]=ctr(k);const dx=tx-cx,dy=ty-cy;
+  const s=Math.min((W/2)/Math.abs(dx||1e-6),(H/2)/Math.abs(dy||1e-6));
+  return [cx+dx*s,cy+dy*s];
+}
+const edgeEls=[];
+E.forEach(([a,b,card],i)=>{
+  const g=el('g',{class:'edge'});
+  if(a===b){
+    const [x,y]=N[a];
+    el('path',{d:`M ${x} ${y+16} C ${x-50} ${y+16}, ${x-50} ${y+H-16}, ${x} ${y+H-16}`},g);
+    el('path',{d:`M ${x-6} ${y+H-22} L ${x} ${y+H-16} L ${x-7} ${y+H-12}`},g);
+    const t=el('text',{x:x-48,y:y+H/2+4,'text-anchor':'end'},g);t.textContent='supervises';
+  }else{
+    const [ax,ay]=ctr(a),[bx,by]=ctr(b);
+    const [x1,y1]=edgePoint(a,bx,by),[x2,y2]=edgePoint(b,ax,ay);
+    el('line',{x1,y1,x2,y2},g);
+    const t=el('text',{x:(x1+x2)/2+6,y:(y1+y2)/2-5},g);t.textContent=card;
+  }
+  g.dataset.a=a;g.dataset.b=b;edgeEls.push(g);
+});
+const nodeEls={};
+Object.keys(N).forEach(k=>{
+  const [x,y]=N[k];
+  const g=el('g',{class:'node'+(T[k].pivot?' pivot':''),tabindex:0,role:'button','aria-label':k});
+  el('rect',{x,y,width:W,height:H},g);
+  const t=el('text',{x:x+W/2,y:y+26,'text-anchor':'middle'},g);t.textContent=k;t.style.fontWeight='600';
+  const s=el('text',{x:x+W/2,y:y+46,'text-anchor':'middle',class:'sub'},g);
+  s.textContent=T[k].pivot?'pivot (no model)':'model: '+T[k].model;
+  g.addEventListener('click',()=>pick(k));
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(k)}});
+  nodeEls[k]=g;
+});
+const chips=document.getElementById('chips');
+Object.keys(T).forEach(k=>{
+  const b=document.createElement('button');b.className='chip'+(T[k].pivot?' pivot':'');b.textContent=k;b.setAttribute('aria-pressed','false');
+  b.onclick=()=>pick(k);chips.appendChild(b);
+});
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function hl(c){
+  const re=/(\/\/[^\n]*)|('[^']*')|\b(public|protected|function|return|class|use|false|true)\b|\b(belongsTo|hasMany|hasOne|belongsToMany|attach|sync|detach)\b/g;
+  let out='',last=0,m;
+  while((m=re.exec(c))){
+    out+=esc(c.slice(last,m.index));
+    const cls=m[1]?'cm':m[2]?'st':m[3]?'kw':'fn';
+    out+=`<span class="${cls}">${esc(m[0])}</span>`;
+    last=m.index+m[0].length;
+  }
+  return out+esc(c.slice(last));
+}
+let cur=null,curCode='';
+function pick(k){
+  cur=k;const d=T[k];
+  const rel=new Set([k]);
+  E.forEach(([a,b])=>{if(a===k)rel.add(b);if(b===k)rel.add(a)});
+  Object.keys(nodeEls).forEach(n=>{
+    const c=nodeEls[n].classList;
+    c.toggle('sel',n===k);
+    c.toggle('rel',n!==k&&rel.has(n));
+    c.toggle('dim',!rel.has(n));
+  });
+  edgeEls.forEach(g=>{
+    const on=g.dataset.a===k||g.dataset.b===k;
+    g.classList.toggle('on',on);g.classList.toggle('dim',!on);
+  });
+  [...chips.children].forEach(c=>c.setAttribute('aria-pressed',String(c.textContent===k)));
+  document.getElementById('tname').textContent=k;
+  document.getElementById('mname').textContent=d.model||'—';
+  const cols=document.getElementById('cols');cols.innerHTML='';
+  d.cols.forEach(([n,t])=>{
+    const tr=document.createElement('tr');
+    const td=document.createElement('td');td.textContent=n;
+    (t||'').split(' ').filter(Boolean).forEach(x=>{
+      const s=document.createElement('span');s.className='tag '+x;s.textContent=x.toUpperCase();td.appendChild(s);
+    });
+    tr.appendChild(td);cols.appendChild(tr);
+  });
+  const why=document.getElementById('why');why.innerHTML='';
+  d.rels.forEach(r=>{
+    const li=document.createElement('li');
+    li.innerHTML=`<code class="i">${esc(r.fn)}()</code> ← <code class="i">${r.type}</code> إلى <code class="i">${r.to}</code>: ${esc(r.why)}`;
+    why.appendChild(li);
+  });
+  let full;
+  if(d.pivot){full=d.code;}
+  else{
+    const imp=d.imports.map(i=>`use Illuminate\\Database\\Eloquent\\Relations\\${i};`).join('\n');
+    full=(imp?`// فوق الكلاس:\n${imp}\n\n// جوّا الكلاس:\n`:'// جوّا الكلاس:\n')+(d.head?d.head+'\n':'')+d.code;
+  }
+  curCode=full;
+  document.getElementById('code').innerHTML=hl(full);
+  document.getElementById('copy').textContent='نسخ الكود';
+}
+document.getElementById('copy').onclick=async e=>{
+  try{await navigator.clipboard.writeText(curCode);e.target.textContent='تم النسخ'}
+  catch(err){e.target.textContent='النسخ غير متاح، حدد الكود وانسخه يدوياً'}
+};
+pick('visits');
+</script>
+</body>
+</html>
