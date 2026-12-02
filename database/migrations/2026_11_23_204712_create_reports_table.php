@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('qr_code')->unique();
             $table->string('status');
             $table->foreignId('visit_id')->unique()->constrained('visits', 'visit_id');
+            $table->timestamps();
         });
     }
 

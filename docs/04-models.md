@@ -25,14 +25,14 @@ protected $keyType = 'string';          // نوعه نص
 ## الـ Models توا
 `User` و`Employee` (بدل `Inspector` و`Supervisor`) و`Region` و`Business` و`TaxDeclaration` و`Visit`
 و`Report` و`ReportPhoto` و`ReportDocument` و`ViolationType`. `report_violations` ما عنده موديل.
-`employees` فيه `timestamps()`، فـ `Employee` **ما يحتاجش** `$timestamps = false`، والباقين يحتاجوه.
+## الـ timestamps
+كل الجداول فيها `created_at` و`updated_at` (`$table->timestamps()` في الـ migration)، ما عدا الجدول الوسيط `report_violations`.
+فالـ Models ما تحتاجش `$timestamps = false`، وLaravel يعبّي العمودين لوحده عند الإنشاء والتعديل.
 
-## بدون timestamps
-الجداول عندنا ما فيهاش `created_at` و`updated_at`، فلازم:
-```php
-public $timestamps = false;
-```
-لو ما حطيتهاش، Laravel يحاول يعبّيهم ويطلع خطأ.
+لو تبي تضيفهم لجدول موجود على داتا بيس شغالة: migration جديد بـ `Schema::table`.
+وإحنا في مرحلة التطوير، عدلنا ملفات الـ create مباشرة، ونشغّل `migrate:refresh` (يمسح كل الداتا).
+
+لو ما كانش العمودين موجودين، الـ `save()` يطلع `no column named updated_at`.
 
 ## `$fillable`
 الأعمدة المسموح تتعبّى مرة وحدة بـ `create([...])` أو `update([...])`.

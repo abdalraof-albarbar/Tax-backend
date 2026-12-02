@@ -12,7 +12,7 @@ return new class extends Migration
         Schema::create('regions', function (Blueprint $table) {
             $table->id('region_id');
             $table->string('name');
-            
+            $table->timestamps();
         });
     }
 

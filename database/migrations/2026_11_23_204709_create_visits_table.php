@@ -20,6 +20,7 @@ return new class extends Migration
             $table->foreign('tax_number')->references('tax_number')->on('businesses');
             $table->string('employee_no');
             $table->foreign('employee_no')->references('employee_no')->on('employees');
+            $table->timestamps();
         });
     }
 
