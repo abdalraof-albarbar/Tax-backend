@@ -48,6 +48,31 @@ Route::middleware('api')->prefix('api/react')
 | PUT/PATCH | `/api/react/users/{id}` | أدمن | `update` |
 | DELETE | `/api/react/users/{id}` | أدمن | `destroy` |
 
+### موارد باقي الجداول (React فقط)
+**الموظفين (`employees`)**: المشرف يشوف بس، والتعديل للأدمن (زي المستخدمين):
+
+| Method | الرابط | مين | الدالة |
+|---|---|---|---|
+| GET | `/api/react/employees` | مشرف، أدمن | `index` |
+| GET | `/api/react/employees/{employee}` | مشرف، أدمن | `show` |
+| POST | `/api/react/employees` | أدمن | `store` |
+| PUT/PATCH | `/api/react/employees/{employee}` | أدمن | `update` |
+| DELETE | `/api/react/employees/{employee}` | أدمن | `destroy` |
+
+**باقي الجداول**: `regions` و`businesses` و`tax-declarations` و`visits` و`reports` و`report-photos` و`report-documents` و`violation-types`. المشرف والأدمن يعملوا **كل شي** (الخمس دوال):
+
+| Method | الرابط (مثال `regions`) | مين | الدالة |
+|---|---|---|---|
+| GET | `/api/react/regions` | مشرف، أدمن | `index` |
+| POST | `/api/react/regions` | مشرف، أدمن | `store` |
+| GET | `/api/react/regions/{region}` | مشرف، أدمن | `show` |
+| PUT/PATCH | `/api/react/regions/{region}` | مشرف، أدمن | `update` |
+| DELETE | `/api/react/regions/{region}` | مشرف، أدمن | `destroy` |
+
+- الـ controllers توا **فاضيين** (الروابط شغالة، لكن الدوال ما فيهاش كود).
+- ما اتربطوش في `flutter.php` لأن المفتش صلاحياته محدودة: ينضاف له بس اللي يحتاجه، رابط برابط، مع `role:inspector`.
+- الصلاحيات هذي حسب كلامك: المشرف يعدل كل شي إلا الموظفين والمستخدمين.
+
 باقي routes مش جزء من الـ API: `GET /` (صفحة welcome)، و`GET /api` فاضي في `routes/api.php` (تقدر تمسحه).
 مجموعة `role:inspector` في `flutter.php` فيها `/me`، وتنحط فيها روابط الزيارات والتقارير.
 
