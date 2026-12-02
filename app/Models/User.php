@@ -18,6 +18,11 @@ class User extends Authenticatable
      
 
     ];
+    //each employee has one user and each user has one employee
+    public function employee()
+    {
+        return $this->hasOne(Employee::class);
+    }
 
     protected $hidden = [
         'password',
