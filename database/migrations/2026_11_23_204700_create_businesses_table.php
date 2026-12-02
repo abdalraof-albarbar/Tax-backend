@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('activity_type');
             $table->string('status');
             $table->foreignId('region_id')->constrained('regions', 'region_id');
+            $table->timestamps();
         });
     }
 

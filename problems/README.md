@@ -10,7 +10,7 @@
 | 003 | [الـ Models ناقصة إعدادات](003-models-missing-settings.md) | عالية | ⏳ مفتوحة |
 | 004 | [.env متصل بداتا بيس السيرفر](004-env-points-to-server-db.md) | عالية | ⏳ مفتوحة |
 | 005 | [route تجريبي فيه كلمة سر نص عادي](005-raw-sql-route-plain-password.md) | متوسطة | ✅ محلولة |
-| 006 | [ما فيش seeder لأول مشرف](006-no-first-supervisor-seeder.md) | متوسطة | ✅ مقفولة (بدون seeder) |
+| 006 | [ما فيش seeder لأول مشرف](006-no-first-supervisor-seeder.md) | متوسطة | ✅ محلولة (AdminSeeder) |
 | 007 | [أعمدة الـ FK بدون index](007-fk-columns-without-index.md) | منخفضة | ⏳ مفتوحة |
 | 008 | [ملف schema_tables فاضي](008-empty-schema-tables-migration.md) | منخفضة | ⏳ مفتوحة |
 | 009 | [إضافة intl مقفولة](009-intl-extension-disabled.md) | منخفضة | ⏳ مفتوحة |

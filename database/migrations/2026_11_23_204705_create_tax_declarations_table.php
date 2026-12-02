@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('file_url');
             $table->string('tax_number');
             $table->foreign('tax_number')->references('tax_number')->on('businesses');
+            $table->timestamps();
         });
     }
 

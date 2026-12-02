@@ -1,7 +1,7 @@
 # 6. الجداول (حسب آخر تعديل)
 
 الرسمة القديمة في [tax-erd.pdf](tax-erd.pdf) فيها `supervisors` و`inspectors` منفصلين. توا تغيّرت (شوف تحت).
-كل الجداول بدون timestamps، ما عدا `employees`.
+كل الجداول فيها `created_at` و`updated_at`، ما عدا الجدول الوسيط `report_violations`.
 
 ## القرار الأساسي
 1. **جدول `users` واحد لتسجيل الدخول.** `role` تفرق: `admin` أو `supervisor` أو `inspector`.
