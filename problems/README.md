@@ -19,7 +19,7 @@
 | 012 | [بدون `Accept: application/json` يطلع 500 أو 302](012-api-without-accept-header.md) | عالية | ✅ محلولة |
 | 013 | [الإيميل يفرّق بين الحروف الكبيرة والصغيرة](013-email-case-sensitive.md) | - | ✅ مقصود، مش مشكلة |
 | 014 | [مسح مستخدم عنده صف موظف يطلع 500](014-delete-user-with-employee.md) | متوسطة | ✅ محلولة |
-| 015 | [رقم مستخدم مش رقم يطلع 500 على PostgreSQL](015-non-numeric-user-id.md) | متوسطة | ⏳ مفتوحة |
+| 015 | [رقم مستخدم مش رقم يطلع 500 على PostgreSQL](015-non-numeric-user-id.md) | متوسطة | ✅ محلولة |
 | 016 | [403 أو 404 يبيّن أرقام المستخدمين](016-user-id-leak-before-role-check.md) | منخفضة | ⏳ مفتوحة |
 | 017 | [وقت الـ login يبيّن لو الإيميل موجود](017-login-timing-reveals-email.md) | منخفضة | ✅ محلولة |
 | 018 | [قواعد الـ validate ما تطابقش أعمدة الجداول](018-crud-validation-not-matching-schema.md) | عالية | ✅ محلولة |

@@ -1,6 +1,6 @@
 # 015: رقم مستخدم مش رقم يطلع 500 على PostgreSQL
 
-الحالة: ⏳ مفتوحة / الخطورة: متوسطة / الملف: `app/Providers/RouteServiceProvider.php`
+الحالة: ✅ محلولة (2026-12-06) / الخطورة: متوسطة / الملف: `app/Providers/RouteServiceProvider.php`
 
 ## شن المشكلة
 جُربت يوم 2026-11-30 على PostgreSQL 18.3 محلي، بتوكن أدمن:
@@ -59,3 +59,11 @@ public function resolveRouteBinding($value, $field = null)
 ```
 
 ## الحل (تكتبه لما تصلّحها)
+انحطت `Route::pattern` في `RouteServiceProvider::boot()` لكل الـ parameters اللي مفتاحها رقم:
+`user` و`region` و`visit` و`report` و`report_photo` و`report_document` و`tax_declaration` و`violation_type`.
+`business` و`employee` ما انضافوش لأن مفاتيحهم نص.
+
+جُربت على داتا بيس السيرفر (PostgreSQL + PostGIS) داخل transaction واتعمل rollback: 36 طلب نجحوا.
+`abc` والرقم الضخم يرجّعوا 404 في `GET` و`PATCH` و`DELETE`، والأرقام الصحيحة ومفاتيح النص تخدم عادي.
+
+لو ضفت resource جديد مفتاحه رقم، **زيد اسمه في القائمة** (شرطة `-` في الرابط تولي `_` في الاسم).
