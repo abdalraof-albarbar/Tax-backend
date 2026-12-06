@@ -28,6 +28,14 @@ class RouteServiceProvider extends ServiceProvider
     {
         $this->configureRateLimiting();
 
+        // Numeric ids only: anything else gets 404 before it reaches the database
+        // (PostgreSQL throws 500 on text in a bigint column).
+        // business and employee are not listed: their keys are strings.
+        foreach (['user', 'region', 'visit', 'report', 'report_photo',
+                  'report_document', 'tax_declaration', 'violation_type'] as $param) {
+            Route::pattern($param, '[0-9]{1,18}');
+        }
+
         $this->routes(function () {
             Route::middleware('api')
                 ->prefix('api')

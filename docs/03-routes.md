@@ -78,6 +78,19 @@ Route::middleware('api')->prefix('api/react')
 باقي routes مش جزء من الـ API: `GET /` (صفحة welcome)، و`GET /api` فاضي في `routes/api.php` (تقدر تمسحه).
 مجموعة `role:inspector` في `flutter.php` فيها `/me` بس، وتنحط فيها روابط الزيارات والتقارير. المفتش يوصل لـ `/me` (200) ويشوف روحه، ولكل `api/react/*` ياخذ 403 (مقصود).
 
+## أرقام فقط في الروابط
+في `app/Providers/RouteServiceProvider.php` داخل `boot()`:
+```php
+foreach (['user', 'region', 'visit', 'report', 'report_photo',
+          'report_document', 'tax_declaration', 'violation_type'] as $param) {
+    Route::pattern($param, '[0-9]{1,18}');
+}
+```
+- القيمة اللي مش رقم ما تطابقش الرابط، فيرجع **404** قبل ما يوصل للداتا بيس (بدل 500 من PostgreSQL).
+- الاسم هو اللي بين `{}` في الرابط: `report-photos` ← `{report_photo}`.
+- `business` و`employee` مش في القائمة: مفاتيحهم نص (`tax_number` و`employee_no`).
+- لو ضفت resource جديد مفتاحه رقم، زيده في القائمة. ([015](../problems/015-non-numeric-user-id.md))
+
 ## 4. طبقات الحماية
 
 ```
@@ -171,7 +184,7 @@ controller
 ### `GET /api/react/users/{id}`
 **200** حساب واحد. الأخطاء: 403 (مشرف يطلب مشرف أو أدمن)، 404.
 
-> ⚠️ لو الـ `{id}` مش رقم (`abc`) يطلع **500** على PostgreSQL. شوف [المشكلة 015](../problems/015-non-numeric-user-id.md).
+> الـ `{id}` اللي مش رقم (`abc`) يرجّع **404** (شوف قسم «أرقام فقط في الروابط»).
 
 `last_login_at` هنا شكلها `"2026-11-30 19:41:37"`، وفي رد الـ login شكلها ISO.
 
