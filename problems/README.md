@@ -22,6 +22,9 @@
 | 015 | [رقم مستخدم مش رقم يطلع 500 على PostgreSQL](015-non-numeric-user-id.md) | متوسطة | ⏳ مفتوحة |
 | 016 | [403 أو 404 يبيّن أرقام المستخدمين](016-user-id-leak-before-role-check.md) | منخفضة | ⏳ مفتوحة |
 | 017 | [وقت الـ login يبيّن لو الإيميل موجود](017-login-timing-reveals-email.md) | منخفضة | ✅ محلولة |
+| 018 | [قواعد الـ validate ما تطابقش أعمدة الجداول](018-crud-validation-not-matching-schema.md) | عالية | ⏳ مفتوحة |
+| 019 | [الرابط التجريبي `/abdo` يطلع 500](019-flutter-abdo-route-500.md) | منخفضة | ⏳ مفتوحة |
+| 020 | [إيميل وكلمة سر الأدمن في `config/seed.php` وانرفعوا](020-seed-config-hardcoded-credentials.md) | عالية | ⏳ مفتوحة |
 
 ## شكل ملف المشكلة
 ```

@@ -12,7 +12,9 @@ class EmployeeController extends Controller
      */
     public function index()
     {
-        //
+          $query = Employee::query();
+     $employees = $query->orderBy('id')->paginate(20);
+        return response()->json($employees);
     }
 
     /**
@@ -20,7 +22,13 @@ class EmployeeController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'position' => 'required|string|max:255',
+            'salary' => 'required|numeric|min:0',
+        ]);
+        $employee = Employee::create($data);
+        return response()->json($employee, 201);
     }
 
     /**
@@ -28,7 +36,7 @@ class EmployeeController extends Controller
      */
     public function show(Employee $employee)
     {
-        //
+        return response()->json($employee);
     }
 
     /**
@@ -36,7 +44,13 @@ class EmployeeController extends Controller
      */
     public function update(Request $request, Employee $employee)
     {
-        //
+        $data = $request->validate([
+            'name' => 'sometimes|required|string|max:255',
+            'position' => 'sometimes|required|string|max:255',
+            'salary' => 'sometimes|required|numeric|min:0',
+        ]);
+        $employee->update($data);
+        return response()->json($employee);
     }
 
     /**
@@ -44,6 +58,7 @@ class EmployeeController extends Controller
      */
     public function destroy(Employee $employee)
     {
-        //
+        $employee->delete();
+        return response()->json(null, 204);
     }
 }

@@ -12,7 +12,9 @@
 - [x] تشغيل `php artisan migrate:refresh` على داتا بيس التطوير عشان الـ timestamps تتطبق (اتنفذ 2026-12-02).
 - [x] أول أدمن: `AdminSeeder` (شوف [26-seeders.md](26-seeders.md)). يحتاج `SEED_ADMIN_EMAIL` و`SEED_PASSWORD` في `.env` وبعدين `php artisan db:seed`.
 - [x] الـ controllers (فاضيين، 5 دوال): `Employee` و`Region` و`Business` و`TaxDeclaration` و`Visit` و`Report` و`ReportPhoto` و`ReportDocument` و`ViolationType`. اتولدوا بـ `make:controller XController --api --model=X`.
-- [ ] كتابة دوال الـ controllers (`index` و`store` و`show` و`update` و`destroy`) مع الـ Form Requests والـ routes.
+- [ ] كتابة دوال الـ controllers (`index` و`store` و`show` و`update` و`destroy`) مع الـ Form Requests والـ routes: بدات في 6 controllers (2026-12-06)، لكن لازم تتصلح أسماء الحقول و`$fillable` ([018](../problems/018-crud-validation-not-matching-schema.md))، وباقي الـ controllers (`TaxDeclaration` و`Visit` و`ViolationType`) فيها `index` بس.
+- [ ] إصلاح الرابط التجريبي `/api/flutter/abdo` ([019](../problems/019-flutter-abdo-route-500.md)).
+- [ ] إرجاع `config/seed.php` لـ `env()` وتغيير كلمة السر اللي انرفعت ([020](../problems/020-seed-config-hardcoded-credentials.md)).
 - [x] `GET /me` للتطبيقين.
 - [ ] باقي الـ auth: تغيير كلمة السر، فرض `must_change_password` (شوف [20-auth-status.md](20-auth-status.md)).
 - [ ] تفعيل `extension=intl` في `C:\php\php.ini`.

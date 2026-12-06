@@ -4,31 +4,36 @@ namespace App\Http\Controllers;
 
 use App\Models\ReportDocument;
 use Illuminate\Http\Request;
-
+use App\Http\Controllers\Storage;
 class ReportDocumentController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    
     public function index()
     {
-        //
+          $query = ReportDocument::query();
+     $reportDocuments = $query->orderBy('id')->paginate(20);
+        return response()->json($reportDocuments);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+     $data = $request->validate([
+        'report_id' => 'required|exists:reports,id',
+        'document'  => 'required|file|mimes:pdf,jpg,jpeg,png|max:5120', // بحد أقصى 5MB
+    ]);
+      $path = $request->file('document')->store('report_documents', 'public');
+
+    $reportDocument = ReportDocument::create([
+        'report_id'     => $data['report_id'],
+        'document_path' => $path,
+    ]);
+        return response()->json($reportDocument, 201);
     }
 
-    /**
-     * Display the specified resource.
-     */
+
     public function show(ReportDocument $reportDocument)
     {
-        //
+      return response()->json($reportDocument->load('report'));
     }
 
     /**
@@ -36,7 +41,22 @@ class ReportDocumentController extends Controller
      */
     public function update(Request $request, ReportDocument $reportDocument)
     {
-        //
+        $data = $request->validate([
+            'report_id' => 'sometimes|required|exists:reports,id',
+            'document'  => 'sometimes|required|file|mimes:pdf,jpg,jpeg,png|max:5120', // بحد أقصى 5MB
+        ]);
+
+        if ($request->hasFile('document')) {
+            // حذف الملف القديم إذا كان موجودًا
+            if ($reportDocument->document_path) {
+                Storage::disk('public')->delete($reportDocument->document_path);
+            }
+            $path = $request->file('document')->store('report_documents', 'public');
+            $data['document_path'] = $path;
+        }
+
+        $reportDocument->update($data);
+        return response()->json($reportDocument);
     }
 
     /**
@@ -44,6 +64,7 @@ class ReportDocumentController extends Controller
      */
     public function destroy(ReportDocument $reportDocument)
     {
-        //
+        $reportDocument->delete();
+        return response()->json(null, 204);
     }
 }
