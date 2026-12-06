@@ -7,12 +7,12 @@ use Illuminate\Http\Request;
 
 class ReportPhotoController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+   
     public function index()
     {
-        //
+          $query = ReportPhoto::query();
+     $reportPhotos = $query->orderBy('id')->paginate(20);
+        return response()->json($reportPhotos);
     }
 
     /**
@@ -20,7 +20,16 @@ class ReportPhotoController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $data = $request->validate([
+            'report_id' => 'required|exists:reports,id',
+            'photo' => 'required|file|mimes:jpg,jpeg,png|max:5120', // بحد أقصى 5MB
+        ]);
+        $path =$request->file('photo')->store('report_photos', 'public');
+        $reportPhoto = new ReportPhoto;
+        $reportPhoto->fill($data);
+        $reportPhoto->photo_path = $path;
+        $reportPhoto->save();
+        return response()->json($reportPhoto, 201);
     }
 
     /**
@@ -28,7 +37,7 @@ class ReportPhotoController extends Controller
      */
     public function show(ReportPhoto $reportPhoto)
     {
-        //
+        return response()->json($reportPhoto);
     }
 
     /**
@@ -36,7 +45,22 @@ class ReportPhotoController extends Controller
      */
     public function update(Request $request, ReportPhoto $reportPhoto)
     {
-        //
+        $data = $request->validate([
+            'report_id' => 'sometimes|required|exists:reports,id',
+            'photo' => 'sometimes|required|file|mimes:jpg,jpeg,png|max:5120', // بحد أقصى 5MB
+        ]);
+
+        if ($request->hasFile('photo')) {
+            // حذف الملف القديم إذا كان موجودًا
+            if ($reportPhoto->photo_path) {
+                Storage::disk('public')->delete($reportPhoto->photo_path);
+            }
+            $path = $request->file('photo')->store('report_photos', 'public');
+            $data['photo_path'] = $path;
+        }
+
+        $reportPhoto->update($data);
+        return response()->json($reportPhoto);
     }
 
     /**

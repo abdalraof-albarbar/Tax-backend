@@ -1,6 +1,6 @@
 # 3. الـ Routes (الـ API متاعنا)
 
-آخر تحديث: 2026-12-01. يوصف الكود الحالي في `routes/` و`UserController`.
+آخر تحديث: 2026-12-06. يوصف الكود الحالي في `routes/` و`UserController` والـ controllers.
 
 ## 1. التقسيم
 
@@ -38,6 +38,7 @@ Route::middleware('api')->prefix('api/react')
 | POST | `/api/flutter/login` | الكل (يقبل المفتش بس) | `loginInspector` |
 | POST | `/api/flutter/logout` | أي مسجّل | `logout` |
 | GET | `/api/flutter/me` | مفتش | `me` |
+| GET | `/api/flutter/abdo` | أي مسجّل (تجريبي) | closure، **يطلع 500** حاليا ([019](../problems/019-flutter-abdo-route-500.md)) |
 | POST | `/api/react/login` | الكل (يقبل المشرف والأدمن) | `loginSupervisor` |
 | POST | `/api/react/logout` | مشرف، أدمن | `logout` |
 | GET | `/api/react/me` | مشرف، أدمن | `me` |
@@ -69,12 +70,13 @@ Route::middleware('api')->prefix('api/react')
 | PUT/PATCH | `/api/react/regions/{region}` | مشرف، أدمن | `update` |
 | DELETE | `/api/react/regions/{region}` | مشرف، أدمن | `destroy` |
 
-- الـ controllers توا **فاضيين** (الروابط شغالة، لكن الدوال ما فيهاش كود).
+- الدوال اتكتبت في: `Business` و`Employee` و`Region` و`Report` و`ReportPhoto` و`ReportDocument` (و`index` في `TaxDeclaration` و`ViolationType` و`Visit`). الباقي فاضي.
+- **الكود المكتوب ما يخدمش لسه**: أسماء الحقول في `validate` مش أعمدة الجداول، والـ Models ما فيهاش `$fillable` ([018](../problems/018-crud-validation-not-matching-schema.md)). الشرح بالرسم في [27-crud-controllers.html](27-crud-controllers.html).
 - ما اتربطوش في `flutter.php` لأن المفتش صلاحياته محدودة: ينضاف له بس اللي يحتاجه، رابط برابط، مع `role:inspector`.
 - الصلاحيات هذي حسب كلامك: المشرف يعدل كل شي إلا الموظفين والمستخدمين.
 
 باقي routes مش جزء من الـ API: `GET /` (صفحة welcome)، و`GET /api` فاضي في `routes/api.php` (تقدر تمسحه).
-مجموعة `role:inspector` في `flutter.php` فيها `/me`، وتنحط فيها روابط الزيارات والتقارير.
+مجموعة `role:inspector` في `flutter.php` فيها `/me` بس، وتنحط فيها روابط الزيارات والتقارير. المفتش يوصل لـ `/me` (200) ويشوف روحه، ولكل `api/react/*` ياخذ 403 (مقصود).
 
 ## 4. طبقات الحماية
 

@@ -12,7 +12,9 @@ class TaxDeclarationController extends Controller
      */
     public function index()
     {
-        //
+          $query = TaxDeclaration::query();
+     $taxDeclarations = $query->orderBy('id')->paginate(20);
+        return response()->json($taxDeclarations);
     }
 
     /**

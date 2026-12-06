@@ -12,7 +12,9 @@ class ReportController extends Controller
      */
     public function index()
     {
-        //
+          $query = Report::query();
+     $reports = $query->orderBy('id')->paginate(20);
+        return response()->json($reports);
     }
 
     /**
@@ -20,7 +22,12 @@ class ReportController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $data =$request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+        ]);
+        $report = Report::create($data);
+        return response()->json($report, 201);
     }
 
     /**
@@ -28,7 +35,7 @@ class ReportController extends Controller
      */
     public function show(Report $report)
     {
-        //
+        return response()->json($report);
     }
 
     /**
@@ -36,7 +43,12 @@ class ReportController extends Controller
      */
     public function update(Request $request, Report $report)
     {
-        //
+        $data =$request->validate([
+            'name' => 'sometimes|required|string|max:255',
+            'description' => 'sometimes|nullable|string',
+        ]);
+        $report->update($data);
+        return response()->json($report);
     }
 
     /**
@@ -44,6 +56,7 @@ class ReportController extends Controller
      */
     public function destroy(Report $report)
     {
-        //
+        $report->delete();
+        return response()->json(null, 204);
     }
 }

@@ -31,6 +31,8 @@
 | 24 | [24-subordinates-relation.html](24-subordinates-relation.html) | علاقة `subordinates()` الذاتية: تفكيك الكود وتجربة على بيانات وليش لازم نكتب أسماء المفاتيح |
 | 25 | [25-belongs-to-many.html](25-belongs-to-many.html) | علاقة `belongsToMany` (Report وViolationType): الوسائط الستة، SQL الناتج، وتجربة `attach` و`detach` و`sync` |
 | 26 | [26-seeders.md](26-seeders.md) | الـ seeder متاع الأدمن: `config/seed.php` و`.env` و`AdminSeeder` خطوة بخطوة |
+| 27 | [27-crud-controllers.html](27-crud-controllers.html) | الدوال الخمس في الـ controllers: مسار الطلب، الأغلاط (أسماء الحقول و`$fillable`)، وليش المفتش ما يوصلش لروابط React |
+| - | [storageSaving.md](storageSaving.md) | رفع الملفات وحفظها بـ `store()` وحفظ مسارها في الداتا بيس |
 | - | [auth.html](auth.html) | صفحة شرح الـ auth كاملة (Flutter وReact) |
 
 ورسمة الـ ERD موجودة في [tax-erd.pdf](tax-erd.pdf).

@@ -12,7 +12,9 @@ class BusinessController extends Controller
      */
     public function index()
     {
-        //
+          $query = Business::query();
+     $businesses = $query->orderBy('id')->paginate(20);
+        return response()->json($businesses);
     }
 
     /**
@@ -20,7 +22,14 @@ class BusinessController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'address' => 'required|string|max:255',
+            'phone' => 'nullable|string|max:20',
+            'email' => 'nullable|email|max:255',
+        ]);
+        $business = Business::create($data);
+        return response()->json($business, 201);
     }
 
     /**
@@ -28,7 +37,7 @@ class BusinessController extends Controller
      */
     public function show(Business $business)
     {
-        //
+        return response()->json($business);
     }
 
     /**
@@ -36,7 +45,14 @@ class BusinessController extends Controller
      */
     public function update(Request $request, Business $business)
     {
-        //
+        $data = $request->validate([
+            'name' => 'sometimes|required|string|max:255',
+            'address' => 'sometimes|required|string|max:255',
+            'phone' => 'sometimes|nullable|string|max:20',
+            'email' => 'sometimes|nullable|email|max:255',
+        ]);
+        $business->update($data);
+        return response()->json($business);
     }
 
     /**
@@ -44,6 +60,7 @@ class BusinessController extends Controller
      */
     public function destroy(Business $business)
     {
-        //
+        $business->delete();
+        return response()->json(null, 204);
     }
 }

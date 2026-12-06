@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الدوال الخمس في الـ controllers + وصول المفتش</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#23221f;--muted:#6b6a64;--line:#d9d7cf;
+--blue:#185fa5;--blue-bg:#e6f1fb;--teal:#0f6e56;--teal-bg:#e1f5ee;--amber:#854f0b;--amber-bg:#faeeda;
+--coral:#993c1d;--coral-bg:#faece7;--code-bg:#1f1e1b;--code-ink:#e8e6dc}
+@media (prefers-color-scheme:dark){:root{--bg:#171715;--card:#22221f;--ink:#ecebe4;--muted:#a3a198;--line:#3a3935;
+--blue:#85b7eb;--blue-bg:#0c447c;--teal:#5dcaa5;--teal-bg:#085041;--amber:#fac775;--amber-bg:#633806;
+--coral:#f0997b;--coral-bg:#712b13;--code-bg:#0f0f0e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.8;font-size:16px}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:26px;margin:8px 0 4px}h2{font-size:20px;margin:36px 0 8px}
+.lead{color:var(--muted);margin:0 0 14px}
+code,pre{font-family:Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+code{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:.92em}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:12px 16px;overflow-x:auto;text-align:left;line-height:1.9;font-size:14px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:12px 0}
+.box{flex:1 1 130px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;font-size:14px;text-align:center}
+.box b{display:block;font-size:15px}.box small{color:var(--muted)}
+.arrow{align-self:center;color:var(--muted);font-size:20px}
+.b-blue{background:var(--blue-bg);border-color:var(--blue)}.b-teal{background:var(--teal-bg);border-color:var(--teal)}
+.b-amber{background:var(--amber-bg);border-color:var(--amber)}.b-coral{background:var(--coral-bg);border-color:var(--coral)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:15px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{background:var(--bg);color:var(--muted);font-weight:500;font-size:14px}
+tr:last-child td{border-bottom:0}
+.ok{color:var(--teal)}.bad{color:var(--coral)}.warn{color:var(--amber)}
+.note{border-inline-start:5px solid var(--amber);background:var(--amber-bg);border-radius:8px;padding:8px 14px;margin:12px 0}
+.note.red{border-color:var(--coral);background:var(--coral-bg)}
+.ltr{direction:ltr;unicode-bidi:isolate;text-align:left}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>الدوال الخمس في الـ controllers</h1>
+<p class="lead">آخر تحديث: 2026-12-06. يوصف الكود اللي كتبته في <code>Business</code> و<code>Employee</code> و<code>Region</code> و<code>Report</code> و<code>ReportPhoto</code> و<code>ReportDocument</code>، وليش المفتش ما يوصلش لبعض الروابط.</p>
+
+<h2>1. الطلب يمر على شنو قبل ما يوصل الدالة</h2>
+<div class="flow">
+  <div class="box"><b>Request</b><small>POST /api/react/regions</small></div><div class="arrow">←</div>
+  <div class="box b-amber"><b>auth:sanctum</b><small>التوكن صالح؟ وإلا 401</small></div><div class="arrow">←</div>
+  <div class="box b-amber"><b>role:...</b><small>الدور صح؟ وإلا 403</small></div><div class="arrow">←</div>
+  <div class="box b-blue"><b>Binding</b><small>show / update / destroy بس: يلقى الصف أو 404</small></div><div class="arrow">←</div>
+  <div class="box b-teal"><b>الدالة</b><small>validate ثم Model ثم JSON</small></div>
+</div>
+
+<h2>2. الخمس دوال</h2>
+<table>
+<tr><th>الدالة</th><th>الرابط</th><th>شن تدير</th><th>Binding</th><th>الرد لو نجحت</th></tr>
+<tr><td><code>index</code></td><td class="ltr">GET /regions</td><td>تجيب القائمة (<code>paginate(20)</code>)</td><td>لا</td><td>200</td></tr>
+<tr><td><code>store</code></td><td class="ltr">POST /regions</td><td><code>validate</code> ثم <code>Model::create($data)</code></td><td>لا</td><td>201 والصف الجديد</td></tr>
+<tr><td><code>show</code></td><td class="ltr">GET /regions/{region}</td><td>ترجّع الصف اللي جابه الـ binding</td><td>نعم</td><td>200</td></tr>
+<tr><td><code>update</code></td><td class="ltr">PUT/PATCH /regions/{region}</td><td><code>validate</code> بـ <code>sometimes</code> ثم <code>$model->update($data)</code></td><td>نعم</td><td>200 والصف بعد التعديل</td></tr>
+<tr><td><code>destroy</code></td><td class="ltr">DELETE /regions/{region}</td><td><code>$model->delete()</code></td><td>نعم</td><td>204 بدون body</td></tr>
+</table>
+<p>الشكل العام اللي كتبته صح: <code>validate</code> في الأول، <code>sometimes</code> في الـ update (تبعث اللي تبي تغيّره بس)، 201 للإضافة و204 للمسح.</p>
+
+<h2>3. وين الغلط (جربته على نسخة SQLite في الذاكرة، مش على السيرفر)</h2>
+<div class="note red">الشكل صح، لكن <b>أسماء الحقول</b> في الـ <code>validate</code> مش أسماء أعمدة الجداول الحقيقية، فالـ <code>store</code> ما يخدمش.</div>
+<table>
+<tr><th>الـ controller</th><th>اللي كتبته في validate</th><th>الأعمدة الحقيقية (migration)</th></tr>
+<tr><td>Region</td><td class="ltr">name, code</td><td class="ltr">region_id (PK), name <span class="bad">(ما فيش code)</span></td></tr>
+<tr><td>Business</td><td class="ltr">name, address, phone, email</td><td class="ltr">tax_number (PK), name, activity_type, status, region_id</td></tr>
+<tr><td>Employee</td><td class="ltr">name, position, salary</td><td class="ltr">employee_no (PK), supervisor_no, title, photo_url, user_id, region_id</td></tr>
+<tr><td>Report</td><td class="ltr">name, description</td><td class="ltr">report_id (PK), location, report_time, qr_code, status, visit_id</td></tr>
+<tr><td>ReportPhoto</td><td class="ltr">report_id (exists:reports,<b>id</b>), photo → photo_<b>path</b></td><td class="ltr">photo_id (PK), photo_<b>url</b>, report_id → reports.<b>report_id</b></td></tr>
+<tr><td>ReportDocument</td><td class="ltr">report_id (exists:reports,<b>id</b>), document → document_<b>path</b></td><td class="ltr">document_id (PK), document_<b>url</b>, report_id</td></tr>
+</table>
+
+<h2>4. نتايج التجربة</h2>
+<table>
+<tr><th>الطلب (مشرف)</th><th>الرد</th><th>السبب</th></tr>
+<tr><td class="ltr">POST /regions (name + code)</td><td class="bad">500</td><td>الـ Model ما فيهش <code>$fillable</code>: <i>Add [name] to fillable property</i> (نفس المشكلة <a href="../problems/003-models-missing-settings.md">003</a>)</td></tr>
+<tr><td class="ltr">POST /businesses, /reports</td><td class="bad">500</td><td>نفس السبب (no <code>$fillable</code>)</td></tr>
+<tr><td class="ltr">POST /report-photos</td><td class="bad">422</td><td><code>exists:reports,id</code>: العمود اسمه <code>report_id</code> مش <code>id</code></td></tr>
+<tr><td class="ltr">GET /visits, /reports ... (index)</td><td class="warn">200 على SQLite</td><td><code>orderBy('id')</code> والعمود <code>id</code> ما موجودش. SQLite يسكت، لكن <b>PostgreSQL يطلّع 500</b> (ما جربتهاش عليه). الصح: <code>orderBy('visit_id')</code> وهكا.</td></tr>
+<tr><td class="ltr">PUT /report-photos/{id} مع ملف</td><td class="bad">خطأ</td><td><code>Storage</code> ما اتعملهاش import في <code>ReportPhotoController</code>، وفي <code>ReportDocumentController</code> مكتوب <code>use App\Http\Controllers\Storage</code> (غلط). الصح: <code>use Illuminate\Support\Facades\Storage;</code></td></tr>
+<tr><td class="ltr">PATCH /regions/{id} بنفس الـ code</td><td class="warn">422</td><td><code>unique</code> في الـ update لازم يتجاهل الصف نفسه: <code>Rule::unique('regions','code')->ignore($region)</code></td></tr>
+</table>
+
+<h2>5. ليش المفتش ما يشوفش روحه ولا الروابط الجديدة</h2>
+<p>جربت بتوكن مفتش حقيقي (على SQLite):</p>
+<table>
+<tr><th>الطلب بتوكن مفتش</th><th>الرد</th><th>شرح</th></tr>
+<tr><td class="ltr">GET /api/flutter/me</td><td class="ok">200</td><td>شغالة: المفتش يشوف روحه من هنا.</td></tr>
+<tr><td class="ltr">GET /api/flutter/abdo</td><td class="bad">500</td><td>الـ closure مكتوبة <code>function ($request)</code>: بدون type، فـ Laravel ما يعرفش شن يحط فيها (<i>Too few arguments</i>). الحل: تمسح <code>$request</code> أو تكتب <code>Request $request</code>.</td></tr>
+<tr><td class="ltr">GET /api/react/me و /users/1</td><td class="warn">403</td><td>مقصود: كل <code>api/react</code> للمشرف والأدمن بس (<code>role:supervisor,admin</code>).</td></tr>
+<tr><td class="ltr">GET /api/flutter/users/1</td><td>404</td><td>الرابط هذا ما اتعملش أصلاً في <code>flutter.php</code>.</td></tr>
+</table>
+<div class="note">القاعدة: كل الروابط الجديدة (regions و businesses ...) انضافت في <code>react.php</code> بس، فالمفتش ما يوصلهاش. باش يوصل لرابط، تضيفه في <code>routes/flutter.php</code> داخل مجموعة <code>role:inspector</code>. و"يشوف روحه" يعني <code>/me</code>، وهي موجودة وشغالة.</div>
+<pre>// routes/flutter.php (اقتراح، مش مطبّق)
+Route::middleware(['auth:sanctum', 'role:inspector'])->group(function () {
+    Route::get('/me', [UserController::class, 'me']);
+    Route::get('/abdo', fn () =&gt; response()-&gt;json(['message' =&gt; 'Hello, abdo!']));
+});</pre>
+<p>ملاحظة: <code>/abdo</code> حاليا خارج مجموعة <code>role:inspector</code> (بس <code>auth:sanctum</code>)، يعني أي مستخدم مسجّل يقدر يناديها بعد ما تتصلح.</p>
+</div>
+</body>
+</html>

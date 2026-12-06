@@ -7,8 +7,12 @@ Route::post('/login', [UserController::class, 'loginInspector'])->middleware('th
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [UserController::class, 'logout']);
+    Route::get('/abdo', function ($request) {
+        return response()->json(['message' => 'Hello, abdo!'], 200);
+    });
 });
 
 Route::middleware(['auth:sanctum', 'role:inspector'])->group(function () {
     Route::get('/me', [UserController::class, 'me']);
 });
+
