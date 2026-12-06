@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Employee extends Model
 {
+    protected $fillable = ['employee_no', 'supervisor_no', 'title', 'photo_url', 'user_id', 'region_id'];
+
     protected $keyType = "string";
     public $incrementing = false;
     public $primaryKey = "employee_no";

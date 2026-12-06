@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Report extends Model
 {
+    protected $fillable = ['location', 'report_time', 'qr_code', 'status', 'visit_id'];
+
         protected $primaryKey = 'report_id';
     public function visit(): BelongsTo
     {

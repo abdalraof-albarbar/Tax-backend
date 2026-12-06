@@ -71,7 +71,7 @@ Route::middleware('api')->prefix('api/react')
 | DELETE | `/api/react/regions/{region}` | مشرف، أدمن | `destroy` |
 
 - الدوال اتكتبت في: `Business` و`Employee` و`Region` و`Report` و`ReportPhoto` و`ReportDocument` (و`index` في `TaxDeclaration` و`ViolationType` و`Visit`). الباقي فاضي.
-- **الكود المكتوب ما يخدمش لسه**: أسماء الحقول في `validate` مش أعمدة الجداول، والـ Models ما فيهاش `$fillable` ([018](../problems/018-crud-validation-not-matching-schema.md)). الشرح بالرسم في [27-crud-controllers.html](27-crud-controllers.html).
+- أسماء الحقول في `validate` اتصلحت لتطابق الأعمدة، وانضاف `$fillable` للـ Models ([018](../problems/018-crud-validation-not-matching-schema.md)). جُربت على SQLite؛ `Report::store` (PostGIS) ما اتجربتش. الشرح بالرسم في [27-crud-controllers.html](27-crud-controllers.html).
 - ما اتربطوش في `flutter.php` لأن المفتش صلاحياته محدودة: ينضاف له بس اللي يحتاجه، رابط برابط، مع `role:inspector`.
 - الصلاحيات هذي حسب كلامك: المشرف يعدل كل شي إلا الموظفين والمستخدمين.
 

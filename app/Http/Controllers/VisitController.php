@@ -13,7 +13,7 @@ class VisitController extends Controller
     public function index()
     {
           $query = Visit::query();
-     $visits = $query->orderBy('id')->paginate(20);
+     $visits = $query->orderBy('visit_id')->paginate(20);
         return response()->json($visits);
     }
 

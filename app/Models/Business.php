@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Business extends Model
 {
+    protected $fillable = ['tax_number', 'name', 'activity_type', 'status', 'region_id'];
+
    protected $primaryKey = 'tax_number';
     public $incrementing = false;
     protected $keyType = 'string';

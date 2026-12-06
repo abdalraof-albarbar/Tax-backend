@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class ReportDocument extends Model
 {
+    protected $fillable = ['document_url', 'report_id'];
+
        protected $primaryKey = 'document_id';
 
     public function report(): BelongsTo
