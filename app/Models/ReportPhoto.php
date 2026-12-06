@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ReportPhoto extends Model
 {
+    protected $fillable = ['photo_url', 'report_id'];
+
      protected $primaryKey = 'photo_id';
 
     public function report(): BelongsTo

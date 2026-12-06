@@ -13,7 +13,7 @@ class ViolationTypeController extends Controller
     public function index()
     {
           $query = ViolationType::query();
-     $violationTypes = $query->orderBy('id')->paginate(20);
+     $violationTypes = $query->orderBy('violation_type_id')->paginate(20);
         return response()->json($violationTypes);
     }
 

@@ -13,7 +13,7 @@ class BusinessController extends Controller
     public function index()
     {
           $query = Business::query();
-     $businesses = $query->orderBy('id')->paginate(20);
+     $businesses = $query->orderBy('tax_number')->paginate(20);
         return response()->json($businesses);
     }
 
@@ -23,10 +23,11 @@ class BusinessController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
+            'tax_number' => 'required|string|max:255|unique:businesses,tax_number',
             'name' => 'required|string|max:255',
-            'address' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:20',
-            'email' => 'nullable|email|max:255',
+            'activity_type' => 'required|string|max:255',
+            'status' => 'required|string|max:255',
+            'region_id' => 'required|exists:regions,region_id',
         ]);
         $business = Business::create($data);
         return response()->json($business, 201);
@@ -47,9 +48,9 @@ class BusinessController extends Controller
     {
         $data = $request->validate([
             'name' => 'sometimes|required|string|max:255',
-            'address' => 'sometimes|required|string|max:255',
-            'phone' => 'sometimes|nullable|string|max:20',
-            'email' => 'sometimes|nullable|email|max:255',
+            'activity_type' => 'sometimes|required|string|max:255',
+            'status' => 'sometimes|required|string|max:255',
+            'region_id' => 'sometimes|required|exists:regions,region_id',
         ]);
         $business->update($data);
         return response()->json($business);
