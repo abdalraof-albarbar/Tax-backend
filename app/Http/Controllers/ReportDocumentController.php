@@ -7,28 +7,33 @@ use Illuminate\Http\Request;
 
 class ReportDocumentController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    
     public function index()
     {
-        //
+          $query = ReportDocument::query();
+     $reportDocuments = $query->orderBy('id')->paginate(20);
+        return response()->json($reportDocuments);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+     $data = $request->validate([
+        'report_id' => 'required|exists:reports,id',
+        'document'  => 'required|file|mimes:pdf,jpg,jpeg,png|max:5120', // بحد أقصى 5MB
+    ]);
+      $path = $request->file('document')->store('report_documents', 'public');
+
+    $reportDocument = ReportDocument::create([
+        'report_id'     => $data['report_id'],
+        'document_path' => $path,
+    ]);
+        return response()->json($reportDocument, 201);
     }
 
-    /**
-     * Display the specified resource.
-     */
+
     public function show(ReportDocument $reportDocument)
     {
-        //
+      return response()->json($reportDocument->load('report'));
     }
 
     /**

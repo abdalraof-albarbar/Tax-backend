@@ -12,7 +12,9 @@ class EmployeeController extends Controller
      */
     public function index()
     {
-        //
+          $query = Employee::query();
+     $employees = $query->orderBy('id')->paginate(20);
+        return response()->json($employees);
     }
 
     /**

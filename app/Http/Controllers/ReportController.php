@@ -12,7 +12,9 @@ class ReportController extends Controller
      */
     public function index()
     {
-        //
+          $query = Report::query();
+     $reports = $query->orderBy('id')->paginate(20);
+        return response()->json($reports);
     }
 
     /**

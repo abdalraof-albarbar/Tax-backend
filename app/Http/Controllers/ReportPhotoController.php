@@ -7,12 +7,12 @@ use Illuminate\Http\Request;
 
 class ReportPhotoController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+   
     public function index()
     {
-        //
+          $query = ReportPhoto::query();
+     $reportPhotos = $query->orderBy('id')->paginate(20);
+        return response()->json($reportPhotos);
     }
 
     /**

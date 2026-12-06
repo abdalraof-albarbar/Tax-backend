@@ -12,7 +12,10 @@ class RegionController extends Controller
      */
     public function index()
     {
-        //
+     $query = Region::query();
+     $regions = $query->orderBy('id')->paginate(20);
+        return response()->json($regions);
+        
     }
 
     /**

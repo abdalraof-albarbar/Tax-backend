@@ -12,7 +12,9 @@ class BusinessController extends Controller
      */
     public function index()
     {
-        //
+          $query = Business::query();
+     $businesses = $query->orderBy('id')->paginate(20);
+        return response()->json($businesses);
     }
 
     /**
