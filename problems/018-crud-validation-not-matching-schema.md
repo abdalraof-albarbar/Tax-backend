@@ -1,6 +1,6 @@
 # 018: قواعد الـ validate في الـ controllers ما تطابقش أعمدة الجداول
 
-الحالة: ⏳ مفتوحة (2026-12-06) / الخطورة: عالية / الملفات: `Region` و`Business` و`Employee` و`Report` و`ReportPhoto` و`ReportDocument` (`app/Http/Controllers`)
+الحالة: ✅ محلولة (2026-12-06، جُرب على SQLite، و`Report::store` على PostGIS ما اتجربش) / الخطورة: عالية / الملفات: `Region` و`Business` و`Employee` و`Report` و`ReportPhoto` و`ReportDocument` (`app/Http/Controllers`)
 
 ## شن المشكلة
 جُربت على SQLite في الذاكرة (مش على السيرفر):
@@ -15,7 +15,7 @@
 ## ليش تأثر
 الـ `store` ما يخدمش لأي جدول من اللي فوق، والـ update للملفات يطيح.
 
-## كيف تتصلح
+## كيف تتصلح (اتطبق)
 - غيّر الأسماء لأعمدة الـ migration، وزيد `$fillable` لكل Model.
 - `exists:reports,report_id`، و`orderBy('<pk>')` بالمفتاح الحقيقي.
 - `use Illuminate\Support\Facades\Storage;` وأعمدة `photo_url` و`document_url`.

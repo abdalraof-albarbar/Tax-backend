@@ -13,7 +13,7 @@ class RegionController extends Controller
     public function index()
     {
      $query = Region::query();
-     $regions = $query->orderBy('id')->paginate(20);
+     $regions = $query->orderBy('region_id')->paginate(20);
         return response()->json($regions);
         
     }
@@ -25,7 +25,6 @@ class RegionController extends Controller
     {
         $data=$request->validate([
             'name' => 'required|string|max:255',
-            'code' => 'required|string|max:10|unique:regions,code',
         ]);
         $region = Region::create($data);
         return response()->json($region, 201);
@@ -46,7 +45,6 @@ class RegionController extends Controller
     {
     $data=$request->validate([
         'name'=> 'sometimes|required|string|max:255',
-        'code'=> 'sometimes|required|string|max:10|unique:regions,code',
     ]);
     $region->update($data);
     return response()->json($region);

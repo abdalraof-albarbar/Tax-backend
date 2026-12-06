@@ -13,7 +13,7 @@ class EmployeeController extends Controller
     public function index()
     {
           $query = Employee::query();
-     $employees = $query->orderBy('id')->paginate(20);
+     $employees = $query->orderBy('employee_no')->paginate(20);
         return response()->json($employees);
     }
 
@@ -23,9 +23,12 @@ class EmployeeController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'name' => 'required|string|max:255',
-            'position' => 'required|string|max:255',
-            'salary' => 'required|numeric|min:0',
+            'employee_no' => 'required|string|max:255|unique:employees,employee_no',
+            'supervisor_no' => 'nullable|exists:employees,employee_no',
+            'title' => 'required|string|max:255',
+            'photo_url' => 'nullable|string|max:255',
+            'user_id' => 'required|exists:users,id|unique:employees,user_id',
+            'region_id' => 'required|exists:regions,region_id',
         ]);
         $employee = Employee::create($data);
         return response()->json($employee, 201);
@@ -45,9 +48,10 @@ class EmployeeController extends Controller
     public function update(Request $request, Employee $employee)
     {
         $data = $request->validate([
-            'name' => 'sometimes|required|string|max:255',
-            'position' => 'sometimes|required|string|max:255',
-            'salary' => 'sometimes|required|numeric|min:0',
+            'supervisor_no' => 'sometimes|nullable|exists:employees,employee_no',
+            'title' => 'sometimes|required|string|max:255',
+            'photo_url' => 'sometimes|nullable|string|max:255',
+            'region_id' => 'sometimes|required|exists:regions,region_id',
         ]);
         $employee->update($data);
         return response()->json($employee);

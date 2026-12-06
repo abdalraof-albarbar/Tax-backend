@@ -61,6 +61,7 @@ tr:last-child td{border-bottom:0}
 <p>الشكل العام اللي كتبته صح: <code>validate</code> في الأول، <code>sometimes</code> في الـ update (تبعث اللي تبي تغيّره بس)، 201 للإضافة و204 للمسح.</p>
 
 <h2>3. وين الغلط (جربته على نسخة SQLite في الذاكرة، مش على السيرفر)</h2>
+<div class="note">الأغلاط اللي في الجداول تحت <b>اتصلحت</b> في commit لاحق في نفس الـ PR (الأعمدة و<code>$fillable</code> و<code>Storage</code> و<code>orderBy</code>). الجداول تبيّن الحالة قبل التصليح. المتبقي: <code>/abdo</code> ([019](../problems/019-flutter-abdo-route-500.md)) والباسورد ([020](../problems/020-seed-config-hardcoded-credentials.md)).</div>
 <div class="note red">الشكل صح، لكن <b>أسماء الحقول</b> في الـ <code>validate</code> مش أسماء أعمدة الجداول الحقيقية، فالـ <code>store</code> ما يخدمش.</div>
 <table>
 <tr><th>الـ controller</th><th>اللي كتبته في validate</th><th>الأعمدة الحقيقية (migration)</th></tr>
