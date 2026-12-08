@@ -38,6 +38,10 @@ Route::middleware('api')->prefix('api/react')
 | POST | `/api/flutter/login` | الكل (يقبل المفتش بس) | `loginInspector` |
 | POST | `/api/flutter/logout` | أي مسجّل | `logout` |
 | GET | `/api/flutter/me` | مفتش | `me` |
+| GET | `/api/flutter/visits` | مفتش (زياراته بس) | `InspectorVisitController@index` |
+| GET | `/api/flutter/visits/{visit}` | مفتش (زيارته بس) | `show` |
+| GET | `/api/flutter/visits/{visit}/report` | مفتش (زيارته بس) | `report` |
+| POST | `/api/flutter/visits/{visit}/report` | مفتش (زيارته بس) | `storeReport` |
 | GET | `/api/flutter/abdo` | أي مسجّل (تجريبي) | closure، **يطلع 500** حاليا ([019](../problems/019-flutter-abdo-route-500.md)) |
 | POST | `/api/react/login` | الكل (يقبل المشرف والأدمن) | `loginSupervisor` |
 | POST | `/api/react/logout` | مشرف، أدمن | `logout` |
@@ -90,6 +94,15 @@ foreach (['user', 'region', 'visit', 'report', 'report_photo',
 - الاسم هو اللي بين `{}` في الرابط: `report-photos` ← `{report_photo}`.
 - `business` و`employee` مش في القائمة: مفاتيحهم نص (`tax_number` و`employee_no`).
 - لو ضفت resource جديد مفتاحه رقم، زيده في القائمة. ([015](../problems/015-non-numeric-user-id.md))
+
+## زيارات المفتش (Flutter)
+- كل استعلام يبدا من سجل الموظف متاع صاحب التوكن (`user->employee->visits()`)، فزيارة مفتش ثاني ترجّع **404**.
+- حساب مفتش بدون سجل في `employees` يرجّع **403**.
+- القائمة 20 في الصفحة، الأحدث أولاً، ومع كل زيارة المحل و`report` (رقمه وحالته) أو `null`.
+- `/visits/{visit}/report` يرجّع التقرير كامل (`latitude` و`longitude` والصور والوثائق والمخالفات). التطبيق **ما يحتاجش** رقم التقرير: رقم الزيارة يكفي لأن كل زيارة عندها تقرير واحد بالكثير.
+- زيارة بدون تقرير: **404** `This visit has no report yet`.
+- `POST /visits/{visit}/report` يضيف تقرير لزيارة المفتش بس. الـ body فيه `latitude` (بين -90 و90)، `longitude` (بين -180 و180)، `report_time` (تاريخ صالح)، و`qr_code` (نص فريد أقصاه 255). `visit_id` يجي من الزيارة في الرابط، والحالة يحددها السيرفر إلى `submitted`.
+- الرد **201** بالتقرير وفيه `latitude` و`longitude` كأرقام، بدون قيمة `location` الثنائية. زيارة مفتش ثاني أو مش موجودة: **404**؛ زيارة عندها تقرير من قبل: **409** `This visit already has a report`؛ بيانات غير صالحة أو `qr_code` مكرر: **422**.
 
 ## 4. طبقات الحماية
 
