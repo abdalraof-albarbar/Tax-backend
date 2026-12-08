@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زيارات المفتش: شرح الكود</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#23221f;--muted:#6b6a64;--line:#d9d7cf;--blue:#185fa5;--teal:#0f6e56;--teal-bg:#e1f5ee;--coral:#993c1d;--coral-bg:#faece7;--amber:#854f0b;--amber-bg:#faeeda;--code-bg:#1f1e1b;--code-ink:#e8e6dc}
+@media (prefers-color-scheme:dark){:root{--bg:#171715;--card:#22221f;--ink:#ecebe4;--muted:#a3a198;--line:#3a3935;--blue:#85b7eb;--teal:#5dcaa5;--teal-bg:#085041;--coral:#f0997b;--coral-bg:#712b13;--amber:#fac775;--amber-bg:#633806;--code-bg:#0f0f0e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.8;font-size:16px}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:26px;margin:8px 0 4px}h2{font-size:20px;margin:34px 0 8px}
+.lead{color:var(--muted);margin:0 0 14px}
+code,pre,.ltr{font-family:Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+code{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:.92em}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:12px;overflow-x:auto;text-align:left;font-size:14px;line-height:1.9;margin:0}
+.l{display:block;cursor:pointer;border-radius:6px;padding:0 8px;border-left:3px solid transparent;white-space:pre}
+.l:hover,.l.on{background:rgba(255,255,255,.14);border-left-color:#fac775}
+.explain{margin-top:10px;min-height:76px;border-inline-start:5px solid var(--amber);padding:8px 14px;background:var(--card);border-radius:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+label{display:block;font-size:14px;color:var(--muted)}
+select{font:15px "Segoe UI",Tahoma,sans-serif;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.res{margin-top:12px;border-radius:10px;padding:10px 14px;border:1px solid var(--line)}
+.good{background:var(--teal-bg);border-color:var(--teal)}.bad{background:var(--coral-bg);border-color:var(--coral)}
+.sql{direction:ltr;text-align:left;font:13.5px Consolas,monospace;margin-top:8px;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:15px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:14px}
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chain span{background:var(--teal-bg);border:1px solid var(--teal);border-radius:8px;padding:4px 12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>زيارات المفتش: المفتش يشوف شغله هو بس</h1>
+<p class="lead">من <code>InspectorVisitController</code>. اضغط على أي سطر يطلعلك شرحه تحت الجزء متاعه.</p>
+<div class="chain"><span>التوكن</span>←<span>المستخدم</span>←<span>الموظف</span>←<span>زياراته</span>←<span>التقرير</span></div>
+
+<h2>1. الأساس: من هو المفتش؟</h2>
+<pre><span class="l" data-t="السيرفر يعرف صاحب التوكن (<code>user()</code>) ويجيب صف الموظف المربوط بيه، بعلاقة <code>hasOne</code> بين <code>User</code> و<code>Employee</code>. رقم المفتش <b>ما يجيش من التطبيق</b>، فما يقدرش يدّعي إنه مفتش ثاني.">$employee = $request->user()->employee;</span><span class="l" data-t="<code>abort_if</code>: لو الشرط صحيح يوقف الطلب. حساب مفتش بدون صف في <code>employees</code> ياخذ <b>403</b>.">abort_if($employee === null, 403, 'This account has no employee record');</span></pre>
+<div class="explain">اضغط على سطر.</div>
+
+<h2>2. قائمة الزيارات</h2>
+<pre><span class="l" data-t="<code>visits()</code> بالأقواس معناها «ابني استعلام»، ويكون مفلتر من الأول: <span class='ltr'>where employee_no = ...</span>">$this->employee($request)->visits()</span><span class="l" data-t="يجيب مع كل زيارة المحل والتقرير. من التقرير 3 أعمدة بس، و<code>visit_id</code> لازم يكون منهم باش Laravel يعرف التقرير متاع أي زيارة. <code>with</code> يعطي 3 استعلامات للقائمة كلها، بدل استعلامين زيادة لكل زيارة (مشكلة N+1).">    ->with(['business', 'report:report_id,visit_id,status'])</span><span class="l" data-t="الأحدث أولاً. لو زوز زيارات في نفس التاريخ يترتبوا بالرقم، فالترتيب ثابت بين الصفحات.">    ->orderByDesc('visit_date')->orderByDesc('visit_id')</span><span class="l" data-t="20 زيارة في الصفحة. الصفحة اللي بعدها <code>?page=2</code>.">    ->paginate(20);</span></pre>
+<div class="explain">اضغط على سطر.</div>
+
+<h2>3. تقرير زيارة</h2>
+<pre><span class="l" data-t="يدور على الزيارة <b>داخل زياراته بس</b>. زيارة مفتش ثاني ما تتلقاش، فيرجّع <b>404</b>. هذا هو الحماية كلها.">$report = $this->employee($request)->visits()->findOrFail($visit)</span><span class="l" data-t="من الزيارة نمشي لتقريرها. كل زيارة عندها تقرير واحد بالكثير، لأن <code>reports.visit_id</code> فريد.">    ->report()</span><span class="l" data-t="<code>location</code> محفوظ كنقطة بصيغة ثنائية ما تنقراش. <code>::geometry</code> يحوّل النوع باش تخدم الدوال: <code>ST_Y</code> هو latitude و<code>ST_X</code> هو longitude.">    ->selectRaw('*, ST_Y(location::geometry) as latitude, ST_X(location::geometry) as longitude')</span><span class="l" data-t="يجيب صور التقرير ووثائقه وأنواع المخالفات.">    ->with(['photos', 'documents', 'violationTypes'])</span><span class="l" data-t="<code>first()</code> يرجّع التقرير، أو <code>null</code> لو ما فيش.">    ->first();</span><span class="l" data-t="الزيارة موجودة ومتاعه، لكن ما انكتبلهاش تقرير: <b>404</b> برسالة واضحة.">abort_if($report === null, 404, 'This visit has no report yet');</span></pre>
+<div class="explain">اضغط على سطر.</div>
+
+<h2>4. جرّب</h2>
+<p class="lead">مثال: المفتش <b>أ</b> عنده الزيارة 1 (فيها تقرير) والزيارة 2 (بدون تقرير). المفتش <b>ب</b> عنده الزيارة 3.</p>
+<div class="card">
+  <div class="row">
+    <div><label for="who">من اللي مسجل</label><select id="who"><option value="a">المفتش أ</option><option value="b">المفتش ب</option><option value="n">مفتش بدون سجل موظف</option></select></div>
+    <div><label for="visit">يطلب تقرير الزيارة</label><select id="visit"><option>1</option><option>2</option><option>3</option></select></div>
+  </div>
+  <div class="res" id="res"></div>
+</div>
+
+<h2>5. الردود</h2>
+<table>
+<tr><th>الحالة</th><th>الرد</th></tr>
+<tr><td>زيارته وفيها تقرير</td><td>200</td></tr>
+<tr><td>زيارته وما فيهاش تقرير</td><td>404 <code>This visit has no report yet</code></td></tr>
+<tr><td>زيارة مفتش ثاني أو مش موجودة</td><td>404</td></tr>
+<tr><td>حساب بدون سجل موظف</td><td>403</td></tr>
+</table>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(pre=>{
+  const box=pre.nextElementSibling;
+  pre.querySelectorAll('.l').forEach(line=>line.onclick=()=>{
+    pre.querySelectorAll('.l').forEach(x=>x.classList.remove('on'));
+    line.classList.add('on');
+    box.innerHTML=line.dataset.t;
+  });
+});
+const EMP={a:'EMP-A',b:'EMP-B'};
+const VISITS={1:{owner:'a',report:true},2:{owner:'a',report:false},3:{owner:'b',report:false}};
+const who=document.getElementById('who'),visit=document.getElementById('visit'),res=document.getElementById('res');
+function run(){
+  const u=who.value,id=visit.value,v=VISITS[id];
+  let ok=false,text,sql='';
+  if(u==='n'){text='403: الحساب ما عندهش سجل موظف. ما يتنفذش أي استعلام على الزيارات.';}
+  else{
+    sql="select * from visits where employee_no = '"+EMP[u]+"' and visit_id = "+id+';';
+    if(v.owner!==u) text='404: الزيارة '+id+' مش من زياراته، فما تتلقاش.';
+    else if(!v.report) text='404: This visit has no report yet';
+    else{ok=true;text='200: يرجع التقرير مع latitude و longitude والصور والوثائق والمخالفات.';}
+  }
+  res.className='res '+(ok?'good':'bad');
+  res.textContent=text;
+  if(sql){const s=document.createElement('div');s.className='sql';s.textContent=sql;res.appendChild(s);}
+}
+who.onchange=visit.onchange=run;run();
+</script>
+</body>
+</html>
