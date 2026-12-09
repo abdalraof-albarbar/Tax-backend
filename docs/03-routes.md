@@ -76,6 +76,7 @@ Route::middleware('api')->prefix('api/react')
 
 - الدوال اتكتبت في: `Business` و`Employee` و`Region` و`Report` و`ReportPhoto` و`ReportDocument` (و`index` في `TaxDeclaration` و`ViolationType` و`Visit`). الباقي من دوال هذي التلاتة (`store` و`show` و`update` و`destroy`) لسه فاضي.
 - أسماء الحقول في `validate` اتصلحت لتطابق الأعمدة، وانضاف `$fillable` للـ Models ([018](../problems/018-crud-validation-not-matching-schema.md)). جُربت على SQLite؛ `Report::store` (PostGIS) ما اتجربتش. الشرح بالرسم في [27-crud-controllers.html](27-crud-controllers.html).
+- `DELETE /regions/{region}`: لو المنطقة فيها موظفين أو محلات يرجّع **409** `This region still has employees or businesses` بدل 500 (الـ FK).
 - ما اتربطوش في `flutter.php` لأن المفتش صلاحياته محدودة: ينضاف له بس اللي يحتاجه، رابط برابط، مع `role:inspector`.
 - الصلاحيات هذي حسب كلامك: المشرف يعدل كل شي إلا الموظفين والمستخدمين.
 
@@ -101,7 +102,7 @@ foreach (['user', 'region', 'visit', 'report', 'report_photo',
 - القائمة 20 في الصفحة، الأحدث أولاً، ومع كل زيارة المحل و`report` (رقمه وحالته) أو `null`.
 - `/visits/{visit}/report` يرجّع التقرير كامل (`latitude` و`longitude` والصور والوثائق والمخالفات). التطبيق **ما يحتاجش** رقم التقرير: رقم الزيارة يكفي لأن كل زيارة عندها تقرير واحد بالكثير.
 - زيارة بدون تقرير: **404** `This visit has no report yet`.
-- `POST /visits/{visit}/report` يضيف تقرير لزيارة المفتش بس. الـ body فيه `latitude` (بين -90 و90)، `longitude` (بين -180 و180)، `report_time` (تاريخ صالح)، و`qr_code` (نص فريد أقصاه 255). `visit_id` يجي من الزيارة في الرابط، والحالة يحددها السيرفر إلى `submitted`.
+- `POST /visits/{visit}/report` يضيف تقرير لزيارة المفتش بس. الـ body فيه `latitude` (بين -90 و90)، `longitude` (بين -180 و180)، `report_time` (تاريخ صالح)، و`qr_code` (نص فريد أقصاه 255). `visit_id` يجي من الزيارة في الرابط، والحالة يحددها السيرفر إلى `بانتظار المراجعة` (نفس صيغة الحالات الموجودة).
 - الرد **201** بالتقرير وفيه `latitude` و`longitude` كأرقام، بدون قيمة `location` الثنائية. زيارة مفتش ثاني أو مش موجودة: **404**؛ زيارة عندها تقرير من قبل: **409** `This visit already has a report`؛ بيانات غير صالحة أو `qr_code` مكرر: **422**.
 
 ## 4. طبقات الحماية
