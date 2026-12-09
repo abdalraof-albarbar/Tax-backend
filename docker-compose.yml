@@ -70,6 +70,11 @@ services:
       postgres:
         condition: service_healthy
 
+    volumes:
+      # uploaded photos and documents: without this they live inside the container
+      # and are lost every time the container is rebuilt (every deploy)
+      - laravel_storage:/var/www/html/storage/app/public
+
     command: ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
 networks:
   default:
@@ -84,3 +89,4 @@ networks:
 volumes:
   postgres_data: #save the data
   pgadmin_data:  #save mangment info
+  laravel_storage: #save the uploaded photos and documents

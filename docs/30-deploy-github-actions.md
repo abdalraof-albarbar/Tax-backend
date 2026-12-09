@@ -35,3 +35,11 @@ docker compose ps
 ## ملاحظات
 - الـ migrations **ما تتشغلش تلقائياً**. لو ضفت migration جديد شغله بيدك: `docker compose exec laravel-backend php artisan migrate --force`.
 - لو الـ workflow فشل (أحمر) الـ container القديم يقعد شغال، لأن `set -e` يوقف السكربت.
+
+## الصور والوثائق المرفوعة
+- `store('report_photos', 'public')` يحفظ الملف في `storage/app/public` **داخل الـ container**. وكل نشر يبني container جديد (`--build`)، فبدون حل الملفات تضيع وصفوف الداتا بيس تقعد تشير لملفات مش موجودة.
+- الحل في `docker-compose.yml`: volume اسمه `laravel_storage` مربوط بـ `/var/www/html/storage/app/public`، فالملفات تبقى بعد أي نشر.
+- في `Dockerfile.laravel-backend` ضفنا الرابط `public/storage ← storage/app/public` (نفس `php artisan storage:link`)، باش الملف ينفتح بـ `/storage/report_photos/xxx.jpg`.
+- `.dockerignore` فيه `storage/app/public/*` باش ما تدخلش ملفات مرفوعة محلية في الـ image.
+- أول نشر بعد التغيير ينشئ الـ volume فاضي. أي ملفات اترفعت قبل كده كانت داخل الـ container القديم وما تتنقلش.
+- لو تبي تشوف الملفات على السيرفر: `docker volume inspect <project>_laravel_storage`.
