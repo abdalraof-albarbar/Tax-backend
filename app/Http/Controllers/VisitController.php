@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Visit;
+use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 
 class VisitController extends Controller
@@ -22,7 +23,11 @@ class VisitController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $visit = Visit::create($request->validate($this->rules(), [
+            'employee_no.exists' => 'The selected employee is not an inspector',
+        ]));
+
+        return response()->json($visit, 201);
     }
 
     /**
@@ -30,7 +35,11 @@ class VisitController extends Controller
      */
     public function show(Visit $visit)
     {
-        //
+        return response()->json($visit->load([
+            'business',
+            'employee',
+            'report:report_id,visit_id,status',
+        ]));
     }
 
     /**
@@ -38,7 +47,11 @@ class VisitController extends Controller
      */
     public function update(Request $request, Visit $visit)
     {
-        //
+        $visit->update($request->validate($this->rules(true), [
+            'employee_no.exists' => 'The selected employee is not an inspector',
+        ]));
+
+        return response()->json($visit);
     }
 
     /**
@@ -46,6 +59,29 @@ class VisitController extends Controller
      */
     public function destroy(Visit $visit)
     {
-        //
+        abort_if($visit->report()->exists(), 409, 'This visit already has a report');
+
+        $visit->delete();
+
+        return response()->json(null, 204);
+    }
+
+    private function rules(bool $partial = false): array
+    {
+        $required = $partial ? 'sometimes|required|' : 'required|';
+        $inspectorEmployee = Rule::exists('employees', 'employee_no')
+            ->where(fn ($query) => $query->whereIn('user_id', function ($users) {
+                $users->select('id')->from('users')->where('role', 'inspector');
+            }));
+
+        return [
+            'visit_date' => $required.'date',
+            'status' => $required.'string|max:255',
+            'risk_level' => 'nullable|string|max:255',
+            'tax_number' => $required.'exists:businesses,tax_number',
+            'employee_no' => $partial
+                ? ['sometimes', 'required', $inspectorEmployee]
+                : ['required', $inspectorEmployee],
+        ];
     }
 }

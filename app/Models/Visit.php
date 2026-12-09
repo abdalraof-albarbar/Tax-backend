@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Visit extends Model
 {
     protected $primaryKey = 'visit_id';
+    protected $fillable = ['visit_date', 'status', 'risk_level', 'tax_number', 'employee_no'];
 
     public function business(): BelongsTo
     {
