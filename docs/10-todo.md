@@ -13,7 +13,8 @@
 - [x] أول أدمن: `AdminSeeder` (شوف [26-seeders.md](26-seeders.md)). يحتاج `SEED_ADMIN_EMAIL` و`SEED_PASSWORD` في `.env` وبعدين `php artisan db:seed`.
 - [x] الـ controllers التسعة اتولدوا بـ `make:controller XController --api --model=X`. كانوا فاضيين، وتوا **6 منهم فيهم الدوال الخمس مكتوبة** (`Employee` و`Region` و`Business` و`Report` و`ReportPhoto` و`ReportDocument`).
 - [ ] كتابة دوال الـ controllers (`index` و`store` و`show` و`update` و`destroy`) مع الـ Form Requests والـ routes: اتكتبت في 6 controllers واتصلحت أسماء الحقول و`$fillable` (2026-12-06، [018](../problems/018-crud-validation-not-matching-schema.md))؛ الباقي (`TaxDeclaration` و`Visit` و`ViolationType`): `index` مكتوبة، و`store` و`show` و`update` و`destroy` **لسه فاضيين** (ترجّع 200 بدون محتوى). وبسبب `Visit::store` الفاضية ما فيش طريقة تعمل زيارة من الـ API.
-- [ ] إصلاح الرابط التجريبي `/api/flutter/abdo` ([019](../problems/019-flutter-abdo-route-500.md)).
+- [x] إصلاح الرابط التجريبي `/api/flutter/abdo` ([019](../problems/019-flutter-abdo-route-500.md)).
+- [x] حذف منطقة أو محل أو موظف مربوط بصفوف يرجّع 409 بدل 500، واسم المنطقة `unique`.
 - [ ] إرجاع `config/seed.php` لـ `env()` وتغيير كلمة السر اللي انرفعت ([020](../problems/020-seed-config-hardcoded-credentials.md)).
 - [x] `GET /me` للتطبيقين.
 - [x] روابط زيارات المفتش في `flutter.php`: قائمة زياراته وتفاصيل زيارة وتقريرها وإضافة تقرير لزيارته بس (شوف [03-routes.md](03-routes.md) و[29-inspector-visits-code.html](29-inspector-visits-code.html)).

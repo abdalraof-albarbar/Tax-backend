@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Region;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class RegionController extends Controller
 {
@@ -24,7 +25,7 @@ class RegionController extends Controller
     public function store(Request $request)
     {
         $data=$request->validate([
-            'name' => 'required|string|max:255',
+            'name' => 'required|string|max:255|unique:regions,name',
         ]);
         $region = Region::create($data);
         return response()->json($region, 201);
@@ -44,7 +45,7 @@ class RegionController extends Controller
     public function update(Request $request, Region $region)
     {
     $data=$request->validate([
-        'name'=> 'sometimes|required|string|max:255',
+        'name'=> ['sometimes', 'required', 'string', 'max:255', Rule::unique('regions', 'name')->ignore($region->region_id, 'region_id')],
     ]);
     $region->update($data);
     return response()->json($region);
