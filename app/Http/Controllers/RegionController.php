@@ -55,6 +55,11 @@ class RegionController extends Controller
      */
     public function destroy(Region $region)
     {
+        abort_if(
+            $region->employees()->exists() || $region->businesses()->exists(),
+            409,
+            'This region still has employees or businesses'
+        );
         $region->delete();
         return response()->json(null, 204);
     }

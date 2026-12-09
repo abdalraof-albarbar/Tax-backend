@@ -55,7 +55,7 @@ class InspectorVisitController extends Controller
             'qr_code' => 'required|string|max:255|unique:reports,qr_code',
         ]);
         $data['visit_id'] = $found->visit_id;
-        $data['status'] = 'submitted';
+        $data['status'] = 'بانتظار المراجعة';
 
         return response()->json(Report::createWithLocation($data), 201);
     }
