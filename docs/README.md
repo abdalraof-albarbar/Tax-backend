@@ -35,6 +35,7 @@
 | 28 | [28-report-location-point.html](28-report-location-point.html) | تحويل `latitude` و`longitude` لنقطة `geography` (`ST_MakePoint` و`ST_SetSRID` و`DB::raw`): شرح تفاعلي للأسطر |
 | 29 | [29-inspector-visits-code.html](29-inspector-visits-code.html) | زيارات المفتش: كيف يشوف شغله هو بس، شرح تفاعلي سطر بسطر |
 | 30 | [30-deploy-github-actions.md](30-deploy-github-actions.md) | النشر التلقائي على السيرفر لما يصير push على `main`: شنو يعمل، وليش `--build`، والـ secrets |
+| 31 | [31-pr19-visit-code-explained.pdf](31-pr19-visit-code-explained.pdf) | شرح كود PR 19 (دوال `Visit` وإجراءات المفتش) بالتفصيل، وليش الملفات متقسمة هكي (الـ trait و`Concerns` وفصل الـ controllers). المصدر: [html](31-pr19-visit-code-explained.html) |
 | - | [storageSaving.md](storageSaving.md) | رفع الملفات وحفظها بـ `store()` وحفظ مسارها في الداتا بيس |
 | - | [auth.html](auth.html) | صفحة شرح الـ auth كاملة (Flutter وReact) |
 
