@@ -11,10 +11,10 @@ class VisitController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-          $query = Visit::query();
-     $visits = $query->orderBy('visit_id')->paginate(20);
+        $visits = $this->visibleVisits($request)->orderBy('visit_id')->paginate(20);
+
         return response()->json($visits);
     }
 
@@ -23,8 +23,8 @@ class VisitController extends Controller
      */
     public function store(Request $request)
     {
-        $visit = Visit::create($request->validate($this->rules(), [
-            'employee_no.exists' => 'The selected employee is not an inspector',
+        $visit = Visit::create($request->validate($this->rules($request), [
+            'employee_no.exists' => 'The selected employee is not one of your inspectors',
         ]));
 
         return response()->json($visit, 201);
@@ -33,8 +33,10 @@ class VisitController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Visit $visit)
+    public function show(Request $request, int $visit)
     {
+        $visit = $this->visibleVisits($request)->findOrFail($visit);
+
         return response()->json($visit->load([
             'business',
             'employee',
@@ -45,10 +47,12 @@ class VisitController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Visit $visit)
+    public function update(Request $request, int $visit)
     {
-        $visit->update($request->validate($this->rules(true), [
-            'employee_no.exists' => 'The selected employee is not an inspector',
+        $visit = $this->visibleVisits($request)->findOrFail($visit);
+
+        $visit->update($request->validate($this->rules($request, true), [
+            'employee_no.exists' => 'The selected employee is not one of your inspectors',
         ]));
 
         return response()->json($visit);
@@ -57,8 +61,10 @@ class VisitController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Visit $visit)
+    public function destroy(Request $request, int $visit)
     {
+        $visit = $this->visibleVisits($request)->findOrFail($visit);
+
         abort_if($visit->report()->exists(), 409, 'This visit already has a report');
 
         $visit->delete();
@@ -66,13 +72,48 @@ class VisitController extends Controller
         return response()->json(null, 204);
     }
 
-    private function rules(bool $partial = false): array
+    /**
+     * Admin sees every visit. A supervisor sees only the visits of the
+     * inspectors who report to him (employees.supervisor_no = his employee_no).
+     * Another supervisor's visit is simply not found (404).
+     */
+    private function visibleVisits(Request $request)
+    {
+        $user = $request->user();
+
+        if ($user->role === 'admin') {
+            return Visit::query();
+        }
+
+        $employee = $user->employee;
+        abort_if(! $employee, 403, 'This account has no employee record');
+
+        return Visit::query()->whereIn('employee_no', $employee->subordinates()->select('employee_no'));
+    }
+
+    private function rules(Request $request, bool $partial = false): array
     {
         $required = $partial ? 'sometimes|required|' : 'required|';
+        $user = $request->user();
+        $supervisorNo = null;
+
+        if ($user->role !== 'admin') {
+            $employee = $user->employee;
+            abort_if(! $employee, 403, 'This account has no employee record');
+            $supervisorNo = $employee->employee_no;
+        }
+
+        // The employee must be an inspector; a supervisor can only pick his own inspectors
         $inspectorEmployee = Rule::exists('employees', 'employee_no')
-            ->where(fn ($query) => $query->whereIn('user_id', function ($users) {
-                $users->select('id')->from('users')->where('role', 'inspector');
-            }));
+            ->where(function ($query) use ($supervisorNo) {
+                $query->whereIn('user_id', function ($users) {
+                    $users->select('id')->from('users')->where('role', 'inspector');
+                });
+
+                if ($supervisorNo !== null) {
+                    $query->where('supervisor_no', $supervisorNo);
+                }
+            });
 
         return [
             'visit_date' => $required.'date',

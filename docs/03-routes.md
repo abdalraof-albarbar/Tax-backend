@@ -69,6 +69,8 @@ Route::middleware('api')->prefix('api/react')
 | PUT/PATCH | `/api/react/employees/{employee}` | أدمن | `update` |
 | DELETE | `/api/react/employees/{employee}` | أدمن | `destroy` |
 
+**الزيارات (`visits`) والمشرف**: الأدمن يشوف ويعدّل **كل** الزيارات. المشرف يشوف ويعدّل ويحذف زيارات **المفتشين التابعين له بس** (`employees.supervisor_no` = رقم موظفه). زيارة مفتش تابع لمشرف ثاني: **404**، وعند الإنشاء أو التعديل `employee_no` لازم يكون مفتش تابع له (غير كده **422**). مشرف بدون سجل موظف: **403**. تقارير هذه الزيارات (`reports`) لسه مفتوحة للمشرف كلها (خطوة قادمة).
+
 **باقي الجداول**: `regions` و`businesses` و`tax-declarations` و`visits` و`reports` و`report-photos` و`report-documents` و`violation-types`. المشرف والأدمن يعملوا **كل شي** (الخمس دوال):
 
 | Method | الرابط (مثال `regions`) | مين | الدالة |

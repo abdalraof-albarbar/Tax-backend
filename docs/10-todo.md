@@ -17,6 +17,7 @@
 - [ ] إرجاع `config/seed.php` لـ `env()` وتغيير كلمة السر اللي انرفعت ([020](../problems/020-seed-config-hardcoded-credentials.md)).
 - [x] `GET /me` للتطبيقين.
 - [x] المفتش يغير حالة زيارته، ويرفع صور ووثائق لتقريره، ويختار المخالفات ويقرا قائمتها (شوف [03-routes.md](03-routes.md)).
+- [ ] تقييد `reports` (و`report-photos` و`report-documents`) للمشرف بتقارير مفتشينه بس، زي ما اتعمل في `visits` (2026-12-09).
 - [x] روابط زيارات المفتش في `flutter.php`: قائمة زياراته وتفاصيل زيارة وتقريرها وإضافة تقرير لزيارته بس (شوف [03-routes.md](03-routes.md) و[29-inspector-visits-code.html](29-inspector-visits-code.html)).
 - [ ] باقي الـ auth: تغيير كلمة السر، فرض `must_change_password` (شوف [20-auth-status.md](20-auth-status.md)).
 - [ ] تفعيل `extension=intl` في `C:\php\php.ini`.
