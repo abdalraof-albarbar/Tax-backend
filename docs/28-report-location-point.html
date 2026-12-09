@@ -48,6 +48,8 @@ th{background:var(--bg);color:var(--muted);font-weight:500;font-size:14px}tr:las
 <h1>تحويل <code>latitude</code> و<code>longitude</code> إلى نقطة <code>geography</code></h1>
 <p class="lead">من <code>ReportController::store</code>. اضغط على أي جزء في الكود يطلعلك شرحه، وغيّر الإحداثيات تحت تشوف الـ SQL الناتج.</p>
 
+<div class="note"><b>تحديث 2026-12-08:</b> الكود الحالي صار أبسط، في <code>Report::createWithLocation</code>: النقطة تنكتب نص <code>"SRID=4326;POINT(lng lat)"</code> ويحفظها <code>Report::create($data)</code> بدون <code>DB::raw</code> ولا <code>unset</code>. الشرح تحت يوضح نفس الفكرة بدوال PostGIS.</div>
+
 <h2>1. الكود</h2>
 <pre id="code"><span class="kw">$data['location'] = </span><span class="p p1" data-i="1">DB::raw(</span>"<span class="p p2" data-i="2">ST_SetSRID(</span><span class="p p3" data-i="3">ST_MakePoint({$data['longitude']}, {$data['latitude']})</span>, <span class="p p2" data-i="4">4326)</span><span class="p p4" data-i="5">::geography</span>"<span class="p p1" data-i="1">)</span>;
 <span class="p p5" data-i="6">unset($data['latitude'], $data['longitude']);</span></pre>
