@@ -13,7 +13,7 @@ class VisitController extends Controller
      */
     public function index(Request $request)
     {
-        $visits = $this->visibleVisits($request)->orderBy('visit_id')->paginate(20);
+        $visits = Visit::visibleTo($request->user())->orderBy('visit_id')->paginate(20);
 
         return response()->json($visits);
     }
@@ -35,7 +35,7 @@ class VisitController extends Controller
      */
     public function show(Request $request, int $visit)
     {
-        $visit = $this->visibleVisits($request)->findOrFail($visit);
+        $visit = Visit::visibleTo($request->user())->findOrFail($visit);
 
         return response()->json($visit->load([
             'business',
@@ -49,7 +49,7 @@ class VisitController extends Controller
      */
     public function update(Request $request, int $visit)
     {
-        $visit = $this->visibleVisits($request)->findOrFail($visit);
+        $visit = Visit::visibleTo($request->user())->findOrFail($visit);
 
         $visit->update($request->validate($this->rules($request, true), [
             'employee_no.exists' => 'The selected employee is not one of your inspectors',
@@ -63,32 +63,13 @@ class VisitController extends Controller
      */
     public function destroy(Request $request, int $visit)
     {
-        $visit = $this->visibleVisits($request)->findOrFail($visit);
+        $visit = Visit::visibleTo($request->user())->findOrFail($visit);
 
         abort_if($visit->report()->exists(), 409, 'This visit already has a report');
 
         $visit->delete();
 
         return response()->json(null, 204);
-    }
-
-    /**
-     * Admin sees every visit. A supervisor sees only the visits of the
-     * inspectors who report to him (employees.supervisor_no = his employee_no).
-     * Another supervisor's visit is simply not found (404).
-     */
-    private function visibleVisits(Request $request)
-    {
-        $user = $request->user();
-
-        if ($user->role === 'admin') {
-            return Visit::query();
-        }
-
-        $employee = $user->employee;
-        abort_if(! $employee, 403, 'This account has no employee record');
-
-        return Visit::query()->whereIn('employee_no', $employee->subordinates()->select('employee_no'));
     }
 
     private function rules(Request $request, bool $partial = false): array

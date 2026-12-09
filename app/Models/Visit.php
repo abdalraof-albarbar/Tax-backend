@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -24,5 +25,21 @@ class Visit extends Model
     public function report(): HasOne
     {
         return $this->hasOne(Report::class, 'visit_id', 'visit_id');
+    }
+
+    /**
+     * Admin sees every visit. A supervisor sees only the visits of the
+     * inspectors who report to him (employees.supervisor_no = his employee_no).
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        if ($user->role === 'admin') {
+            return $query;
+        }
+
+        $employee = $user->employee;
+        abort_if(! $employee, 403, 'This account has no employee record');
+
+        return $query->whereIn('employee_no', $employee->subordinates()->select('employee_no'));
     }
 }
