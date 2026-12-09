@@ -34,6 +34,7 @@
 | 27 | [27-crud-controllers.html](27-crud-controllers.html) | الدوال الخمس في الـ controllers: مسار الطلب، الأغلاط (أسماء الحقول و`$fillable`)، وليش المفتش ما يوصلش لروابط React |
 | 28 | [28-report-location-point.html](28-report-location-point.html) | تحويل `latitude` و`longitude` لنقطة `geography` (`ST_MakePoint` و`ST_SetSRID` و`DB::raw`): شرح تفاعلي للأسطر |
 | 29 | [29-inspector-visits-code.html](29-inspector-visits-code.html) | زيارات المفتش: كيف يشوف شغله هو بس، شرح تفاعلي سطر بسطر |
+| 30 | [30-deploy-github-actions.md](30-deploy-github-actions.md) | النشر التلقائي على السيرفر لما يصير push على `main`: شنو يعمل، وليش `--build`، والـ secrets |
 | - | [storageSaving.md](storageSaving.md) | رفع الملفات وحفظها بـ `store()` وحفظ مسارها في الداتا بيس |
 | - | [auth.html](auth.html) | صفحة شرح الـ auth كاملة (Flutter وReact) |
 

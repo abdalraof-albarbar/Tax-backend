@@ -1,8 +1,13 @@
 name: Deploy Tax Backend to the server
 on:
-    # push:
-    #     branches:
-    #     - main
+    push:
+        branches:
+        - main
+        # docs and notes do not change the running app, so no deploy for them
+        paths-ignore:
+        - 'docs/**'
+        - 'problems/**'
+        - '**.md'
     workflow_dispatch:
 permissions:
     contents: read
@@ -29,5 +34,12 @@ jobs:
                 git pull --ff-only origin main
 
                 docker compose config -q
-                docker compose up -d
-                
+
+                # the app code is copied INTO the image (COPY . . in the Dockerfile),
+                # so without --build the old code keeps running after git pull
+                docker compose up -d --build laravel-backend
+
+                # remove the old unused image layers
+                docker image prune -f
+
+                docker compose ps
