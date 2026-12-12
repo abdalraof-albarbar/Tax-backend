@@ -25,6 +25,7 @@
 | 018 | [قواعد الـ validate ما تطابقش أعمدة الجداول](018-crud-validation-not-matching-schema.md) | عالية | ✅ محلولة |
 | 019 | [الرابط التجريبي `/abdo` يطلع 500](019-flutter-abdo-route-500.md) | منخفضة | ✅ محلولة |
 | 020 | [إيميل وكلمة سر الأدمن في `config/seed.php` وانرفعوا](020-seed-config-hardcoded-credentials.md) | عالية | ⏳ مفتوحة |
+| 021 | [صور ووثائق التقارير تنفتح بدون تسجيل دخول](021-report-files-public.md) | عالية | ✅ محلولة |
 
 ## شكل ملف المشكلة
 ```

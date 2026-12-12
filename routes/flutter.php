@@ -29,5 +29,7 @@ Route::middleware(['auth:sanctum', 'role:inspector'])->group(function () {
     Route::put('/visits/{visit}/report/violations', [InspectorReportController::class, 'syncViolations']);
     Route::post('/visits/{visit}/report/photos', [InspectorReportController::class, 'addPhoto']);
     Route::post('/visits/{visit}/report/documents', [InspectorReportController::class, 'addDocument']);
+    Route::get('/visits/{visit}/report/photos/{report_photo}/file', [InspectorReportController::class, 'photoFile']);
+    Route::get('/visits/{visit}/report/documents/{report_document}/file', [InspectorReportController::class, 'documentFile']);
 });
 

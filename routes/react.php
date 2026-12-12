@@ -31,6 +31,9 @@ Route::middleware(['auth:sanctum', 'role:supervisor,admin'])->group(function () 
     Route::apiResource('reports', ReportController::class);
     Route::apiResource('report-photos', ReportPhotoController::class);
     Route::apiResource('report-documents', ReportDocumentController::class);
+    // the file itself: private, so it is only served after the token and visibleTo checks
+    Route::get('/report-photos/{report_photo}/file', [ReportPhotoController::class, 'file']);
+    Route::get('/report-documents/{report_document}/file', [ReportDocumentController::class, 'file']);
     Route::apiResource('violation-types', ViolationTypeController::class);
 });
 

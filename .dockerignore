@@ -5,3 +5,5 @@ node_modules
 storage/logs/*
 storage/framework/*
 storage/app/public/*
+storage/app/report_photos
+storage/app/report_documents

@@ -47,6 +47,8 @@ Route::middleware('api')->prefix('api/react')
 | PUT | `/api/flutter/visits/{visit}/report/violations` | مفتش (زيارته بس) | `syncViolations` |
 | POST | `/api/flutter/visits/{visit}/report/photos` | مفتش (زيارته بس) | `addPhoto` |
 | POST | `/api/flutter/visits/{visit}/report/documents` | مفتش (زيارته بس) | `addDocument` |
+| GET | `/api/flutter/visits/{visit}/report/photos/{id}/file` | مفتش (زيارته بس) | `photoFile` (الصورة نفسها) |
+| GET | `/api/flutter/visits/{visit}/report/documents/{id}/file` | مفتش (زيارته بس) | `documentFile` (الوثيقة نفسها) |
 | GET | `/api/flutter/abdo` | أي مسجّل (تجريبي) | closure تجريبي، يرجّع `Hello, abdo!` (اتصلح، [019](../problems/019-flutter-abdo-route-500.md)) |
 | POST | `/api/react/login` | الكل (يقبل المشرف والأدمن) | `loginSupervisor` |
 | POST | `/api/react/logout` | مشرف، أدمن | `logout` |
@@ -87,6 +89,7 @@ Route::middleware('api')->prefix('api/react')
 - اسم المنطقة فريد: تكرار الاسم في `store` أو `update` **422** (في `update` تقدر تحفظ المنطقة باسمها الحالي).
 - ما اتربطوش في `flutter.php` لأن المفتش صلاحياته محدودة: ينضاف له بس اللي يحتاجه، رابط برابط، مع `role:inspector`.
 - الصلاحيات هذي حسب كلامك: المشرف يعدل كل شي إلا الموظفين والمستخدمين.
+- الصور والوثائق نفسها: `GET /api/react/report-photos/{id}/file` و`GET /api/react/report-documents/{id}/file`، بنفس `visibleTo` متاع `show` (صورة مفتش مشرف ثاني **404**). ما فيش رابط `/storage/...` عام ([021](../problems/021-report-files-public.md)).
 
 باقي routes مش جزء من الـ API: `GET /` (صفحة welcome)، و`GET /api` فاضي في `routes/api.php` (تقدر تمسحه).
 مجموعة `role:inspector` في `flutter.php` فيها `/me` بس، وتنحط فيها روابط الزيارات والتقارير. المفتش يوصل لـ `/me` (200) ويشوف روحه، ولكل `api/react/*` ياخذ 403 (مقصود).
@@ -119,6 +122,7 @@ foreach (['user', 'region', 'visit', 'report', 'report_photo',
 - `GET /violation-types`: قائمة أنواع المخالفات مرتبة بالاسم، 50 في الصفحة (قائمة عامة، مش خاصة بمفتش).
 - `PUT /visits/{visit}/report/violations` body: `violation_type_ids` مصفوفة أرقام موجودة وغير مكررة. تستبدل مخالفات التقرير كلها بالمصفوفة (`sync`) وترجّع القائمة الجديدة.
 - `POST /visits/{visit}/report/photos` (multipart، الحقل `photo`: jpg أو jpeg أو png، حتى 5MB) و`/documents` (الحقل `document`: pdf أو jpg أو jpeg أو png، حتى 5MB). الرد **201** والمسار يتحفظ في `photo_url` أو `document_url`.
+- `photo_url` و`document_url` مسار داخلي على السيرفر، **مش رابط**. الملف نفسه ينفتح بـ `GET /visits/{visit}/report/photos/{photo_id}/file` (أو `/documents/{document_id}/file`) مع نفس الـ `Authorization: Bearer`. صورة أو وثيقة مش من تقرير الزيارة هذي: **404** ([021](../problems/021-report-files-public.md)).
 
 ### زيارات المشرف والأدمن (`/api/react/visits`)
 - `store` و`update`: `visit_date` تاريخ، `status` نص، `risk_level` اختياري، `tax_number` لازم محل موجود، و`employee_no` لازم يكون موظف **مفتش** (حسابه `role = inspector`)، غير كذا **422** `The selected employee is not an inspector`. في `update` كل حقل `sometimes`.
