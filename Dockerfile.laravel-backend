@@ -15,6 +15,7 @@ RUN composer install --no-dev --no-scripts --no-interaction
 COPY . .
 RUN composer dump-autoload --no-dev --optimize \
     && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
-    && chown -R www-data:www-data storage bootstrap/cache \
-    && ln -sfn /var/www/html/storage/app/public /var/www/html/public/storage
+    && chown -R www-data:www-data storage bootstrap/cache
+# no public/storage link on purpose: report photos and documents are private
+# and are only served by the API after the login and permission checks
 CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]

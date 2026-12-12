@@ -72,8 +72,11 @@ services:
 
     volumes:
       # uploaded photos and documents: without this they live inside the container
-      # and are lost every time the container is rebuilt (every deploy)
-      - laravel_storage:/var/www/html/storage/app/public
+      # and are lost every time the container is rebuilt (every deploy).
+      # Mounted on storage/app (the private "local" disk), not storage/app/public:
+      # the files already in this volume (report_photos/..., report_documents/...)
+      # show up at storage/app/report_photos/... so the paths in the database still work.
+      - laravel_storage:/var/www/html/storage/app
 
     command: ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
 networks:
