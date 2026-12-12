@@ -116,5 +116,33 @@ return $query->whereIn('report_id', Report::visibleTo($user)->select('report_id'
 ```
 فلو تبدلت قاعدة المشرف، تتبدل في `Visit` بس، والباقي يمشي وراها.
 
+#### سطر بسطر: `ReportPhoto::scopeVisibleTo`
+```php
+return $query->whereIn('report_id', Report::visibleTo($user)->select('report_id'));
+```
+- `$query`: استعلام على جدول `report_photos` (أو `report_documents` في `ReportDocument`).
+- `whereIn('report_id', ...)`: خلي بس الصور اللي `report_id` متاعها موجود في القائمة اللي جاية.
+- `Report::visibleTo($user)`: التقارير اللي المستخدم يقدر يشوفها، وهذي بدورها تنادي `Visit::visibleTo($user)`.
+- `->select('report_id')`: من التقارير هذي ناخذوا رقم التقرير بس، فتصير استعلام فرعي داخل الـ `IN`، مش قائمة تتجاب لـ PHP.
+
+السلسلة: صورة ← تقرير (`report_id`) ← زيارة (`visit_id`) ← مفتش (`employee_no`) ← مشرفه (`supervisor_no`).
+
+الـ SQL الكامل لصور مشرف رقم موظفه `7` (`ReportPhoto::visibleTo($user)->get()`):
+```sql
+select * from "report_photos"
+where "report_id" in (
+    select "report_id" from "reports"
+    where "visit_id" in (
+        select "visit_id" from "visits"
+        where "employee_no" in (
+            select "employee_no" from "employees"
+            where "employees"."supervisor_no" = '7'
+              and "employees"."supervisor_no" is not null
+        )
+    )
+)
+```
+ثلاث استعلامات فرعية جوا بعض، لكن كلها تمشي للداتا بيس **مرة وحدة**. وللأدمن ما يتزادش أي شرط (لأن `Visit::visibleTo` ترجع الاستعلام زي ما هو)، فيطلع `select "report_id" from "reports" where "visit_id" in (select "visit_id" from "visits")`، يعني كل الصور اللي ليها تقرير.
+
 ### ليش مش SQL مباشر (`DB::select`)؟
 الـ SQL فوق هو نفسه اللي Eloquent يبعته، فما فيش فرق في السرعة. لكن الـ scope ينضاف لأي استعلام (`->where(...)`، `->paginate()`، `findOrFail`)، ويرجع Models مش صفوف خام، وأسماء الأعمدة مكتوبة مرة وحدة في العلاقة. SQL مباشر يفيد لتقرير ثقيل فيه `join` وحسابات كثيرة، مش لشرط صلاحيات زي هذا.
