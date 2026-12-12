@@ -62,6 +62,11 @@ class EmployeeController extends Controller
      */
     public function destroy(Employee $employee)
     {
+        abort_if(
+            $employee->visits()->exists() || $employee->subordinates()->exists(),
+            409,
+            'This employee still has visits or subordinates'
+        );
         $employee->delete();
         return response()->json(null, 204);
     }

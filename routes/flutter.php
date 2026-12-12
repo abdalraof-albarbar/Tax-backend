@@ -9,7 +9,7 @@ Route::post('/login', [UserController::class, 'loginInspector'])->middleware('th
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [UserController::class, 'logout']);
-    Route::get('/abdo', function ($request) {
+    Route::get('/abdo', function () {
         return response()->json(['message' => 'Hello, abdo!'], 200);
     });
 });

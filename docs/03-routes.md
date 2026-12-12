@@ -47,7 +47,7 @@ Route::middleware('api')->prefix('api/react')
 | PUT | `/api/flutter/visits/{visit}/report/violations` | مفتش (زيارته بس) | `syncViolations` |
 | POST | `/api/flutter/visits/{visit}/report/photos` | مفتش (زيارته بس) | `addPhoto` |
 | POST | `/api/flutter/visits/{visit}/report/documents` | مفتش (زيارته بس) | `addDocument` |
-| GET | `/api/flutter/abdo` | أي مسجّل (تجريبي) | closure، **يطلع 500** حاليا ([019](../problems/019-flutter-abdo-route-500.md)) |
+| GET | `/api/flutter/abdo` | أي مسجّل (تجريبي) | closure تجريبي، يرجّع `Hello, abdo!` (اتصلح، [019](../problems/019-flutter-abdo-route-500.md)) |
 | POST | `/api/react/login` | الكل (يقبل المشرف والأدمن) | `loginSupervisor` |
 | POST | `/api/react/logout` | مشرف، أدمن | `logout` |
 | GET | `/api/react/me` | مشرف، أدمن | `me` |
@@ -83,7 +83,8 @@ Route::middleware('api')->prefix('api/react')
 
 - الدوال اتكتبت في: `Business` و`Employee` و`Region` و`Report` و`ReportPhoto` و`ReportDocument` (و`index` في `TaxDeclaration` و`ViolationType` و`Visit`). الباقي من دوال هذي التلاتة (`store` و`show` و`update` و`destroy`) لسه فاضي.
 - أسماء الحقول في `validate` اتصلحت لتطابق الأعمدة، وانضاف `$fillable` للـ Models ([018](../problems/018-crud-validation-not-matching-schema.md)). جُربت على SQLite؛ `Report::store` (PostGIS) ما اتجربتش. الشرح بالرسم في [27-crud-controllers.html](27-crud-controllers.html).
-- `DELETE /regions/{region}`: لو المنطقة فيها موظفين أو محلات يرجّع **409** `This region still has employees or businesses` بدل 500 (الـ FK).
+- الحذف بدل 500 (الـ FK) يرجّع **409** برسالة: منطقة فيها موظفين أو محلات (`This region still has employees or businesses`)، محل عنده زيارات أو إقرارات (`This business still has visits or tax declarations`)، موظف عنده زيارات أو مرؤوسين (`This employee still has visits or subordinates`).
+- اسم المنطقة فريد: تكرار الاسم في `store` أو `update` **422** (في `update` تقدر تحفظ المنطقة باسمها الحالي).
 - ما اتربطوش في `flutter.php` لأن المفتش صلاحياته محدودة: ينضاف له بس اللي يحتاجه، رابط برابط، مع `role:inspector`.
 - الصلاحيات هذي حسب كلامك: المشرف يعدل كل شي إلا الموظفين والمستخدمين.
 
