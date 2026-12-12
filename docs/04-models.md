@@ -116,6 +116,10 @@ return $query->whereIn('report_id', Report::visibleTo($user)->select('report_id'
 ```
 فلو تبدلت قاعدة المشرف، تتبدل في `Visit` بس، والباقي يمشي وراها.
 
+#### ليش الصور والوثائق تحتاج scope متاعها؟
+الصور والوثائق هي دليل المفتش: لما يزور محل ويلقى مخالفة، يصوّرها ويرفعها مع التقرير، باش المشرف يشوف بعينه قبل ما يعتمد المحضر. والوثائق نفس الشي، زي فاتورة أو رخصة.
+وفي React روابط تفتح الصورة أو الوثيقة برقمها هي مباشرة، مش من خلال التقرير: `GET` و`PUT` و`DELETE` على `/report-photos/{id}` و`/report-documents/{id}`، والقائمة `GET /report-photos`. فلو ما فيش scope، المشرف يقدر يبدّل الرقم في الرابط ويشوف (أو يعدّل أو يحذف) ملف مفتش مشرف ثاني. بالـ scope، `findOrFail()` ما تلقاهاش وترجع **404**.
+
 #### سطر بسطر: `ReportPhoto::scopeVisibleTo`
 ```php
 return $query->whereIn('report_id', Report::visibleTo($user)->select('report_id'));

@@ -12,7 +12,12 @@ class ReportPhoto extends Model
 
      protected $primaryKey = 'photo_id';
 
-    // Only files of reports this user may see (see Report::scopeVisibleTo)
+    // Photos are the inspector's evidence, uploaded with the report so the
+    // supervisor can check it before approving the report.
+    // /report-photos/{id} opens one by its own id, so this scope is needed here too:
+    // without it a supervisor could change the id and see another inspector's file.
+    // With it, findOrFail() returns 404. Only files of reports this user may see
+    // (see Report::scopeVisibleTo).
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
         return $query->whereIn('report_id', Report::visibleTo($user)->select('report_id'));
