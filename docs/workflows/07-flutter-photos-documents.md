@@ -12,7 +12,7 @@ sequenceDiagram
     participant App as Flutter
     participant Ctl as InspectorReportController@addPhoto
     participant RF as reportForVisit()
-    participant Disk as Storage public
+    participant Disk as Storage local
     participant DB as PostgreSQL
     App->>Ctl: POST /visits/12/report/photos (multipart photo)
     Ctl->>RF: reportForVisit(request, 12)
@@ -59,3 +59,9 @@ flowchart TB
 ```
 
 - الاتنين يكتبوا في نفس الجدول ونفس المجلد. الفرق في **مين** يتفحص وكيف: المشرف بالـ scope على التقرير، والمفتش بزياراته هو.
+
+## فتح الملف: `GET /api/flutter/visits/{visit}/report/photos/{id}/file`
+
+- `reportForVisit()` الأول (زيارة مش متاعه **404**)، بعدين `$report->photos()->findOrFail(id)`: الصورة لازم تكون من تقرير **الزيارة هذي**، غير كذا **404**.
+- الوثيقة نفس الشي: `/report/documents/{id}/file`.
+- في Flutter: `Image.network(url, headers: {'Authorization': 'Bearer $token'})`. الملفات خاصة ([المشكلة 021](../../problems/021-report-files-public.md)).

@@ -15,7 +15,7 @@ sequenceDiagram
     participant App as React
     participant Ctl as ReportPhotoController
     participant S as ReportPhoto::visibleTo
-    participant Disk as Storage public
+    participant Disk as Storage local
     participant DB as PostgreSQL
     App->>Ctl: GET /report-photos/7 or DELETE /report-photos/7
     Ctl->>S: visibleTo(user)->findOrFail(7)
@@ -42,7 +42,7 @@ sequenceDiagram
     participant Ctl as ReportPhotoController@store
     participant Val as Validator
     participant R as Report::visibleTo
-    participant Disk as Storage public
+    participant Disk as Storage local
     participant DB as PostgreSQL
     App->>Ctl: POST multipart report_id + photo
     Ctl->>Val: report_id exists, photo jpg/jpeg/png max 5MB
@@ -70,7 +70,7 @@ sequenceDiagram
     participant Ctl as ReportPhotoController@update
     participant S as ReportPhoto::visibleTo
     participant R as Report::visibleTo
-    participant Disk as Storage public
+    participant Disk as Storage local
     participant DB as PostgreSQL
     App->>Ctl: update photo 7 (report_id and/or photo)
     Ctl->>S: visibleTo(user)->findOrFail(7)
@@ -92,3 +92,29 @@ sequenceDiagram
 ```
 
 - فحصين: الصورة نفسها لازم تكون تبعك، **و**لو بتنقلها لتقرير ثاني لازم هذاك كمان يكون تبعك. بدون الثاني، المشرف يقدر يحط صورة في تقرير مشرف ثاني.
+
+## فتح الملف نفسه: `GET /api/react/report-photos/{id}/file`
+
+الملفات في القرص الخاص `local` (`storage/app`)، وما فيش رابط `/storage/...` عام ([المشكلة 021](../../problems/021-report-files-public.md)). الطريق الوحيد للملف هذا:
+
+```mermaid
+sequenceDiagram
+    participant App as React
+    participant Ctl as ReportPhotoController@file
+    participant S as ReportPhoto::visibleTo
+    participant Disk as Storage local
+    App->>Ctl: GET /report-photos/7/file + Bearer token
+    Ctl->>S: visibleTo(user)->findOrFail(7)
+    alt not visible
+        S-->>App: 404
+    end
+    Ctl->>Disk: exists(photo_url)?
+    alt file missing
+        Disk-->>App: 404 File not found
+    else ok
+        Disk-->>App: 200 the image (inline, no-store)
+    end
+```
+
+- نفس الـ scope متاع `show`، فالمشرف ما يفتحش ملف مفتش مشرف ثاني حتى لو غيّر الرقم.
+- `<img src>` ما يبعتش الـ token، فـ React يجيب الملف بـ `fetch` مع الـ header، ويحطه في `URL.createObjectURL(blob)`.

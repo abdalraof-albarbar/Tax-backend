@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ServesReportFiles;
 use App\Models\ReportPhoto;
 use App\Models\Report;
 use Illuminate\Http\Request;
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\Storage;
 
 class ReportPhotoController extends Controller
 {
+    use ServesReportFiles;
    
     public function index(Request $request)
     {
@@ -26,7 +28,7 @@ class ReportPhotoController extends Controller
             'photo' => 'required|file|mimes:jpg,jpeg,png|max:5120', // بحد أقصى 5MB
         ]);
         abort_unless(Report::visibleTo($request->user())->whereKey($data['report_id'])->exists(), 404, 'Report not found');
-        $path = $request->file('photo')->store('report_photos', 'public');
+        $path = $request->file('photo')->store('report_photos', self::REPORT_FILES_DISK);
         $reportPhoto = ReportPhoto::create([
             'report_id' => $data['report_id'],
             'photo_url' => $path,
@@ -41,6 +43,16 @@ class ReportPhotoController extends Controller
     {
         $reportPhoto = ReportPhoto::visibleTo($request->user())->findOrFail($reportPhoto);
         return response()->json($reportPhoto);
+    }
+
+    /**
+     * GET /report-photos/{id}/file: the image itself.
+     * Same visibleTo as show(), so another supervisor's photo is 404.
+     */
+    public function file(Request $request, int $reportPhoto)
+    {
+        $reportPhoto = ReportPhoto::visibleTo($request->user())->findOrFail($reportPhoto);
+        return $this->reportFileResponse($reportPhoto->photo_url);
     }
 
     /**
@@ -61,9 +73,9 @@ class ReportPhotoController extends Controller
         if ($request->hasFile('photo')) {
             // حذف الملف القديم إذا كان موجودًا
             if ($reportPhoto->photo_url) {
-                Storage::disk('public')->delete($reportPhoto->photo_url);
+                Storage::disk(self::REPORT_FILES_DISK)->delete($reportPhoto->photo_url);
             }
-            $data['photo_url'] = $request->file('photo')->store('report_photos', 'public');
+            $data['photo_url'] = $request->file('photo')->store('report_photos', self::REPORT_FILES_DISK);
         }
         unset($data['photo']);
 
@@ -77,7 +89,7 @@ class ReportPhotoController extends Controller
     public function destroy(Request $request, int $reportPhoto)
     {
         $reportPhoto = ReportPhoto::visibleTo($request->user())->findOrFail($reportPhoto);
-        Storage::disk('public')->delete($reportPhoto->photo_url);
+        Storage::disk(self::REPORT_FILES_DISK)->delete($reportPhoto->photo_url);
         $reportPhoto->delete();
         return response()->json(null, 204);
     }

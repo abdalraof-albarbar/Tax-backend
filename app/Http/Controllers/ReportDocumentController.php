@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ServesReportFiles;
 use App\Models\ReportDocument;
 use App\Models\Report;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 class ReportDocumentController extends Controller
 {
+    use ServesReportFiles;
     
     public function index(Request $request)
     {
@@ -22,7 +24,7 @@ class ReportDocumentController extends Controller
         'document'  => 'required|file|mimes:pdf,jpg,jpeg,png|max:5120', // بحد أقصى 5MB
     ]);
         abort_unless(Report::visibleTo($request->user())->whereKey($data['report_id'])->exists(), 404, 'Report not found');
-      $path = $request->file('document')->store('report_documents', 'public');
+      $path = $request->file('document')->store('report_documents', self::REPORT_FILES_DISK);
 
     $reportDocument = ReportDocument::create([
         'report_id'     => $data['report_id'],
@@ -36,6 +38,16 @@ class ReportDocumentController extends Controller
     {
         $reportDocument = ReportDocument::visibleTo($request->user())->findOrFail($reportDocument);
       return response()->json($reportDocument->load('report'));
+    }
+
+    /**
+     * GET /report-documents/{id}/file: the document itself (pdf or image).
+     * Same visibleTo as show(), so another supervisor's document is 404.
+     */
+    public function file(Request $request, int $reportDocument)
+    {
+        $reportDocument = ReportDocument::visibleTo($request->user())->findOrFail($reportDocument);
+        return $this->reportFileResponse($reportDocument->document_url);
     }
 
     /**
@@ -56,9 +68,9 @@ class ReportDocumentController extends Controller
         if ($request->hasFile('document')) {
             // حذف الملف القديم إذا كان موجودًا
             if ($reportDocument->document_url) {
-                Storage::disk('public')->delete($reportDocument->document_url);
+                Storage::disk(self::REPORT_FILES_DISK)->delete($reportDocument->document_url);
             }
-            $data['document_url'] = $request->file('document')->store('report_documents', 'public');
+            $data['document_url'] = $request->file('document')->store('report_documents', self::REPORT_FILES_DISK);
         }
         unset($data['document']);
 
@@ -72,7 +84,7 @@ class ReportDocumentController extends Controller
     public function destroy(Request $request, int $reportDocument)
     {
         $reportDocument = ReportDocument::visibleTo($request->user())->findOrFail($reportDocument);
-        Storage::disk('public')->delete($reportDocument->document_url);
+        Storage::disk(self::REPORT_FILES_DISK)->delete($reportDocument->document_url);
         $reportDocument->delete();
         return response()->json(null, 204);
     }

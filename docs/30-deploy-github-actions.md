@@ -37,9 +37,10 @@ docker compose ps
 - لو الـ workflow فشل (أحمر) الـ container القديم يقعد شغال، لأن `set -e` يوقف السكربت.
 
 ## الصور والوثائق المرفوعة
-- `store('report_photos', 'public')` يحفظ الملف في `storage/app/public` **داخل الـ container**. وكل نشر يبني container جديد (`--build`)، فبدون حل الملفات تضيع وصفوف الداتا بيس تقعد تشير لملفات مش موجودة.
-- الحل في `docker-compose.yml`: volume اسمه `laravel_storage` مربوط بـ `/var/www/html/storage/app/public`، فالملفات تبقى بعد أي نشر.
-- في `Dockerfile.laravel-backend` ضفنا الرابط `public/storage ← storage/app/public` (نفس `php artisan storage:link`)، باش الملف ينفتح بـ `/storage/report_photos/xxx.jpg`.
-- `.dockerignore` فيه `storage/app/public/*` باش ما تدخلش ملفات مرفوعة محلية في الـ image.
+- `store('report_photos', 'local')` يحفظ الملف في `storage/app` **داخل الـ container**. وكل نشر يبني container جديد (`--build`)، فبدون حل الملفات تضيع وصفوف الداتا بيس تقعد تشير لملفات مش موجودة.
+- الحل في `docker-compose.yml`: volume اسمه `laravel_storage` مربوط بـ `/var/www/html/storage/app`، فالملفات تبقى بعد أي نشر.
+- الملفات **خاصة** ([المشكلة 021](../problems/021-report-files-public.md)): ما فيش رابط `public/storage`، فـ `/storage/report_photos/xxx.jpg` يرجّع 404. الملف ينفتح بس من الـ API بعد التوكن والصلاحيات: `GET /api/react/report-photos/{id}/file` أو `GET /api/flutter/visits/{visit}/report/photos/{id}/file` (والوثائق نفس الشي).
+- قبل كذا الـ volume كان مربوط بـ `storage/app/public`. لما ربطناه بـ `storage/app`، نفس الملفات اللي فيه (`report_photos/...` و`report_documents/...`) ولّت في `storage/app/report_photos/...`، فالمسارات المحفوظة في الداتا بيس تشتغل زي ما هي، بدون نقل.
+- `.dockerignore` فيه `storage/app/report_photos` و`storage/app/report_documents` باش ما تدخلش ملفات مرفوعة محلية في الـ image.
 - أول نشر بعد التغيير ينشئ الـ volume فاضي. أي ملفات اترفعت قبل كده كانت داخل الـ container القديم وما تتنقلش.
 - لو تبي تشوف الملفات على السيرفر: `docker volume inspect <project>_laravel_storage`.
