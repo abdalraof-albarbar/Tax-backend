@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Report;
+use App\Models\Visit;
 use Illuminate\Http\Request;
 
 class ReportController extends Controller
@@ -10,10 +11,9 @@ class ReportController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-          $query = Report::query();
-     $reports = $query->orderBy('report_id')->paginate(20);
+        $reports = Report::visibleTo($request->user())->orderBy('report_id')->paginate(20);
         return response()->json($reports);
     }
 
@@ -30,6 +30,8 @@ class ReportController extends Controller
             'status' => 'required|string|max:255',
             'visit_id' => 'required|exists:visits,visit_id|unique:reports,visit_id',
         ]);
+        // a supervisor can only add a report to a visit of his own inspectors
+        abort_unless(Visit::visibleTo($request->user())->whereKey($data['visit_id'])->exists(), 404, 'Visit not found');
         $report = Report::createWithLocation($data);
         return response()->json($report, 201);
     }
@@ -37,16 +39,18 @@ class ReportController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Report $report)
+    public function show(Request $request, int $report)
     {
+        $report = Report::visibleTo($request->user())->findOrFail($report);
         return response()->json($report);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Report $report)
+    public function update(Request $request, int $report)
     {
+        $report = Report::visibleTo($request->user())->findOrFail($report);
         $data =$request->validate([
             'status' => 'sometimes|required|string|max:255',
         ]);
@@ -57,8 +61,9 @@ class ReportController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Report $report)
+    public function destroy(Request $request, int $report)
     {
+        $report = Report::visibleTo($request->user())->findOrFail($report);
         $report->delete();
         return response()->json(null, 204);
     }

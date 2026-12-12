@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Employee;
+use App\Http\Controllers\Concerns\FindsInspectorEmployee;
 use App\Models\Report;
 use Illuminate\Http\Request;
 
 // Flutter: an inspector works only on their own visits and reports.
 class InspectorVisitController extends Controller
 {
+    use FindsInspectorEmployee;
+
     public function index(Request $request)
     {
         $visits = $this->employee($request)->visits()
@@ -60,14 +62,14 @@ class InspectorVisitController extends Controller
         return response()->json(Report::createWithLocation($data), 201);
     }
 
-    // Every query starts from the logged-in inspector's employee row,
-    // so another inspector's visit is simply "not found".
-    private function employee(Request $request): Employee
+    public function updateStatus(Request $request, int $visit)
     {
-        $employee = $request->user()->employee;
+        $found = $this->employee($request)->visits()->findOrFail($visit);
+        $data = $request->validate([
+            'status' => 'required|in:مجدولة,مكتملة',
+        ]);
+        $found->update(['status' => $data['status']]);
 
-        abort_if($employee === null, 403, 'This account has no employee record');
-
-        return $employee;
+        return response()->json($found);
     }
 }

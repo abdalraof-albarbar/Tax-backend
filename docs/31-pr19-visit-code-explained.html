@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>PR 19: شرح كود الزيارات وتصميم الملفات</title>
+<style>
+@page{size:A4;margin:16mm 14mm}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#23221f;line-height:1.85;font-size:13.5px;margin:0}
+h1{font-size:23px;margin:0 0 4px}h2{font-size:18px;margin:26px 0 6px;border-bottom:2px solid #d9d7cf;padding-bottom:3px}h3{font-size:15px;margin:16px 0 4px;color:#185fa5}
+.lead{color:#6b6a64;margin:0 0 12px}
+code,pre{font-family:Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+code{background:#f1efe8;border:1px solid #d9d7cf;border-radius:4px;padding:0 4px;font-size:.92em}
+pre{background:#1f1e1b;color:#e8e6dc;border-radius:8px;padding:10px 12px;text-align:left;font-size:12px;line-height:1.7;white-space:pre-wrap;margin:6px 0;page-break-inside:avoid}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px;page-break-inside:avoid}
+th,td{border:1px solid #d9d7cf;padding:5px 8px;text-align:start;vertical-align:top}
+th{background:#f1efe8}
+.note{border-inline-start:5px solid #854f0b;background:#faeeda;border-radius:6px;padding:6px 12px;margin:10px 0}
+.good{border-inline-start:5px solid #0f6e56;background:#e1f5ee;border-radius:6px;padding:6px 12px;margin:10px 0}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.flow span{background:#e1f5ee;border:1px solid #0f6e56;border-radius:6px;padding:2px 10px}
+</style>
+</head>
+<body>
+<h1>PR 19: شرح كود الزيارات وتصميم الملفات</h1>
+<p class="lead">دوال <code>Visit</code> للمشرف والأدمن، وإجراءات المفتش على زياراته وتقريره. الجزء الأول شرح الكود، والثاني ليش الملفات متقسمة هكي.</p>
+
+<h2>1. شنو تغير</h2>
+<table>
+<tr><th>الملف</th><th>شنو فيه</th></tr>
+<tr><td><code>app/Models/Visit.php</code></td><td>الـ <code>$fillable</code></td></tr>
+<tr><td><code>app/Http/Controllers/VisitController.php</code></td><td>المشرف والأدمن: <code>store</code> و<code>show</code> و<code>update</code> و<code>destroy</code></td></tr>
+<tr><td><code>app/Http/Controllers/InspectorVisitController.php</code></td><td>المفتش: قراءة زياراته، إضافة تقرير، تغيير حالة الزيارة</td></tr>
+<tr><td><code>app/Http/Controllers/InspectorReportController.php</code> (جديد)</td><td>المفتش: مخالفات وصور ووثائق التقرير</td></tr>
+<tr><td><code>app/Http/Controllers/Concerns/FindsInspectorEmployee.php</code> (جديد)</td><td>trait: "مين المفتش؟" من التوكن</td></tr>
+<tr><td><code>routes/flutter.php</code></td><td>5 روابط جديدة للمفتش</td></tr>
+</table>
+
+<h2>2. شرح الكود</h2>
+<h3>2.1 <code>Visit</code> و<code>$fillable</code></h3>
+<pre>protected $fillable = ['visit_date', 'status', 'risk_level', 'tax_number', 'employee_no'];</pre>
+<p>الأعمدة اللي يقبلها <code>create()</code> و<code>update()</code>. أي حقل ثاني في الطلب يتجاهله Laravel.</p>
+
+<h3>2.2 <code>VisitController::rules()</code></h3>
+<pre>$required = $partial ? 'sometimes|required|' : 'required|';</pre>
+<p>في الإضافة كل حقل <code>required</code>. وفي التعديل <code>sometimes|required</code>: الحقل يتفحص لو اتبعث بس، ولو اتبعث ما يكونش فاضي. وهكذا تعدل حقل واحد من غير ما تبعث الباقي.</p>
+<pre>Rule::exists('employees', 'employee_no')
+    ->where(fn ($query) => $query->whereIn('user_id', function ($users) {
+        $users->select('id')->from('users')->where('role', 'inspector');
+    }));</pre>
+<p>معناه في SQL: الموظف موجود <b>و</b><code>user_id</code> متاعه ضمن مستخدمين <code>role = inspector</code>. يعني ما تقدرش تسند زيارة لمشرف أو أدمن، وإلا <b>422</b> برسالة <code>The selected employee is not an inspector</code>.</p>
+
+<h3>2.3 دوال <code>VisitController</code></h3>
+<table>
+<tr><th>الدالة</th><th>شنو تعمل</th></tr>
+<tr><td><code>store</code></td><td><code>Visit::create($request->validate(...))</code> ثم 201</td></tr>
+<tr><td><code>show</code></td><td><code>Visit $visit</code> يجيبها Laravel من الرقم (404 لو ما لقاهاش) ثم <code>load</code> للمحل والموظف والتقرير</td></tr>
+<tr><td><code>update</code></td><td>نفس الفحص بـ <code>partial = true</code> ثم <code>update</code></td></tr>
+<tr><td><code>destroy</code></td><td><code>abort_if($visit->report()->exists(), 409, ...)</code>: جدول التقارير يشير للزيارة، فحذفها بيكسر الـ FK، فنرجّع 409 مفهوم بدل 500</td></tr>
+</table>
+
+<h3>2.4 الـ trait: مين المفتش؟</h3>
+<pre>$employee = $request->user()->employee;
+abort_if($employee === null, 403, 'This account has no employee record');</pre>
+<p>صاحب التوكن ← سجل الموظف متاعه. ما عندوش سجل: <b>403</b>. وكل route للمفتش يبدا من <code>employee->visits()</code>، يعني زياراته هو بس، وزيارة مفتش ثاني <b>404</b>.</p>
+
+<h3>2.5 <code>InspectorVisitController::updateStatus</code></h3>
+<pre>$found = $this->employee($request)->visits()->findOrFail($visit);
+$data  = $request->validate(['status' => 'required|in:مجدولة,مكتملة']);
+$found->update(['status' => $data['status']]);</pre>
+<p><code>in:</code> يقبل القيمتين دول بس. والتحديث للـ <code>status</code> بس، فحتى لو بعت حقول ثانية ما تتغيرش.</p>
+
+<h3>2.6 <code>InspectorReportController</code></h3>
+<pre>// private helper used by the three actions
+$found  = $this->employee($request)->visits()->findOrFail($visit);   // is it his visit?
+$report = $found->report;
+abort_if($report === null, 404, 'This visit has no report yet');</pre>
+<p>الترتيب مهم: الملكية تتفحص <b>قبل</b> الـ validate، فمفتش ثاني ياخذ 404 مش 422.</p>
+<table>
+<tr><th>الدالة</th><th>شنو تعمل</th></tr>
+<tr><td><code>violationTypes</code></td><td>قائمة أنواع المخالفات بالاسم، <code>paginate(50)</code></td></tr>
+<tr><td><code>syncViolations</code></td><td><code>violation_type_ids.*</code>: رقم، موجود، وغير مكرر. و<code>sync</code> يخلي المخالفات في الجدول الوسيط نفس القائمة بالضبط: يضيف الناقص ويمسح اللي مش فيها</td></tr>
+<tr><td><code>addPhoto</code> / <code>addDocument</code></td><td>الملف (حتى 5MB) <code>store('report_photos', 'public')</code> يحفظه باسم عشوائي ويرجّع مساره، والمسار هو اللي يتحفظ في الداتا بيس. <code>report_id</code> ناخذه من تقريره هو مش من الطلب</td></tr>
+</table>
+
+<h3>2.7 الروابط (<code>routes/flutter.php</code>)</h3>
+<pre>PATCH /visits/{visit}                      updateStatus
+GET   /violation-types                     violationTypes
+PUT   /visits/{visit}/report/violations    syncViolations
+POST  /visits/{visit}/report/photos        addPhoto
+POST  /visits/{visit}/report/documents     addDocument</pre>
+<p>كلها داخل مجموعة <code>auth:sanctum</code> + <code>role:inspector</code>، و<code>{visit}</code> يقبل أرقام بس.</p>
+
+<h2>3. ليش تصميم الملفات هكي؟</h2>
+
+<h3>3.1 ليش controllerين للزيارات (<code>VisitController</code> و<code>InspectorVisitController</code>)؟</h3>
+<table>
+<tr><th></th><th><code>VisitController</code> (React)</th><th><code>InspectorVisitController</code> (Flutter)</th></tr>
+<tr><td>مين يستعمله</td><td>مشرف، أدمن</td><td>مفتش</td></tr>
+<tr><td>يشوف</td><td>كل الزيارات</td><td>زياراته هو بس</td></tr>
+<tr><td>يقدر</td><td>يعمل ويعدل ويمسح كل شي</td><td>يقرا، ويغير الحالة، ويضيف تقرير</td></tr>
+</table>
+<p>لو دمجناهم في controller واحد، كل دالة تحتاج <code>if ($user->role === ...)</code> وتتلخبط الصلاحيات، وأي نسيان فيها يفتح بيانات للمفتش. بالفصل كل controller بسيط وواضح، والصلاحيات في الـ routes (<code>role:</code> middleware) مش مدفونة جوا الكود.</p>
+
+<h3>3.2 ليش <code>routes/flutter.php</code> منفصل عن <code>react.php</code>؟</h3>
+<p>كل تطبيق له prefix (<code>/api/flutter</code> و<code>/api/react</code>) وصلاحياته. المفتش يوصل لـ flutter، والمشرف والأدمن لـ react، والمفتش ياخذ 403 على كل <code>react/*</code>. الفصل يخلي الحدود واضحة من أول ملف.</p>
+
+<h3>3.3 ليش <code>InspectorReportController</code> جديد وما حطيناهوش في <code>InspectorVisitController</code>؟</h3>
+<ul>
+<li><b>مسؤولية وحدة لكل ملف:</b> الأول عن الزيارات، والجديد عن محتوى التقرير (مخالفات وصور ووثائق).</li>
+<li><b>حجم الملف:</b> قاعدتنا أقل من ~300 سطر، ودمجهم كان يكبّر ملف المفتش بدون فايدة.</li>
+<li>أسهل تلقى الكود: "رفع صورة؟" ← <code>InspectorReportController</code>.</li>
+</ul>
+
+<h3>3.4 ليش trait في <code>Concerns/</code>؟</h3>
+<ul>
+<li>الدالة <code>employee()</code> مطلوبة في الاتنين وكانت حتتكرر <b>6 مرات</b>. وهي أساس الأمان، فمكانها واحد: لو تغيرت القاعدة نعدلها مرة، وما ننسوش واحد منهم.</li>
+<li><code>Concerns</code> اسم متبع في Laravel لمجلد الـ traits، ونفصلها عن الـ controllers (كل ملف في <code>Controllers/</code> يعني route).</li>
+<li>المسار لازم يطابق الـ namespace (PSR-4)، فلا يحتاج إعداد.</li>
+<li>بديل أبسط: نحطها في <code>Controller</code> الأساسي، لكنها تخص المفتش بس، فما حبيناش نملأ بيها الكلاس اللي ترث منه كل الـ controllers.</li>
+</ul>
+
+<h3>3.5 ليش الملكية من العلاقة وليس من <code>if</code>؟</h3>
+<pre>$this->employee($request)->visits()->findOrFail($visit)</pre>
+<p>الاستعلام نفسه يتفلتر على زياراته، فزيارة غيره <b>ما تتلقاش أصلاً</b> (404). بدل ما نجيبها ثم نقارن <code>employee_no</code> بـ <code>if</code> وننسى مرة. وهكذا ما نكشفوش حتى وجود الزيارة (404 مش 403).</p>
+
+<h3>3.6 ليش <code>$fillable</code> وليش الـ validate في الـ controller؟</h3>
+<p><code>$fillable</code> يحدد الأعمدة المسموحة (حماية من إرسال حقول زيادة). والـ validate في الـ controller لأنه الأبسط للتعلم وللمشروع الحالي. لما يكبر الكود ممكن ننقله لـ Form Requests.</p>
+
+<div class="note"><b>ملاحظة:</b> الملفات المرفوعة تتخزن في <code>storage/app/public</code> داخل الـ container، وكانت تضيع مع كل نشر. صلحناها في PR 21 بإضافة volume (شوف <code>docs/30-deploy-github-actions.md</code>).</div>
+
+<h2>4. مسار طلب: المفتش يرفع صورة</h2>
+<div class="flow"><span>POST /visits/5/report/photos</span>←<span>auth:sanctum</span>←<span>role:inspector</span>←<span>addPhoto</span></div>
+<div class="flow"><span>employee() من التوكن (403 لو ما فيش)</span>←<span>visits()->findOrFail(5) (404 لو مش زيارته)</span>←<span>report موجود؟ (404 لو لا)</span>←<span>validate الملف (422)</span>←<span>store + ReportPhoto::create (201)</span></div>
+
+<div class="good"><b>التجربة:</b> 33/33 فحص على PostgreSQL داخل transaction مرجّعة، بينها كل حالات 404 لزيارات وتقارير مفتش ثاني. لم تُجرَّب كتابة الملفات الفعلية على القرص.</div>
+</body>
+</html>
