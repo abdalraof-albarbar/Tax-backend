@@ -36,6 +36,7 @@
 | 29 | [29-inspector-visits-code.html](29-inspector-visits-code.html) | زيارات المفتش: كيف يشوف شغله هو بس، شرح تفاعلي سطر بسطر |
 | 30 | [30-deploy-github-actions.md](30-deploy-github-actions.md) | النشر التلقائي على السيرفر لما يصير push على `main`: شنو يعمل، وليش `--build`، والـ secrets |
 | 31 | [31-pr19-visit-code-explained.pdf](31-pr19-visit-code-explained.pdf) | شرح كود PR 19 (دوال `Visit` وإجراءات المفتش) بالتفصيل، وليش الملفات متقسمة هكي (الـ trait و`Concerns` وفصل الـ controllers). المصدر: [html](31-pr19-visit-code-explained.html) |
+| 32 | [workflows/README.md](workflows/README.md) | مخططات سير العمل لـ PR 19: كيف كل طلب يمشي في الخدمة بعد التعديلات (Mermaid)، مع الـ 401 و403 و404 و409 و422 |
 | - | [storageSaving.md](storageSaving.md) | رفع الملفات وحفظها بـ `store()` وحفظ مسارها في الداتا بيس |
 | - | [auth.html](auth.html) | صفحة شرح الـ auth كاملة (Flutter وReact) |
 
