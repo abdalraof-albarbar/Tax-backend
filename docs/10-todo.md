@@ -8,15 +8,17 @@
 - [ ] التحقق أن `visits.employee_no` مفتش و`supervisor_no` مشرف: في الكود (validation)، أو composite FK (شوف [07-foreign-keys-postgis.md](07-foreign-keys-postgis.md)).
 - [x] إرجاع migration جدول `personal_access_tokens` (Sanctum) قبل ما تبدا في تسجيل الدخول.
 - [x] الـ Models: `$primaryKey` والعلاقات (انكتبوا، شوف [04-models.md](04-models.md) و[08-relations.md](08-relations.md)). والـ timestamps انضافت في الـ migrations.
-- [ ] `$fillable` في الـ Models: انضاف في `Region` و`Business` و`Employee` و`Report` و`ReportPhoto` و`ReportDocument`؛ باقي `TaxDeclaration` و`Visit` و`ViolationType` (لما نكتب دوالهم).
+- [ ] `$fillable` في الـ Models: انضاف في `Region` و`Business` و`Employee` و`Report` و`ReportPhoto` و`ReportDocument` و`Visit`؛ باقي `TaxDeclaration` و`ViolationType` (لما نكتب دوالهم).
 - [x] تشغيل `php artisan migrate:refresh` على داتا بيس التطوير عشان الـ timestamps تتطبق (اتنفذ 2026-12-02).
 - [x] أول أدمن: `AdminSeeder` (شوف [26-seeders.md](26-seeders.md)). يحتاج `SEED_ADMIN_EMAIL` و`SEED_PASSWORD` في `.env` وبعدين `php artisan db:seed`.
 - [x] الـ controllers التسعة اتولدوا بـ `make:controller XController --api --model=X`. كانوا فاضيين، وتوا **6 منهم فيهم الدوال الخمس مكتوبة** (`Employee` و`Region` و`Business` و`Report` و`ReportPhoto` و`ReportDocument`).
-- [ ] كتابة دوال الـ controllers (`index` و`store` و`show` و`update` و`destroy`) مع الـ Form Requests والـ routes: اتكتبت في 6 controllers واتصلحت أسماء الحقول و`$fillable` (2026-12-06، [018](../problems/018-crud-validation-not-matching-schema.md))؛ الباقي (`TaxDeclaration` و`Visit` و`ViolationType`): `index` مكتوبة، و`store` و`show` و`update` و`destroy` **لسه فاضيين** (ترجّع 200 بدون محتوى). وبسبب `Visit::store` الفاضية ما فيش طريقة تعمل زيارة من الـ API.
+- [ ] كتابة دوال الـ controllers (`index` و`store` و`show` و`update` و`destroy`) مع الـ Form Requests والـ routes: اتكتبت في 6 controllers واتصلحت أسماء الحقول و`$fillable` (2026-12-06، [018](../problems/018-crud-validation-not-matching-schema.md))؛ `Visit` كمان اتكتبت (2026-12-09). الباقي (`TaxDeclaration` و`ViolationType`): `index` مكتوبة، و`store` و`show` و`update` و`destroy` **لسه فاضيين** (ترجّع 200 بدون محتوى).
 - [x] إصلاح الرابط التجريبي `/api/flutter/abdo` ([019](../problems/019-flutter-abdo-route-500.md)).
 - [x] حذف منطقة أو محل أو موظف مربوط بصفوف يرجّع 409 بدل 500، واسم المنطقة `unique`.
 - [ ] إرجاع `config/seed.php` لـ `env()` وتغيير كلمة السر اللي انرفعت ([020](../problems/020-seed-config-hardcoded-credentials.md)).
 - [x] `GET /me` للتطبيقين.
+- [x] المفتش يغير حالة زيارته، ويرفع صور ووثائق لتقريره، ويختار المخالفات ويقرا قائمتها (شوف [03-routes.md](03-routes.md)).
+- [x] تقييد `visits` و`reports` و`report-photos` و`report-documents` للمشرف بمفتشينه بس (2026-12-09).
 - [x] روابط زيارات المفتش في `flutter.php`: قائمة زياراته وتفاصيل زيارة وتقريرها وإضافة تقرير لزيارته بس (شوف [03-routes.md](03-routes.md) و[29-inspector-visits-code.html](29-inspector-visits-code.html)).
 - [ ] باقي الـ auth: تغيير كلمة السر، فرض `must_change_password` (شوف [20-auth-status.md](20-auth-status.md)).
 - [ ] تفعيل `extension=intl` في `C:\php\php.ini`.

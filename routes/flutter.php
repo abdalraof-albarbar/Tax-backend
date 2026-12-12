@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\InspectorVisitController;
+use App\Http\Controllers\InspectorReportController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,5 +22,12 @@ Route::middleware(['auth:sanctum', 'role:inspector'])->group(function () {
     Route::get('/visits/{visit}', [InspectorVisitController::class, 'show']);
     Route::get('/visits/{visit}/report', [InspectorVisitController::class, 'report']);
     Route::post('/visits/{visit}/report', [InspectorVisitController::class, 'storeReport']);
+
+    // Inspector visit updates and report evidence.
+    Route::patch('/visits/{visit}', [InspectorVisitController::class, 'updateStatus']);
+    Route::get('/violation-types', [InspectorReportController::class, 'violationTypes']);
+    Route::put('/visits/{visit}/report/violations', [InspectorReportController::class, 'syncViolations']);
+    Route::post('/visits/{visit}/report/photos', [InspectorReportController::class, 'addPhoto']);
+    Route::post('/visits/{visit}/report/documents', [InspectorReportController::class, 'addDocument']);
 });
 

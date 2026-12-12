@@ -42,6 +42,11 @@ Route::middleware('api')->prefix('api/react')
 | GET | `/api/flutter/visits/{visit}` | مفتش (زيارته بس) | `show` |
 | GET | `/api/flutter/visits/{visit}/report` | مفتش (زيارته بس) | `report` |
 | POST | `/api/flutter/visits/{visit}/report` | مفتش (زيارته بس) | `storeReport` |
+| PATCH | `/api/flutter/visits/{visit}` | مفتش (زيارته بس) | `updateStatus` |
+| GET | `/api/flutter/violation-types` | مفتش | `InspectorReportController@violationTypes` |
+| PUT | `/api/flutter/visits/{visit}/report/violations` | مفتش (زيارته بس) | `syncViolations` |
+| POST | `/api/flutter/visits/{visit}/report/photos` | مفتش (زيارته بس) | `addPhoto` |
+| POST | `/api/flutter/visits/{visit}/report/documents` | مفتش (زيارته بس) | `addDocument` |
 | GET | `/api/flutter/abdo` | أي مسجّل (تجريبي) | closure تجريبي، يرجّع `Hello, abdo!` (اتصلح، [019](../problems/019-flutter-abdo-route-500.md)) |
 | POST | `/api/react/login` | الكل (يقبل المشرف والأدمن) | `loginSupervisor` |
 | POST | `/api/react/logout` | مشرف، أدمن | `logout` |
@@ -63,6 +68,8 @@ Route::middleware('api')->prefix('api/react')
 | POST | `/api/react/employees` | أدمن | `store` |
 | PUT/PATCH | `/api/react/employees/{employee}` | أدمن | `update` |
 | DELETE | `/api/react/employees/{employee}` | أدمن | `destroy` |
+
+**الزيارات (`visits`) والمشرف**: الأدمن يشوف ويعدّل **كل** الزيارات. المشرف يشوف ويعدّل ويحذف زيارات **المفتشين التابعين له بس** (`employees.supervisor_no` = رقم موظفه). زيارة مفتش تابع لمشرف ثاني: **404**، وعند الإنشاء أو التعديل `employee_no` لازم يكون مفتش تابع له (غير كده **422**). مشرف بدون سجل موظف: **403**. نفس القاعدة على `reports` و`report-photos` و`report-documents`: المشرف يشوف ويعدّل ويحذف تقارير (وصور ووثائق) زيارات مفتشينه بس (غيرها **404**)، وما يقدرش يضيف تقرير أو صورة أو وثيقة لزيارة أو تقرير مفتش مشرف ثاني. القاعدة مكتوبة مرة وحدة في `scopeVisibleTo` في الـ Models (`Visit` ثم `Report` ثم `ReportPhoto` و`ReportDocument`).
 
 **باقي الجداول**: `regions` و`businesses` و`tax-declarations` و`visits` و`reports` و`report-photos` و`report-documents` و`violation-types`. المشرف والأدمن يعملوا **كل شي** (الخمس دوال):
 
@@ -105,6 +112,18 @@ foreach (['user', 'region', 'visit', 'report', 'report_photo',
 - زيارة بدون تقرير: **404** `This visit has no report yet`.
 - `POST /visits/{visit}/report` يضيف تقرير لزيارة المفتش بس. الـ body فيه `latitude` (بين -90 و90)، `longitude` (بين -180 و180)، `report_time` (تاريخ صالح)، و`qr_code` (نص فريد أقصاه 255). `visit_id` يجي من الزيارة في الرابط، والحالة يحددها السيرفر إلى `بانتظار المراجعة` (نفس صيغة الحالات الموجودة).
 - الرد **201** بالتقرير وفيه `latitude` و`longitude` كأرقام، بدون قيمة `location` الثنائية. زيارة مفتش ثاني أو مش موجودة: **404**؛ زيارة عندها تقرير من قبل: **409** `This visit already has a report`؛ بيانات غير صالحة أو `qr_code` مكرر: **422**.
+
+### إجراءات المفتش على تقريره
+- كلها تبدأ من زياراته هو (`user->employee->visits()`): زيارة مفتش ثاني **404**، وزيارة ما عندها تقرير **404** `This visit has no report yet`.
+- `PATCH /visits/{visit}` body: `status` واحدة من `مجدولة` أو `مكتملة` (غيرها 422). يغيّر الحالة بس.
+- `GET /violation-types`: قائمة أنواع المخالفات مرتبة بالاسم، 50 في الصفحة (قائمة عامة، مش خاصة بمفتش).
+- `PUT /visits/{visit}/report/violations` body: `violation_type_ids` مصفوفة أرقام موجودة وغير مكررة. تستبدل مخالفات التقرير كلها بالمصفوفة (`sync`) وترجّع القائمة الجديدة.
+- `POST /visits/{visit}/report/photos` (multipart، الحقل `photo`: jpg أو jpeg أو png، حتى 5MB) و`/documents` (الحقل `document`: pdf أو jpg أو jpeg أو png، حتى 5MB). الرد **201** والمسار يتحفظ في `photo_url` أو `document_url`.
+
+### زيارات المشرف والأدمن (`/api/react/visits`)
+- `store` و`update`: `visit_date` تاريخ، `status` نص، `risk_level` اختياري، `tax_number` لازم محل موجود، و`employee_no` لازم يكون موظف **مفتش** (حسابه `role = inspector`)، غير كذا **422** `The selected employee is not an inspector`. في `update` كل حقل `sometimes`.
+- `show`: الزيارة مع المحل والموظف والتقرير (رقمه وحالته).
+- `destroy`: لو الزيارة عندها تقرير **409** `This visit already has a report`، وإلا **204**.
 
 ## 4. طبقات الحماية
 
