@@ -12,7 +12,7 @@ class BusinessController extends Controller
      */
     public function index()
     {
-          $query = Business::query();
+          $query = Business::with('activityType');
      $businesses = $query->orderBy('tax_number')->paginate(20);
         return response()->json($businesses);
     }
@@ -25,7 +25,7 @@ class BusinessController extends Controller
         $data = $request->validate([
             'tax_number' => 'required|string|max:255|unique:businesses,tax_number',
             'name' => 'required|string|max:255',
-            'activity_type' => 'required|string|max:255',
+            'activity_type_id' => 'required|exists:activity_types,activity_type_id',
             'status' => 'required|string|max:255',
             'region_id' => 'required|exists:regions,region_id',
         ]);
@@ -38,7 +38,7 @@ class BusinessController extends Controller
      */
     public function show(Business $business)
     {
-        return response()->json($business);
+        return response()->json($business->load('activityType'));
     }
 
     /**
@@ -48,7 +48,7 @@ class BusinessController extends Controller
     {
         $data = $request->validate([
             'name' => 'sometimes|required|string|max:255',
-            'activity_type' => 'sometimes|required|string|max:255',
+            'activity_type_id' => 'sometimes|required|exists:activity_types,activity_type_id',
             'status' => 'sometimes|required|string|max:255',
             'region_id' => 'sometimes|required|exists:regions,region_id',
         ]);

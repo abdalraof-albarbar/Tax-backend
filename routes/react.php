@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityTypeController;
 use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\RegionController;
@@ -25,6 +26,7 @@ Route::middleware(['auth:sanctum', 'role:supervisor,admin'])->group(function () 
 
     // باقي الجداول: المشرف والأدمن يعملوا كل شي (index و store و show و update و destroy)
     Route::apiResource('regions', RegionController::class);
+    Route::apiResource('activity-types', ActivityTypeController::class);
     Route::apiResource('businesses', BusinessController::class);
     Route::apiResource('tax-declarations', TaxDeclarationController::class);
     Route::apiResource('visits', VisitController::class);

@@ -73,7 +73,7 @@ Route::middleware('api')->prefix('api/react')
 
 **الزيارات (`visits`) والمشرف**: الأدمن يشوف ويعدّل **كل** الزيارات. المشرف يشوف ويعدّل ويحذف زيارات **المفتشين التابعين له بس** (`employees.supervisor_no` = رقم موظفه). زيارة مفتش تابع لمشرف ثاني: **404**، وعند الإنشاء أو التعديل `employee_no` لازم يكون مفتش تابع له (غير كده **422**). مشرف بدون سجل موظف: **403**. نفس القاعدة على `reports` و`report-photos` و`report-documents`: المشرف يشوف ويعدّل ويحذف تقارير (وصور ووثائق) زيارات مفتشينه بس (غيرها **404**)، وما يقدرش يضيف تقرير أو صورة أو وثيقة لزيارة أو تقرير مفتش مشرف ثاني. القاعدة مكتوبة مرة وحدة في `scopeVisibleTo` في الـ Models (`Visit` ثم `Report` ثم `ReportPhoto` و`ReportDocument`).
 
-**باقي الجداول**: `regions` و`businesses` و`tax-declarations` و`visits` و`reports` و`report-photos` و`report-documents` و`violation-types`. المشرف والأدمن يعملوا **كل شي** (الخمس دوال):
+**باقي الجداول**: `regions` و`activity-types` و`businesses` و`tax-declarations` و`visits` و`reports` و`report-photos` و`report-documents` و`violation-types`. المشرف والأدمن يعملوا **كل شي** (الخمس دوال):
 
 | Method | الرابط (مثال `regions`) | مين | الدالة |
 |---|---|---|---|
@@ -296,3 +296,6 @@ $u->save();
 php artisan route:list -v
 ```
 `Route::apiResource('users', ...)` يولّد روابط `index` و`store` و`show` و`update` و`destroy`، و`only([...])` تختار منها.
+
+
+**أنواع النشاط (`activity-types`)**: جدول مستقل، الاسم `unique` (**422** لو مكرر). حذف نوع مستعمل في بيزنس يرجّع **409** `This activity type still has businesses`. البيزنس توا يستقبل `activity_type_id` (رقم) بدل `activity_type` (نص)، والرد فيه `activity_type` (الاسم) في `index` و`show`. القائمة من `GET /api/react/activity-types`.

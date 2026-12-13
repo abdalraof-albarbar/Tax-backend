@@ -23,3 +23,5 @@
 - [ ] باقي الـ auth: تغيير كلمة السر، فرض `must_change_password` (شوف [20-auth-status.md](20-auth-status.md)).
 - [ ] تفعيل `extension=intl` في `C:\php\php.ini`.
 - [ ] (اختياري) indexes لأعمدة الـ FK، وGIST index للـ location.
+- [x] نوع النشاط جدول مستقل `activity_types` (`نشاط شركة` و`نشاط تجاري`)، والبيزنس يربط بـ `activity_type_id` (2026-12-14).
+- [ ] المهام `tasks` مربوطة بنوع النشاط، وربطها بالزيارات many-to-many (`visit_task`)، وإضافتها تلقائياً عند إنشاء زيارة (PR التالي).
