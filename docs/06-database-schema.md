@@ -21,7 +21,7 @@ employee_no | supervisor_no | user_id
 | الجدول | المفتاح | الأعمدة | الروابط |
 |---|---|---|---|
 | users | `id` | name, email (unique), role (admin/supervisor/inspector), password | |
-| regions | `region_id` | name | |
+| regions | `region_id` | name (unique) | |
 | employees | `employee_no` (نص) | title, photo_url?, timestamps | user_id → users (unique)، region_id → regions، supervisor_no? → employees (نفس الجدول، set null) |
 | businesses | `tax_number` (نص) | name, activity_type, status | region_id → regions |
 | tax_declarations | `declaration_id` | declaration_date, file_url | tax_number → businesses |

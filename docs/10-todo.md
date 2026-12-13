@@ -14,7 +14,7 @@
 - [x] الـ controllers التسعة اتولدوا بـ `make:controller XController --api --model=X`. كانوا فاضيين، وتوا **6 منهم فيهم الدوال الخمس مكتوبة** (`Employee` و`Region` و`Business` و`Report` و`ReportPhoto` و`ReportDocument`).
 - [ ] كتابة دوال الـ controllers (`index` و`store` و`show` و`update` و`destroy`) مع الـ Form Requests والـ routes: اتكتبت في 6 controllers واتصلحت أسماء الحقول و`$fillable` (2026-12-06، [018](../problems/018-crud-validation-not-matching-schema.md))؛ `Visit` كمان اتكتبت (2026-12-09). الباقي (`TaxDeclaration` و`ViolationType`): `index` مكتوبة، و`store` و`show` و`update` و`destroy` **لسه فاضيين** (ترجّع 200 بدون محتوى).
 - [x] إصلاح الرابط التجريبي `/api/flutter/abdo` ([019](../problems/019-flutter-abdo-route-500.md)).
-- [x] حذف منطقة أو محل أو موظف مربوط بصفوف يرجّع 409 بدل 500، واسم المنطقة `unique`.
+- [x] حذف منطقة أو محل أو موظف مربوط بصفوف يرجّع 409 بدل 500، واسم المنطقة `unique` (في الـ validation، ومن 2026-12-14 في قاعدة البيانات كمان بـ migration `add_unique_to_regions_name`).
 - [ ] إرجاع `config/seed.php` لـ `env()` وتغيير كلمة السر اللي انرفعت ([020](../problems/020-seed-config-hardcoded-credentials.md)).
 - [x] `GET /me` للتطبيقين.
 - [x] المفتش يغير حالة زيارته، ويرفع صور ووثائق لتقريره، ويختار المخالفات ويقرا قائمتها (شوف [03-routes.md](03-routes.md)).
