@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Business extends Model
 {
-    protected $fillable = ['tax_number', 'name', 'activity_type', 'status', 'region_id'];
+    protected $fillable = ['tax_number', 'name', 'activity_type_id', 'status', 'region_id'];
 
    protected $primaryKey = 'tax_number';
     public $incrementing = false;
@@ -15,6 +15,11 @@ class Business extends Model
         public function region(): BelongsTo
     {
         return $this->belongsTo(Region::class, 'region_id', 'region_id');
+    }
+
+    public function activityType(): BelongsTo
+    {
+        return $this->belongsTo(ActivityType::class, 'activity_type_id', 'activity_type_id');
     }
 
     public function taxDeclarations(): HasMany
