@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Business;
+use App\Models\Task;
 use App\Models\Visit;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 
@@ -23,11 +26,20 @@ class VisitController extends Controller
      */
     public function store(Request $request)
     {
-        $visit = Visit::create($request->validate($this->rules($request), [
+        $data = $request->validate($this->rules($request), [
             'employee_no.exists' => 'The selected employee is not one of your inspectors',
-        ]));
+        ]);
 
-        return response()->json($visit, 201);
+        // the visit gets every task of its business's activity type, automatically
+        $visit = DB::transaction(function () use ($data) {
+            $visit = Visit::create($data);
+            $typeId = Business::whereKey($data['tax_number'])->value('activity_type_id');
+            $visit->tasks()->attach(Task::where('activity_type_id', $typeId)->pluck('task_id'));
+
+            return $visit;
+        });
+
+        return response()->json($visit->load('tasks'), 201);
     }
 
     /**
@@ -40,6 +52,7 @@ class VisitController extends Controller
         return response()->json($visit->load([
             'business',
             'employee',
+            'tasks',
             'report:report_id,visit_id,status',
         ]));
     }
@@ -56,6 +69,30 @@ class VisitController extends Controller
         ]));
 
         return response()->json($visit);
+    }
+
+    /**
+     * Add or remove tasks of a visit. Only tasks of the business's activity type are accepted.
+     * Tasks that stay keep their done state (sync does not touch them).
+     */
+    public function syncTasks(Request $request, int $visit)
+    {
+        $visit = Visit::visibleTo($request->user())->findOrFail($visit);
+        $typeId = Business::whereKey($visit->tax_number)->value('activity_type_id');
+
+        $data = $request->validate([
+            'task_ids' => 'present|array',
+            'task_ids.*' => [
+                'integer', 'distinct',
+                Rule::exists('tasks', 'task_id')->where('activity_type_id', $typeId),
+            ],
+        ], [
+            'task_ids.*.exists' => 'The task does not belong to the activity type of this visit\'s business',
+        ]);
+
+        $visit->tasks()->sync($data['task_ids']);
+
+        return response()->json($visit->tasks()->get());
     }
 
     /**
