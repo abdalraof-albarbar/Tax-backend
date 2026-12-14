@@ -298,4 +298,8 @@ php artisan route:list -v
 `Route::apiResource('users', ...)` يولّد روابط `index` و`store` و`show` و`update` و`destroy`، و`only([...])` تختار منها.
 
 
-**أنواع النشاط (`activity-types`)**: جدول مستقل، الاسم `unique` (**422** لو مكرر). حذف نوع مستعمل في بيزنس يرجّع **409** `This activity type still has businesses`. البيزنس توا يستقبل `activity_type_id` (رقم) بدل `activity_type` (نص)، والرد فيه `activity_type` (الاسم) في `index` و`show`. القائمة من `GET /api/react/activity-types`.
+**أنواع النشاط (`activity-types`)**: جدول مستقل، الاسم `unique` (**422** لو مكرر). حذف نوع مستعمل في بيزنس أو مهمة يرجّع **409** `This activity type still has businesses or tasks`. البيزنس توا يستقبل `activity_type_id` (رقم) بدل `activity_type` (نص)، والرد فيه `activity_type` (الاسم) في `index` و`show`. القائمة من `GET /api/react/activity-types`.
+
+## المهام (tasks)
+- **React (مشرف وأدمن):** `apiResource('tasks')` (`?activity_type_id=` يفلتر)، و`PUT /api/react/visits/{visit}/tasks` بـ `task_ids` لتعديل مهام زيارة (مهام نوع نشاط البيزنس بس، ومفتشينه بس). حذف مهمة مستعملة **409**. `POST /visits` يضيف تلقائياً كل مهام نوع النشاط، و`GET /visits/{visit}` يرجّع `tasks`.
+- **Flutter (مفتش):** `GET /visits/{visit}` يرجّع `tasks`، و`PATCH /api/flutter/visits/{visit}/tasks/{task}` بـ `is_done` (true أو false) لتعليم المهمة؛ زيارة غيره أو مهمة مش فيها **404**. الشرح الكامل في [workflows/08-tasks-per-visit.md](workflows/08-tasks-per-visit.md).

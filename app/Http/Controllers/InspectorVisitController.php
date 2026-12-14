@@ -25,7 +25,7 @@ class InspectorVisitController extends Controller
     public function show(Request $request, int $visit)
     {
         $found = $this->employee($request)->visits()
-            ->with(['business', 'report:report_id,visit_id,status'])
+            ->with(['business', 'tasks', 'report:report_id,visit_id,status'])
             ->findOrFail($visit);
 
         return response()->json($found);

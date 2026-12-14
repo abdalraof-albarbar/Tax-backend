@@ -14,4 +14,9 @@ class ActivityType extends Model
     {
         return $this->hasMany(Business::class, 'activity_type_id', 'activity_type_id');
     }
+
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(Task::class, 'activity_type_id', 'activity_type_id');
+    }
 }

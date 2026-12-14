@@ -24,6 +24,8 @@ employee_no | supervisor_no | user_id
 | regions | `region_id` | name (unique) | |
 | employees | `employee_no` (نص) | title, photo_url?, timestamps | user_id → users (unique)، region_id → regions، supervisor_no? → employees (نفس الجدول، set null) |
 | activity_types | `activity_type_id` | name (unique) | قيمتين من البداية: `نشاط شركة` و`نشاط تجاري` (يتضافوا في الـ migration) |
+| tasks | `task_id` | title, description?, timestamps | activity_type_id → activity_types |
+| visit_task | (`visit_id`, `task_id`) | is_done, done_at? | many-to-many بين visits و tasks؛ حذف الزيارة يحذف صفوفها (cascade) |
 | businesses | `tax_number` (نص) | name, status | region_id → regions، activity_type_id → activity_types |
 | tax_declarations | `declaration_id` | declaration_date, file_url | tax_number → businesses |
 | visits | `visit_id` | visit_date, status, risk_level? | tax_number → businesses، employee_no → employees |

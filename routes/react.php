@@ -7,6 +7,7 @@ use App\Http\Controllers\RegionController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReportDocumentController;
 use App\Http\Controllers\ReportPhotoController;
+use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaxDeclarationController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ViolationTypeController;
@@ -29,6 +30,8 @@ Route::middleware(['auth:sanctum', 'role:supervisor,admin'])->group(function () 
     Route::apiResource('activity-types', ActivityTypeController::class);
     Route::apiResource('businesses', BusinessController::class);
     Route::apiResource('tax-declarations', TaxDeclarationController::class);
+    Route::apiResource('tasks', TaskController::class);
+    Route::put('/visits/{visit}/tasks', [VisitController::class, 'syncTasks']);
     Route::apiResource('visits', VisitController::class);
     Route::apiResource('reports', ReportController::class);
     Route::apiResource('report-photos', ReportPhotoController::class);
