@@ -36,7 +36,7 @@ class InspectorVisitController extends Controller
         $report = $this->employee($request)->visits()->findOrFail($visit)
             ->report()
             ->selectRaw('*, ST_Y(location::geometry) as latitude, ST_X(location::geometry) as longitude')
-            ->with(['photos', 'documents', 'violationTypes'])
+            ->with(['photos', 'documents'])
             ->first();
 
         abort_if($report === null, 404, 'This visit has no report yet');

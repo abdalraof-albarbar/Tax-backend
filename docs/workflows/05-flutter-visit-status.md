@@ -49,7 +49,7 @@ sequenceDiagram
 flowchart LR
     T["FindsInspectorEmployee<br/>employee(Request): Employee"]
     T --> A["InspectorVisitController<br/>index, show, report, storeReport, updateStatus"]
-    T --> B["InspectorReportController<br/>syncViolations, addPhoto, addDocument"]
+    T --> B["InspectorReportController<br/>addPhoto, addDocument"]
     T -.-> X["user->employee is null: 403"]
 ```
 

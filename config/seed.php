@@ -4,5 +4,6 @@
 // They come from .env and are never hardcoded: a missing value stops the seeder.
 return [
     'email' => env('SEED_ADMIN_EMAIL'),
+    'inspector_email' => env('SEED_INSPECTOR_EMAIL'),
     'password' => env('SEED_PASSWORD'),
 ];

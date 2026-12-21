@@ -9,7 +9,6 @@ use App\Http\Controllers\ReportDocumentController;
 use App\Http\Controllers\ReportPhotoController;
 use App\Http\Controllers\TaxDeclarationController;
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\ViolationTypeController;
 use App\Http\Controllers\VisitController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,7 +35,6 @@ Route::middleware(['auth:sanctum', 'role:supervisor,admin'])->group(function () 
     // the file itself: private, so it is only served after the token and visibleTo checks
     Route::get('/report-photos/{report_photo}/file', [ReportPhotoController::class, 'file']);
     Route::get('/report-documents/{report_document}/file', [ReportDocumentController::class, 'file']);
-    Route::apiResource('violation-types', ViolationTypeController::class);
 });
 
 // الإضافة والتعديل والمسح: الأدمن بس
