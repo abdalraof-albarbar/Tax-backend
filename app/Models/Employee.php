@@ -48,6 +48,6 @@ class Employee extends Model
         abort_if(! $employee, 403, 'This account has no employee record');
 
         return $query->where('supervisor_no', $employee->employee_no)
-            ->whereHas('user', fn (Builder $users) => $users->where('role', 'inspector'));
+            ->whereRelation('user', 'role', 'inspector');
     }
 }
