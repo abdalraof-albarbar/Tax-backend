@@ -3,6 +3,7 @@
 namespace App\Models;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Employee extends Model
@@ -33,4 +34,20 @@ class Employee extends Model
         return $this->hasMany(Visit::class, 'employee_no', 'employee_no');
     }
 
+    /**
+     * Admin sees every employee. A supervisor sees only the inspectors who
+     * report to him (supervisor_no = his employee_no).
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        if ($user->role === 'admin') {
+            return $query;
+        }
+
+        $employee = $user->employee;
+        abort_if(! $employee, 403, 'This account has no employee record');
+
+        return $query->where('supervisor_no', $employee->employee_no)
+            ->whereRelation('user', 'role', 'inspector');
+    }
 }

@@ -10,10 +10,9 @@ class EmployeeController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-          $query = Employee::query();
-     $employees = $query->orderBy('employee_no')->paginate(20);
+        $employees = Employee::visibleTo($request->user())->orderBy('employee_no')->paginate(20);
         return response()->json($employees);
     }
 
@@ -37,8 +36,9 @@ class EmployeeController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Employee $employee)
+    public function show(Request $request, string $employee)
     {
+        $employee = Employee::visibleTo($request->user())->findOrFail($employee);
         return response()->json($employee);
     }
 
