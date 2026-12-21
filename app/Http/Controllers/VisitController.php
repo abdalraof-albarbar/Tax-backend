@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Employee;
 use App\Models\Visit;
-use Illuminate\Validation\Rule;
+use Closure;
 use Illuminate\Http\Request;
 
 class VisitController extends Controller
@@ -23,9 +24,7 @@ class VisitController extends Controller
      */
     public function store(Request $request)
     {
-        $visit = Visit::create($request->validate($this->rules($request), [
-            'employee_no.exists' => 'The selected employee is not one of your inspectors',
-        ]));
+        $visit = Visit::create($request->validate($this->rules($request)));
 
         return response()->json($visit, 201);
     }
@@ -51,9 +50,7 @@ class VisitController extends Controller
     {
         $visit = Visit::visibleTo($request->user())->findOrFail($visit);
 
-        $visit->update($request->validate($this->rules($request, true), [
-            'employee_no.exists' => 'The selected employee is not one of your inspectors',
-        ]));
+        $visit->update($request->validate($this->rules($request, true)));
 
         return response()->json($visit);
     }
@@ -76,25 +73,18 @@ class VisitController extends Controller
     {
         $required = $partial ? 'sometimes|required|' : 'required|';
         $user = $request->user();
-        $supervisorNo = null;
-
-        if ($user->role !== 'admin') {
-            $employee = $user->employee;
-            abort_if(! $employee, 403, 'This account has no employee record');
-            $supervisorNo = $employee->employee_no;
-        }
 
         // The employee must be an inspector; a supervisor can only pick his own inspectors
-        $inspectorEmployee = Rule::exists('employees', 'employee_no')
-            ->where(function ($query) use ($supervisorNo) {
-                $query->whereIn('user_id', function ($users) {
-                    $users->select('id')->from('users')->where('role', 'inspector');
-                });
+        // Built outside the closure so an account with no employee record gets 403 on every request
+        $inspectors = Employee::visibleTo($user)->whereRelation('user', 'role', 'inspector');
 
-                if ($supervisorNo !== null) {
-                    $query->where('supervisor_no', $supervisorNo);
-                }
-            });
+        $inspectorEmployee = function (string $attribute, mixed $value, Closure $fail) use ($inspectors) {
+            $allowed = is_scalar($value) && $inspectors->clone()->whereKey($value)->exists();
+
+            if (! $allowed) {
+                $fail('The selected employee is not one of your inspectors');
+            }
+        };
 
         return [
             'visit_date' => $required.'date',
