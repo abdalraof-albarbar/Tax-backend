@@ -73,7 +73,7 @@ Route::middleware('api')->prefix('api/react')
 
 **الزيارات (`visits`) والمشرف**: الأدمن يشوف ويعدّل **كل** الزيارات. المشرف يشوف ويعدّل ويحذف زيارات **المفتشين التابعين له بس** (`employees.supervisor_no` = رقم موظفه). زيارة مفتش تابع لمشرف ثاني: **404**، وعند الإنشاء أو التعديل `employee_no` لازم يكون مفتش تابع له (غير كده **422**). مشرف بدون سجل موظف: **403**. نفس القاعدة على `reports` و`report-photos` و`report-documents`: المشرف يشوف ويعدّل ويحذف تقارير (وصور ووثائق) زيارات مفتشينه بس (غيرها **404**)، وما يقدرش يضيف تقرير أو صورة أو وثيقة لزيارة أو تقرير مفتش مشرف ثاني. القاعدة مكتوبة مرة وحدة في `scopeVisibleTo` في الـ Models (`Visit` ثم `Report` ثم `ReportPhoto` و`ReportDocument`).
 
-**باقي الجداول**: `regions` و`activity-types` و`businesses` و`tax-declarations` و`visits` و`reports` و`report-photos` و`report-documents`. المشرف والأدمن يعملوا **كل شي** (الخمس دوال):
+**باقي الجداول**: `regions` و`activity-types` و`businesses` و`visits` و`reports` و`report-photos` و`report-documents`. المشرف والأدمن يعملوا **كل شي** (الخمس دوال):
 
 | Method | الرابط (مثال `regions`) | مين | الدالة |
 |---|---|---|---|
@@ -83,9 +83,9 @@ Route::middleware('api')->prefix('api/react')
 | PUT/PATCH | `/api/react/regions/{region}` | مشرف، أدمن | `update` |
 | DELETE | `/api/react/regions/{region}` | مشرف، أدمن | `destroy` |
 
-- الدوال اتكتبت في: `Business` و`Employee` و`Region` و`Report` و`ReportPhoto` و`ReportDocument` (و`index` في `TaxDeclaration` و`Visit`). الباقي من دوال هذي التلاتة (`store` و`show` و`update` و`destroy`) لسه فاضي.
+- الدوال اتكتبت في: `Business` و`Employee` و`Region` و`Report` و`ReportPhoto` و`ReportDocument` و`Visit`.
 - أسماء الحقول في `validate` اتصلحت لتطابق الأعمدة، وانضاف `$fillable` للـ Models ([018](../problems/018-crud-validation-not-matching-schema.md)). جُربت على SQLite؛ `Report::store` (PostGIS) ما اتجربتش. الشرح بالرسم في [27-crud-controllers.html](27-crud-controllers.html).
-- الحذف بدل 500 (الـ FK) يرجّع **409** برسالة: منطقة فيها موظفين أو محلات (`This region still has employees or businesses`)، محل عنده زيارات أو إقرارات (`This business still has visits or tax declarations`)، موظف عنده زيارات أو مرؤوسين (`This employee still has visits or subordinates`).
+- الحذف بدل 500 (الـ FK) يرجّع **409** برسالة: منطقة فيها موظفين أو محلات (`This region still has employees or businesses`)، محل عنده زيارات (`This business still has visits`)، موظف عنده زيارات أو مرؤوسين (`This employee still has visits or subordinates`).
 - اسم المنطقة فريد: تكرار الاسم في `store` أو `update` **422** (في `update` تقدر تحفظ المنطقة باسمها الحالي).
 - ما اتربطوش في `flutter.php` لأن المفتش صلاحياته محدودة: ينضاف له بس اللي يحتاجه، رابط برابط، مع `role:inspector`.
 - الصلاحيات هذي حسب كلامك: المشرف يعدل كل شي إلا الموظفين والمستخدمين.
@@ -98,7 +98,7 @@ Route::middleware('api')->prefix('api/react')
 في `app/Providers/RouteServiceProvider.php` داخل `boot()`:
 ```php
 foreach (['user', 'region', 'visit', 'report', 'report_photo',
-          'report_document', 'tax_declaration'] as $param) {
+          'report_document'] as $param) {
     Route::pattern($param, '[0-9]{1,18}');
 }
 ```

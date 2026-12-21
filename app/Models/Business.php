@@ -22,11 +22,6 @@ class Business extends Model
         return $this->belongsTo(ActivityType::class, 'activity_type_id', 'activity_type_id');
     }
 
-    public function taxDeclarations(): HasMany
-    {
-        return $this->hasMany(TaxDeclaration::class, 'tax_number', 'tax_number');
-    }
-
     public function visits(): HasMany
     {
         return $this->hasMany(Visit::class, 'tax_number', 'tax_number');

@@ -7,7 +7,6 @@ Laravel يحوّل اسم الكلاس لصيغة الجمع بحروف صغير
 | Model | الجدول |
 |---|---|
 | `User` | `users` |
-| `TaxDeclaration` | `tax_declarations` |
 | `ReportPhoto` | `report_photos` |
 
 لو الاسم ما يمشيش على القاعدة: `protected $table = 'اسم_الجدول';`
@@ -23,7 +22,7 @@ protected $keyType = 'string';          // نوعه نص
 مثال: `Employee` مفتاحه `employee_no` (نص)، فيحتاج الثلاث سطور.
 
 ## الـ Models توا
-`User` و`Employee` (بدل `Inspector` و`Supervisor`) و`Region` و`Business` و`TaxDeclaration` و`Visit`
+`User` و`Employee` (بدل `Inspector` و`Supervisor`) و`Region` و`Business` و`Visit`
 و`Report` و`ReportPhoto` و`ReportDocument`.
 ## الـ timestamps
 كل الجداول فيها `created_at` و`updated_at` (`$table->timestamps()` في الـ migration).
