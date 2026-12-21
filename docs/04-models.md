@@ -170,9 +170,26 @@ User::pluck('name', 'id');                             // [7 => 'علي', 8 => '
 - `get()` ترجع كائنات كاملة (`id`، `name`، `email`...)، و`pluck('id')` ترجع الأرقام بس.
 - الـ SQL للسطر الثاني: `select id from users where role = 'inspector'`.
 
-## فحص المفتش في `VisitController`: الكود الحالي وتوصية المراجعة
+**وين استعملناها:** `VisitController::rules`، باش الموظف المختار يكون حسابه مفتش، ولو الداخل مشرف يكون تابع له:
 
-**الكود الحالي** (اللي معتمدينه) استعلام فرعي داخل الداتا بيس:
+```php
+$inspectorIds = User::where('role', 'inspector')->pluck('id');
+
+$inspectorEmployee = Rule::exists('employees', 'employee_no')
+    ->whereIn('user_id', $inspectorIds);
+
+if ($supervisorNo !== null) {
+    $inspectorEmployee->where('supervisor_no', $supervisorNo);
+}
+```
+
+`pluck` تجيب كل الأرقام للذاكرة. مع أعداد كبيرة جداً، الاستعلام الفرعي أحسن من `pluck`.
+
+### ملاحظة مراجع الكود على `pluck` (توصية، مش مطبقة)
+
+الكود اللي فوق هو **المعتمد**. مراجع الكود على PR 33 نبّه إن `pluck` تجيب أرقام **كل** المفتشين لـ PHP وتمررها لـ `whereIn`، في كل إضافة أو تعديل زيارة، حتى لو التعديل ما غيرش `employee_no`. لما يكثر المفتشين يكبر الاستعلام والذاكرة، ومع أعداد كبيرة جداً ممكن يتعدى حد الداتا بيس ويفشل الحفظ.
+
+**التوصية** لو وصلنا لأعداد كبيرة: نخلي الفلترة داخل الداتا بيس باستعلام فرعي (الكود اللي كان قبل PR 33):
 
 ```php
 $inspectorEmployee = Rule::exists('employees', 'employee_no')
@@ -186,25 +203,3 @@ $inspectorEmployee = Rule::exists('employees', 'employee_no')
         }
     });
 ```
-
-**نسخة أقصر جربناها** بـ `pluck` (PR 33) ورجعنا عنها:
-
-```php
-$inspectorIds = User::where('role', 'inspector')->pluck('id');
-
-$inspectorEmployee = Rule::exists('employees', 'employee_no')
-    ->whereIn('user_id', $inspectorIds);
-
-if ($supervisorNo !== null) {
-    $inspectorEmployee->where('supervisor_no', $supervisorNo);
-}
-```
-
-| | استعلام فرعي (الحالي) | `pluck` |
-|---|---|---|
-| القراءة | دوال داخل دوال | أسهل |
-| أرقام المفتشين | تقعد في الداتا بيس | تنجاب **كلها** لـ PHP |
-| لما يكثر المفتشين | حجم الاستعلام ثابت | الاستعلام والذاكرة يكبروا، ولأعداد كبيرة جداً ممكن يتعدى حد الداتا بيس ويفشل الحفظ |
-| تعديل بدون `employee_no` | ما يسألش على المفتشين | يجيب الأرقام على الفاضي |
-
-**التوصية** (ملاحظة مراجع الكود على PR 33): لو الكود فيه قائمة تكبر مع الوقت، خلي الفلترة داخل الداتا بيس (استعلام فرعي). و`pluck` تنفع للقوائم الصغيرة.
