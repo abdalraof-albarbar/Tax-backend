@@ -62,9 +62,9 @@ class BusinessController extends Controller
     public function destroy(Business $business)
     {
         abort_if(
-            $business->visits()->exists() || $business->taxDeclarations()->exists(),
+            $business->visits()->exists(),
             409,
-            'This business still has visits or tax declarations'
+            'This business still has visits'
         );
         $business->delete();
         return response()->json(null, 204);

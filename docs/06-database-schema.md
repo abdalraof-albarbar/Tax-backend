@@ -25,7 +25,6 @@ employee_no | supervisor_no | user_id
 | employees | `employee_no` (نص) | title, photo_url?, timestamps | user_id → users (unique)، region_id → regions، supervisor_no? → employees (نفس الجدول، set null) |
 | activity_types | `activity_type_id` | name (unique) | قيمتين من البداية: `نشاط شركة` و`نشاط تجاري` (يتضافوا في الـ migration) |
 | businesses | `tax_number` (نص) | name, status | region_id → regions، activity_type_id → activity_types |
-| tax_declarations | `declaration_id` | declaration_date, file_url | tax_number → businesses |
 | visits | `visit_id` | visit_date, status, risk_level? | tax_number → businesses، employee_no → employees |
 | reports | `report_id` | location (geography), report_time, qr_code (unique), status | visit_id → visits (unique) |
 | report_photos | `photo_id` | photo_url | report_id → reports (cascade) |
@@ -35,7 +34,7 @@ employee_no | supervisor_no | user_id
 
 ## ترتيب الملفات
 ```
-users (2014) → regions (2026_11_12) → employees (2026_11_22) → businesses → tax_declarations
+users (2014) → regions (2026_11_12) → employees (2026_11_22) → businesses
 → visits → reports → report_photos → report_documents
 ```
 
@@ -49,9 +48,6 @@ PostgreSQL يفرّق بين `employee_No` و`employee_no` (لأن Laravel يح�
 
 السبب أن `role` في `users` مش في `employees`. التحقق منه يصير في الكود (validation)،
 أو في الداتا بيس بـ composite FK (شوف [07-foreign-keys-postgis.md](07-foreign-keys-postgis.md)).
-
-## الاسم: tax_declarations
-كان `tax_returns`، وغيّرناه لـ `tax_declarations` (الإقرار الضريبي). الموديل `TaxDeclaration`.
 
 ## ليش المفاتيح بأسماء (region_id...) مش `id`؟
 عشان تطابق الـ ERD، ويكون واضح في الـ FK شن يقصد. الثمن: لازم تكتب اسم المفتاح في
