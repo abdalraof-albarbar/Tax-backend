@@ -123,7 +123,7 @@ foreach (['user', 'region', 'visit', 'report', 'report_photo',
 - `photo_url` و`document_url` مسار داخلي على السيرفر، **مش رابط**. الملف نفسه ينفتح بـ `GET /visits/{visit}/report/photos/{photo_id}/file` (أو `/documents/{document_id}/file`) مع نفس الـ `Authorization: Bearer`. صورة أو وثيقة مش من تقرير الزيارة هذي: **404** ([021](../problems/021-report-files-public.md)).
 
 ### زيارات المشرف والأدمن (`/api/react/visits`)
-- `store` و`update`: `visit_date` تاريخ، `status` نص، `risk_level` اختياري، `tax_number` لازم محل موجود، و`employee_no` لازم يكون موظف **مفتش** (حسابه `role = inspector`)، غير كذا **422** `The selected employee is not an inspector`. في `update` كل حقل `sometimes`.
+- `store` و`update`: `visit_date` تاريخ، `status` نص، `risk_level` اختياري، `tax_number` لازم محل موجود، و`employee_no` لازم يكون موظف **مفتش** (حسابه `role = inspector`)، ورقمه يتبعت **نص** (`"77"` مش `77`)، غير كذا **422**. في `update` كل حقل `sometimes`.
 - `show`: الزيارة مع المحل والموظف والتقرير (رقمه وحالته).
 - `destroy`: لو الزيارة عندها تقرير **409** `This visit already has a report`، وإلا **204**.
 

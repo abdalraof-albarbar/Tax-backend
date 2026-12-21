@@ -4,11 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Employee;
 use App\Models\Visit;
-use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class VisitController extends Controller
 {
+    private const MESSAGES = [
+        'employee_no.exists' => 'The selected employee is not one of your inspectors',
+    ];
+
     /**
      * Display a listing of the resource.
      */
@@ -24,7 +28,7 @@ class VisitController extends Controller
      */
     public function store(Request $request)
     {
-        $visit = Visit::create($request->validate($this->rules($request)));
+        $visit = Visit::create($request->validate($this->rules($request), self::MESSAGES));
 
         return response()->json($visit, 201);
     }
@@ -50,7 +54,7 @@ class VisitController extends Controller
     {
         $visit = Visit::visibleTo($request->user())->findOrFail($visit);
 
-        $visit->update($request->validate($this->rules($request, true)));
+        $visit->update($request->validate($this->rules($request, true), self::MESSAGES));
 
         return response()->json($visit);
     }
@@ -75,16 +79,12 @@ class VisitController extends Controller
         $user = $request->user();
 
         // The employee must be an inspector; a supervisor can only pick his own inspectors
-        // Built outside the closure so an account with no employee record gets 403 on every request
-        $inspectors = Employee::visibleTo($user)->whereRelation('user', 'role', 'inspector');
+        $myInspectors = Employee::visibleTo($user)
+            ->whereRelation('user', 'role', 'inspector')
+            ->select('employee_no');
 
-        $inspectorEmployee = function (string $attribute, mixed $value, Closure $fail) use ($inspectors) {
-            $allowed = is_scalar($value) && $inspectors->clone()->whereKey($value)->exists();
-
-            if (! $allowed) {
-                $fail('The selected employee is not one of your inspectors');
-            }
-        };
+        $isMyInspector = Rule::exists('employees', 'employee_no')
+            ->where(fn ($query) => $query->whereIn('employee_no', $myInspectors));
 
         return [
             'visit_date' => $required.'date',
@@ -92,8 +92,8 @@ class VisitController extends Controller
             'risk_level' => 'nullable|string|max:255',
             'tax_number' => $required.'exists:businesses,tax_number',
             'employee_no' => $partial
-                ? ['sometimes', 'required', $inspectorEmployee]
-                : ['required', $inspectorEmployee],
+                ? ['bail', 'sometimes', 'required', 'string', $isMyInspector]
+                : ['bail', 'required', 'string', $isMyInspector],
         ];
     }
 }
