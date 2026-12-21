@@ -170,7 +170,24 @@ User::pluck('name', 'id');                             // [7 => 'علي', 8 => '
 - `get()` ترجع كائنات كاملة (`id`، `name`، `email`...)، و`pluck('id')` ترجع الأرقام بس.
 - الـ SQL للسطر الثاني: `select id from users where role = 'inspector'`.
 
-**وين استعملناها:** `VisitController::rules`، باش الموظف المختار يكون حسابه مفتش، ولو الداخل مشرف يكون تابع له:
+## فحص المفتش في `VisitController`: الكود الحالي وتوصية المراجعة
+
+**الكود الحالي** (اللي معتمدينه) استعلام فرعي داخل الداتا بيس:
+
+```php
+$inspectorEmployee = Rule::exists('employees', 'employee_no')
+    ->where(function ($query) use ($supervisorNo) {
+        $query->whereIn('user_id', function ($users) {
+            $users->select('id')->from('users')->where('role', 'inspector');
+        });
+
+        if ($supervisorNo !== null) {
+            $query->where('supervisor_no', $supervisorNo);
+        }
+    });
+```
+
+**نسخة أقصر جربناها** بـ `pluck` (PR 33) ورجعنا عنها:
 
 ```php
 $inspectorIds = User::where('role', 'inspector')->pluck('id');
@@ -183,4 +200,11 @@ if ($supervisorNo !== null) {
 }
 ```
 
-`pluck` تجيب كل الأرقام للذاكرة. مع أعداد كبيرة جداً، الاستعلام الفرعي أحسن من `pluck`.
+| | استعلام فرعي (الحالي) | `pluck` |
+|---|---|---|
+| القراءة | دوال داخل دوال | أسهل |
+| أرقام المفتشين | تقعد في الداتا بيس | تنجاب **كلها** لـ PHP |
+| لما يكثر المفتشين | حجم الاستعلام ثابت | الاستعلام والذاكرة يكبروا، ولأعداد كبيرة جداً ممكن يتعدى حد الداتا بيس ويفشل الحفظ |
+| تعديل بدون `employee_no` | ما يسألش على المفتشين | يجيب الأرقام على الفاضي |
+
+**التوصية** (ملاحظة مراجع الكود على PR 33): لو الكود فيه قائمة تكبر مع الوقت، خلي الفلترة داخل الداتا بيس (استعلام فرعي). و`pluck` تنفع للقوائم الصغيرة.
