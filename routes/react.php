@@ -30,8 +30,8 @@ Route::middleware(['auth:sanctum', 'role:supervisor,admin'])->group(function () 
     Route::apiResource('report-photos', ReportPhotoController::class)->only(['index', 'show']);
     Route::apiResource('report-documents', ReportDocumentController::class)->only(['index', 'show']);
 
-    // الزيارات: المشرف يضيف ويغيّر الحالة. المسح للأدمن بس
-    Route::apiResource('visits', VisitController::class)->except('destroy');
+    // الزيارات: المشرف يضيف ويعدل ويمسح. زيارة عندها تقرير ما تنمسحش (409 في destroy)
+    Route::apiResource('visits', VisitController::class);
 
     // مؤقت: قبول التقرير توا بتغيير reports.status. يتحول للأدمن لما تجي approve و reject
     Route::apiResource('reports', ReportController::class)->only('update');
@@ -54,5 +54,4 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::apiResource('report-photos', ReportPhotoController::class)->only(['store', 'update', 'destroy']);
     Route::apiResource('report-documents', ReportDocumentController::class)->only(['store', 'update', 'destroy']);
     Route::apiResource('reports', ReportController::class)->only(['store', 'destroy']);
-    Route::apiResource('visits', VisitController::class)->only('destroy');
 });
