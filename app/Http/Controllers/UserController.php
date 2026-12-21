@@ -15,9 +15,9 @@ class UserController extends Controller
     {
         $query = User::query();
 
-        // المشرف يشوف المفتشين بس
-        if ($request->user()->role === 'supervisor' ) {
-            $query->where('role', 'inspector');
+        // المشرف يشوف مفتشينه بس
+        if ($request->user()->role === 'supervisor') {
+            $query->whereIn('id', Employee::visibleTo($request->user())->select('user_id'));
         }
 
         $users = $query->orderBy('id')->paginate(20);
