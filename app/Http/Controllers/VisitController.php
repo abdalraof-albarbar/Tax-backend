@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Models\Visit;
 use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
@@ -85,16 +86,14 @@ class VisitController extends Controller
         }
 
         // The employee must be an inspector; a supervisor can only pick his own inspectors
-        $inspectorEmployee = Rule::exists('employees', 'employee_no')
-            ->where(function ($query) use ($supervisorNo) {
-                $query->whereIn('user_id', function ($users) {
-                    $users->select('id')->from('users')->where('role', 'inspector');
-                });
+        $inspectorIds = User::where('role', 'inspector')->pluck('id');
 
-                if ($supervisorNo !== null) {
-                    $query->where('supervisor_no', $supervisorNo);
-                }
-            });
+        $inspectorEmployee = Rule::exists('employees', 'employee_no')
+            ->whereIn('user_id', $inspectorIds);
+
+        if ($supervisorNo !== null) {
+            $inspectorEmployee->where('supervisor_no', $supervisorNo);
+        }
 
         return [
             'visit_date' => $required.'date',
