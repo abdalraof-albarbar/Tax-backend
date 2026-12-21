@@ -24,9 +24,14 @@ class VisitController extends Controller
      */
     public function store(Request $request)
     {
-        $visit = Visit::create($request->validate($this->rules($request), [
-            'employee_no.exists' => 'The selected employee is not one of your inspectors',
-        ]));
+        $supervisorNo = $this->supervisorNo($request);
+        $data = $request->validate($this->rules($supervisorNo), [
+            'employee_no.exists' => 'The selected employee is not an active inspector of this supervisor',
+            'tax_number.unique' => 'This business already has an open visit',
+        ]);
+        $data['supervisor_no'] = $supervisorNo;
+        $data['status'] = empty($data['employee_no']) ? 'scheduled' : 'assigned';
+        $visit = Visit::create($data);
 
         return response()->json($visit, 201);
     }
@@ -41,6 +46,7 @@ class VisitController extends Controller
         return response()->json($visit->load([
             'business',
             'employee',
+            'supervisor',
             'report:report_id,visit_id,status',
         ]));
     }
@@ -51,9 +57,10 @@ class VisitController extends Controller
     public function update(Request $request, int $visit)
     {
         $visit = Visit::visibleTo($request->user())->findOrFail($visit);
+        abort_unless(in_array($visit->status, ['scheduled', 'assigned'], true), 409, 'This visit can no longer be edited');
 
-        $visit->update($request->validate($this->rules($request, true), [
-            'employee_no.exists' => 'The selected employee is not one of your inspectors',
+        $visit->update($request->validate($this->rules(null, $visit), [
+            'tax_number.unique' => 'This business already has an open visit',
         ]));
 
         return response()->json($visit);
@@ -73,36 +80,64 @@ class VisitController extends Controller
         return response()->json(null, 204);
     }
 
-    private function rules(Request $request, bool $partial = false): array
+    private function supervisorNo(Request $request): string
     {
-        $required = $partial ? 'sometimes|required|' : 'required|';
-        $user = $request->user();
-        $supervisorNo = null;
-
-        if ($user->role !== 'admin') {
-            $employee = $user->employee;
+        if ($request->user()->role !== 'admin') {
+            $employee = $request->user()->employee;
             abort_if(! $employee, 403, 'This account has no employee record');
-            $supervisorNo = $employee->employee_no;
+            $request->validate(['supervisor_no' => 'missing']);
+
+            return $employee->employee_no;
         }
 
-        // The employee must be an inspector; a supervisor can only pick his own inspectors
-        $inspectorIds = User::where('role', 'inspector')->pluck('id');
+        $supervisorIds = User::where('role', 'supervisor')->where('is_active', true)->pluck('id');
+        $data = $request->validate([
+            'supervisor_no' => [
+                'required',
+                'string',
+                Rule::exists('employees', 'employee_no')->whereIn('user_id', $supervisorIds),
+            ],
+        ]);
 
-        $inspectorEmployee = Rule::exists('employees', 'employee_no')
-            ->whereIn('user_id', $inspectorIds);
+        return $data['supervisor_no'];
+    }
 
-        if ($supervisorNo !== null) {
-            $inspectorEmployee->where('supervisor_no', $supervisorNo);
+    private function rules(?string $supervisorNo, ?Visit $visit = null): array
+    {
+        $taxNumber = Rule::unique('visits', 'tax_number')
+            ->whereNull('deleted_at')
+            ->whereNotIn('status', ['submitted', 'cancelled']);
+
+        if ($visit) {
+            $taxNumber->ignore($visit->visit_id, 'visit_id');
         }
 
-        return [
-            'visit_date' => $required.'date',
-            'status' => $required.'string|max:255',
+        $rules = [
+            'visit_date' => $visit ? 'sometimes|required|date' : 'required|date',
             'risk_level' => 'nullable|string|max:255',
-            'tax_number' => $required.'exists:businesses,tax_number',
-            'employee_no' => $partial
-                ? ['sometimes', 'required', 'string', $inspectorEmployee]
-                : ['required', 'string', $inspectorEmployee],
+            'tax_number' => [
+                $visit ? 'sometimes' : 'required',
+                'required',
+                'string',
+                'exists:businesses,tax_number',
+                $taxNumber,
+            ],
+            // Set by the server, never sent. "missing" also rejects null
+            'status' => 'missing',
         ];
+
+        if ($visit) {
+            // The inspector is chosen once: no reassigning
+            $rules['employee_no'] = 'missing';
+            $rules['supervisor_no'] = 'missing';
+        } else {
+            $inspectorIds = User::where('role', 'inspector')->where('is_active', true)->pluck('id');
+            $inspectorEmployee = Rule::exists('employees', 'employee_no')
+                ->whereIn('user_id', $inspectorIds)
+                ->where('supervisor_no', $supervisorNo);
+            $rules['employee_no'] = ['nullable', 'string', $inspectorEmployee];
+        }
+
+        return $rules;
     }
 }

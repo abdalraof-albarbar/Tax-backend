@@ -63,7 +63,9 @@ class EmployeeController extends Controller
     public function destroy(Employee $employee)
     {
         abort_if(
-            $employee->visits()->exists() || $employee->subordinates()->exists(),
+            $employee->visits()->withTrashed()->exists()
+                || $employee->supervisedVisits()->withTrashed()->exists()
+                || $employee->subordinates()->exists(),
             409,
             'This employee still has visits or subordinates'
         );

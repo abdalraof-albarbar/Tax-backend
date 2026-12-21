@@ -62,7 +62,7 @@ class BusinessController extends Controller
     public function destroy(Business $business)
     {
         abort_if(
-            $business->visits()->exists(),
+            $business->visits()->withTrashed()->exists(),
             409,
             'This business still has visits'
         );

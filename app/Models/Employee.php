@@ -34,6 +34,11 @@ class Employee extends Model
         return $this->hasMany(Visit::class, 'employee_no', 'employee_no');
     }
 
+    public function supervisedVisits(): HasMany
+    {
+        return $this->hasMany(Visit::class, 'supervisor_no', 'employee_no');
+    }
+
     /**
      * Admin sees every employee. A supervisor sees only the inspectors who
      * report to him (supervisor_no = his employee_no).

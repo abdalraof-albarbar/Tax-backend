@@ -1,5 +1,7 @@
 # 5. المفتش يغير حالة زيارته (`PATCH /api/flutter/visits/{visit}`)
 
+> **قديم:** الرابط هذا **تشال** (2026-12-22) بعد ما `status` ولى `ENUM`. الجديد في [03-routes.md](../03-routes.md).
+
 الملفات: `routes/flutter.php` و`app/Http/Controllers/InspectorVisitController.php` و`app/Http/Controllers/Concerns/FindsInspectorEmployee.php`
 الـ middleware: `auth:sanctum` و`role:inspector`.
 

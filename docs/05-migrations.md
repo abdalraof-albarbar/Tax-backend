@@ -63,6 +63,18 @@ Schema::table('users', function (Blueprint $table) {
 | `SQLSTATE[42830] there is no unique constraint matching given keys` | FK ذاتي داخل `Schema::create` قبل ما الـ primary key النصي يتعمل. الصح تحطه في `Schema::table` منفصل |
 | `relation "regions" already exists` | مسحت ملف migration قديم وعملت واحد جديد باسم مختلف، والجدول لسا في الداتا بيس |
 
+## `ENUM` بـ SQL
+حالات الزيارة نوع في PostgreSQL نفسه، ونكتبوه بـ SQL في الـ migration:
+```php
+DB::statement('DROP TYPE IF EXISTS visit_status');
+DB::statement("CREATE TYPE visit_status AS ENUM ('scheduled', 'assigned', ...)");
+// داخل Schema::create
+$table->rawColumn('status', 'visit_status')->default('scheduled');
+```
+- أي قيمة مش في القائمة ترفضها الداتا بيس نفسها.
+- **ليش `DROP TYPE IF EXISTS`؟** `migrate:fresh` يمسح الجداول بس ويخلي الأنواع، فالمرة الثانية يطلع `type "visit_status" already exists`.
+- `$table->enum(...)` في Laravel مع PostgreSQL يعمل عمود نص وعليه `CHECK`، مش نوع `ENUM`.
+
 ## تعديل ملف migration بعد ما تنفّذ
 `migrate:status` يقول `Ran`، يعني الجدول في الداتا بيس بالشكل القديم. تعديل الملف **وحده ما يغيّرش شي**.
 - **في التطوير (ما فيش بيانات مهمة):** `php artisan migrate:fresh` ⚠️ يمسح الكل ويعاود يبني من الملفات.

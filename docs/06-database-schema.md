@@ -25,12 +25,14 @@ employee_no | supervisor_no | user_id
 | employees | `employee_no` (نص) | title, photo_url?, timestamps | user_id → users (unique)، region_id → regions، supervisor_no? → employees (نفس الجدول، set null) |
 | activity_types | `activity_type_id` | name (unique) | قيمتين من البداية: `نشاط شركة` و`نشاط تجاري` (يتضافوا في الـ migration) |
 | businesses | `tax_number` (نص) | name, status | region_id → regions، activity_type_id → activity_types |
-| visits | `visit_id` | visit_date, status, risk_level? | tax_number → businesses، employee_no → employees |
+| visits | `visit_id` | visit_date, status (ENUM `visit_status`), risk_level?, start_location? (geography), started_at?, rejection_reason?, deleted_at? | tax_number → businesses، employee_no? → employees (المفتش)، supervisor_no → employees (المشرف) |
 | reports | `report_id` | location (geography), report_time, qr_code (unique), status | visit_id → visits (unique) |
 | report_photos | `photo_id` | photo_url | report_id → reports (cascade) |
 | report_documents | `document_id` | document_url | report_id → reports (cascade) |
 
 `?` = nullable.
+
+**زيارة مفتوحة وحدة لكل محل:** الـ index `visits_one_open_per_business` يمنع زيارتين مفتوحين لنفس `tax_number`. "مفتوحة" يعني مش `submitted` ولا `cancelled` ولا ممسوحة. الكود يتأكد قبل، والـ index يحمي لو جوا طلبين في نفس اللحظة.
 
 ## ترتيب الملفات
 ```
@@ -43,7 +45,7 @@ PostgreSQL يفرّق بين `employee_No` و`employee_no` (لأن Laravel يح�
 عشان هذا كل الأعمدة بحروف صغيرة و `_`، مثلاً `employee_no` و`supervisor_no`.
 
 ## اللي الداتا بيس ما تقدرش تتأكد منه
-- `visits.employee_no` يقبل أي موظف، والداتا بيس ما تتأكدش أنه **مفتش**.
+- `visits.employee_no` و`visits.supervisor_no` يقبلوا أي موظف، والداتا بيس ما تتأكدش أن الأول **مفتش** والثاني **مشرف**.
 - `employees.supervisor_no` يقبل أي موظف، وما تتأكدش أنه **مشرف**.
 
 السبب أن `role` في `users` مش في `employees`. التحقق منه يصير في الكود (validation)،
