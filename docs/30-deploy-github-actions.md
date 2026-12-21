@@ -44,3 +44,16 @@ docker compose ps
 - `.dockerignore` فيه `storage/app/report_photos` و`storage/app/report_documents` باش ما تدخلش ملفات مرفوعة محلية في الـ image.
 - أول نشر بعد التغيير ينشئ الـ volume فاضي. أي ملفات اترفعت قبل كده كانت داخل الـ container القديم وما تتنقلش.
 - لو تبي تشوف الملفات على السيرفر: `docker volume inspect <project>_laravel_storage`.
+
+## إعادة بناء القاعدة مع الحسابات
+```bash
+docker compose exec laravel-backend php artisan migrate:fresh --seed --force
+```
+- **يمسح كل بيانات القاعدة**، وبعدها يعمل حساب أدمن وحساب مفتش.
+- **ما يمسحش الملفات المرفوعة:** صور ووثائق التقارير في الـ volume `laravel_storage`، فتقعد بدون أي سجل يشاور عليها. لو تبي تمسحها معاها (**نهائياً، بدون رجوع**)، شغّل بعد الأمر اللي فوق:
+  ```bash
+  docker compose exec laravel-backend rm -rf storage/app/report_photos storage/app/report_documents
+  ```
+- القيم تيجي من `.env` على السيرفر: `SEED_ADMIN_EMAIL` و`SEED_INSPECTOR_EMAIL` و`SEED_PASSWORD`، وتتمرر للـ container من `docker-compose.yml`. لو وحدة ناقصة، `docker compose` يوقف برسالة واضحة.
+- بعد تغيير `.env` لازم `docker compose up -d laravel-backend` باش الـ container ياخذ القيم الجديدة.
+

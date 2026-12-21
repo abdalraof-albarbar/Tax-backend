@@ -64,6 +64,10 @@ services:
       DB_DATABASE: ${DB_DATABASE:?set a database name}
       DB_USERNAME: ${DB_USERNAME:?set a database username}
       DB_PASSWORD: ${DB_PASSWORD:?set a database password}
+      # read by the seeders (php artisan migrate:fresh --seed): .env is not inside the image
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:?set the seed admin email}
+      SEED_INSPECTOR_EMAIL: ${SEED_INSPECTOR_EMAIL:?set the seed inspector email}
+      SEED_PASSWORD: ${SEED_PASSWORD:?set the seed password}
     ports:
       - "${LARAVEL_BACKEND_PORT:?set a backend port}"
     depends_on:
