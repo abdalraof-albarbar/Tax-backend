@@ -43,8 +43,6 @@ Route::middleware('api')->prefix('api/react')
 | GET | `/api/flutter/visits/{visit}/report` | مفتش (زيارته بس) | `report` |
 | POST | `/api/flutter/visits/{visit}/report` | مفتش (زيارته بس) | `storeReport` |
 | PATCH | `/api/flutter/visits/{visit}` | مفتش (زيارته بس) | `updateStatus` |
-| GET | `/api/flutter/violation-types` | مفتش | `InspectorReportController@violationTypes` |
-| PUT | `/api/flutter/visits/{visit}/report/violations` | مفتش (زيارته بس) | `syncViolations` |
 | POST | `/api/flutter/visits/{visit}/report/photos` | مفتش (زيارته بس) | `addPhoto` |
 | POST | `/api/flutter/visits/{visit}/report/documents` | مفتش (زيارته بس) | `addDocument` |
 | GET | `/api/flutter/visits/{visit}/report/photos/{id}/file` | مفتش (زيارته بس) | `photoFile` (الصورة نفسها) |
@@ -73,7 +71,7 @@ Route::middleware('api')->prefix('api/react')
 
 **الزيارات (`visits`) والمشرف**: الأدمن يشوف ويعدّل **كل** الزيارات. المشرف يشوف ويعدّل ويحذف زيارات **المفتشين التابعين له بس** (`employees.supervisor_no` = رقم موظفه). زيارة مفتش تابع لمشرف ثاني: **404**، وعند الإنشاء أو التعديل `employee_no` لازم يكون مفتش تابع له (غير كده **422**). مشرف بدون سجل موظف: **403**. نفس القاعدة على `reports` و`report-photos` و`report-documents`: المشرف يشوف ويعدّل ويحذف تقارير (وصور ووثائق) زيارات مفتشينه بس (غيرها **404**)، وما يقدرش يضيف تقرير أو صورة أو وثيقة لزيارة أو تقرير مفتش مشرف ثاني. القاعدة مكتوبة مرة وحدة في `scopeVisibleTo` في الـ Models (`Visit` ثم `Report` ثم `ReportPhoto` و`ReportDocument`).
 
-**باقي الجداول**: `regions` و`activity-types` و`businesses` و`tax-declarations` و`visits` و`reports` و`report-photos` و`report-documents` و`violation-types`. المشرف والأدمن يعملوا **كل شي** (الخمس دوال):
+**باقي الجداول**: `regions` و`activity-types` و`businesses` و`tax-declarations` و`visits` و`reports` و`report-photos` و`report-documents`. المشرف والأدمن يعملوا **كل شي** (الخمس دوال):
 
 | Method | الرابط (مثال `regions`) | مين | الدالة |
 |---|---|---|---|
@@ -83,7 +81,7 @@ Route::middleware('api')->prefix('api/react')
 | PUT/PATCH | `/api/react/regions/{region}` | مشرف، أدمن | `update` |
 | DELETE | `/api/react/regions/{region}` | مشرف، أدمن | `destroy` |
 
-- الدوال اتكتبت في: `Business` و`Employee` و`Region` و`Report` و`ReportPhoto` و`ReportDocument` (و`index` في `TaxDeclaration` و`ViolationType` و`Visit`). الباقي من دوال هذي التلاتة (`store` و`show` و`update` و`destroy`) لسه فاضي.
+- الدوال اتكتبت في: `Business` و`Employee` و`Region` و`Report` و`ReportPhoto` و`ReportDocument` (و`index` في `TaxDeclaration` و`Visit`). الباقي من دوال هذي التلاتة (`store` و`show` و`update` و`destroy`) لسه فاضي.
 - أسماء الحقول في `validate` اتصلحت لتطابق الأعمدة، وانضاف `$fillable` للـ Models ([018](../problems/018-crud-validation-not-matching-schema.md)). جُربت على SQLite؛ `Report::store` (PostGIS) ما اتجربتش. الشرح بالرسم في [27-crud-controllers.html](27-crud-controllers.html).
 - الحذف بدل 500 (الـ FK) يرجّع **409** برسالة: منطقة فيها موظفين أو محلات (`This region still has employees or businesses`)، محل عنده زيارات أو إقرارات (`This business still has visits or tax declarations`)، موظف عنده زيارات أو مرؤوسين (`This employee still has visits or subordinates`).
 - اسم المنطقة فريد: تكرار الاسم في `store` أو `update` **422** (في `update` تقدر تحفظ المنطقة باسمها الحالي).
@@ -98,7 +96,7 @@ Route::middleware('api')->prefix('api/react')
 في `app/Providers/RouteServiceProvider.php` داخل `boot()`:
 ```php
 foreach (['user', 'region', 'visit', 'report', 'report_photo',
-          'report_document', 'tax_declaration', 'violation_type'] as $param) {
+          'report_document', 'tax_declaration'] as $param) {
     Route::pattern($param, '[0-9]{1,18}');
 }
 ```
@@ -111,7 +109,7 @@ foreach (['user', 'region', 'visit', 'report', 'report_photo',
 - كل استعلام يبدا من سجل الموظف متاع صاحب التوكن (`user->employee->visits()`)، فزيارة مفتش ثاني ترجّع **404**.
 - حساب مفتش بدون سجل في `employees` يرجّع **403**.
 - القائمة 20 في الصفحة، الأحدث أولاً، ومع كل زيارة المحل و`report` (رقمه وحالته) أو `null`.
-- `/visits/{visit}/report` يرجّع التقرير كامل (`latitude` و`longitude` والصور والوثائق والمخالفات). التطبيق **ما يحتاجش** رقم التقرير: رقم الزيارة يكفي لأن كل زيارة عندها تقرير واحد بالكثير.
+- `/visits/{visit}/report` يرجّع التقرير كامل (`latitude` و`longitude` والصور والوثائق). التطبيق **ما يحتاجش** رقم التقرير: رقم الزيارة يكفي لأن كل زيارة عندها تقرير واحد بالكثير.
 - زيارة بدون تقرير: **404** `This visit has no report yet`.
 - `POST /visits/{visit}/report` يضيف تقرير لزيارة المفتش بس. الـ body فيه `latitude` (بين -90 و90)، `longitude` (بين -180 و180)، `report_time` (تاريخ صالح)، و`qr_code` (نص فريد أقصاه 255). `visit_id` يجي من الزيارة في الرابط، والحالة يحددها السيرفر إلى `بانتظار المراجعة` (نفس صيغة الحالات الموجودة).
 - الرد **201** بالتقرير وفيه `latitude` و`longitude` كأرقام، بدون قيمة `location` الثنائية. زيارة مفتش ثاني أو مش موجودة: **404**؛ زيارة عندها تقرير من قبل: **409** `This visit already has a report`؛ بيانات غير صالحة أو `qr_code` مكرر: **422**.
@@ -119,8 +117,6 @@ foreach (['user', 'region', 'visit', 'report', 'report_photo',
 ### إجراءات المفتش على تقريره
 - كلها تبدأ من زياراته هو (`user->employee->visits()`): زيارة مفتش ثاني **404**، وزيارة ما عندها تقرير **404** `This visit has no report yet`.
 - `PATCH /visits/{visit}` body: `status` واحدة من `مجدولة` أو `مكتملة` (غيرها 422). يغيّر الحالة بس.
-- `GET /violation-types`: قائمة أنواع المخالفات مرتبة بالاسم، 50 في الصفحة (قائمة عامة، مش خاصة بمفتش).
-- `PUT /visits/{visit}/report/violations` body: `violation_type_ids` مصفوفة أرقام موجودة وغير مكررة. تستبدل مخالفات التقرير كلها بالمصفوفة (`sync`) وترجّع القائمة الجديدة.
 - `POST /visits/{visit}/report/photos` (multipart، الحقل `photo`: jpg أو jpeg أو png، حتى 5MB) و`/documents` (الحقل `document`: pdf أو jpg أو jpeg أو png، حتى 5MB). الرد **201** والمسار يتحفظ في `photo_url` أو `document_url`.
 - `photo_url` و`document_url` مسار داخلي على السيرفر، **مش رابط**. الملف نفسه ينفتح بـ `GET /visits/{visit}/report/photos/{photo_id}/file` (أو `/documents/{document_id}/file`) مع نفس الـ `Authorization: Bearer`. صورة أو وثيقة مش من تقرير الزيارة هذي: **404** ([021](../problems/021-report-files-public.md)).
 

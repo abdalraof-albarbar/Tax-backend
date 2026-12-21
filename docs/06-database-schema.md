@@ -1,7 +1,7 @@
 # 6. الجداول (حسب آخر تعديل)
 
 الرسمة القديمة في [tax-erd.pdf](tax-erd.pdf) فيها `supervisors` و`inspectors` منفصلين. توا تغيّرت (شوف تحت).
-كل الجداول فيها `created_at` و`updated_at`، ما عدا الجدول الوسيط `report_violations`.
+كل الجداول فيها `created_at` و`updated_at`.
 
 ## القرار الأساسي
 1. **جدول `users` واحد لتسجيل الدخول.** `role` تفرق: `admin` أو `supervisor` أو `inspector`.
@@ -30,15 +30,13 @@ employee_no | supervisor_no | user_id
 | reports | `report_id` | location (geography), report_time, qr_code (unique), status | visit_id → visits (unique) |
 | report_photos | `photo_id` | photo_url | report_id → reports (cascade) |
 | report_documents | `document_id` | document_url | report_id → reports (cascade) |
-| violation_types | `violation_type_id` | name (unique) | |
-| report_violations | (report_id, violation_type_id) | | جدول وسيط بدون موديل |
 
 `?` = nullable.
 
 ## ترتيب الملفات
 ```
 users (2014) → regions (2026_11_12) → employees (2026_11_22) → businesses → tax_declarations
-→ visits → reports → report_photos → report_documents → violation_types → report_violations
+→ visits → reports → report_photos → report_documents
 ```
 
 ## أسماء الأعمدة: كلها حروف صغيرة

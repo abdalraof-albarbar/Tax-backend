@@ -37,7 +37,6 @@ flowchart LR
 | 3 | [03-react-reports.md](03-react-reports.md) | `/api/react/reports`: كل دالة صارت تمر على `visibleTo` |
 | 4 | [04-react-photos-documents.md](04-react-photos-documents.md) | `/api/react/report-photos` و`/report-documents` |
 | 5 | [05-flutter-visit-status.md](05-flutter-visit-status.md) | `PATCH /api/flutter/visits/{visit}` والـ trait `FindsInspectorEmployee` |
-| 6 | [06-flutter-violations.md](06-flutter-violations.md) | `GET /violation-types` و`PUT /visits/{visit}/report/violations` |
 | 7 | [07-flutter-photos-documents.md](07-flutter-photos-documents.md) | `POST /visits/{visit}/report/photos` و`/documents` |
 
 ## كل ملف كود اتغير، وين مرسوم

@@ -25,8 +25,6 @@ Route::middleware(['auth:sanctum', 'role:inspector'])->group(function () {
 
     // Inspector visit updates and report evidence.
     Route::patch('/visits/{visit}', [InspectorVisitController::class, 'updateStatus']);
-    Route::get('/violation-types', [InspectorReportController::class, 'violationTypes']);
-    Route::put('/visits/{visit}/report/violations', [InspectorReportController::class, 'syncViolations']);
     Route::post('/visits/{visit}/report/photos', [InspectorReportController::class, 'addPhoto']);
     Route::post('/visits/{visit}/report/documents', [InspectorReportController::class, 'addDocument']);
     Route::get('/visits/{visit}/report/photos/{report_photo}/file', [InspectorReportController::class, 'photoFile']);

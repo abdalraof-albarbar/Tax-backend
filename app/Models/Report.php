@@ -3,7 +3,6 @@
 namespace App\Models;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -44,12 +43,4 @@ class Report extends Model
     {
         return $this->hasMany(ReportDocument::class, 'report_id', 'report_id');
     }
-    public function violationTypes(): BelongsToMany
-{
-    return $this->belongsToMany(
-        ViolationType::class, 'report_violations',
-        'report_id', 'violation_type_id',
-        'report_id', 'violation_type_id'
-    );
-}
 }

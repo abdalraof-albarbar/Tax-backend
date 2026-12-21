@@ -8,12 +8,13 @@ class DatabaseSeeder extends Seeder
 {
     /**
      * Seed the application's database.
-     * Only the first admin user for now.
+     * Only one admin and one inspector account.
      */
     public function run(): void
     {
         $this->call([
             AdminSeeder::class,
+            InspectorSeeder::class,
         ]);
     }
 }

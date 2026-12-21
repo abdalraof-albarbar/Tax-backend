@@ -6,31 +6,12 @@ use App\Http\Controllers\Concerns\FindsInspectorEmployee;
 use App\Http\Controllers\Concerns\ServesReportFiles;
 use App\Models\ReportDocument;
 use App\Models\ReportPhoto;
-use App\Models\ViolationType;
 use Illuminate\Http\Request;
 
 class InspectorReportController extends Controller
 {
     use FindsInspectorEmployee;
     use ServesReportFiles;
-
-    public function violationTypes()
-    {
-        return response()->json(ViolationType::query()->orderBy('name')->paginate(50));
-    }
-
-    public function syncViolations(Request $request, int $visit)
-    {
-        $report = $this->reportForVisit($request, $visit);
-        $data = $request->validate([
-            'violation_type_ids' => 'required|array',
-            'violation_type_ids.*' => 'required|integer|exists:violation_types,violation_type_id|distinct',
-        ]);
-
-        $report->violationTypes()->sync($data['violation_type_ids']);
-
-        return response()->json($report->load('violationTypes')->violationTypes);
-    }
 
     public function addPhoto(Request $request, int $visit)
     {

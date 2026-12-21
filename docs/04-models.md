@@ -24,9 +24,9 @@ protected $keyType = 'string';          // نوعه نص
 
 ## الـ Models توا
 `User` و`Employee` (بدل `Inspector` و`Supervisor`) و`Region` و`Business` و`TaxDeclaration` و`Visit`
-و`Report` و`ReportPhoto` و`ReportDocument` و`ViolationType`. `report_violations` ما عنده موديل.
+و`Report` و`ReportPhoto` و`ReportDocument`.
 ## الـ timestamps
-كل الجداول فيها `created_at` و`updated_at` (`$table->timestamps()` في الـ migration)، ما عدا الجدول الوسيط `report_violations`.
+كل الجداول فيها `created_at` و`updated_at` (`$table->timestamps()` في الـ migration).
 فالـ Models ما تحتاجش `$timestamps = false`، وLaravel يعبّي العمودين لوحده عند الإنشاء والتعديل.
 
 لو تبي تضيفهم لجدول موجود على داتا بيس شغالة: migration جديد بـ `Schema::table`.
