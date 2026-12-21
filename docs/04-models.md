@@ -150,3 +150,37 @@ where "report_id" in (
 
 ### ليش مش SQL مباشر (`DB::select`)؟
 الـ SQL فوق هو نفسه اللي Eloquent يبعته، فما فيش فرق في السرعة. لكن الـ scope ينضاف لأي استعلام (`->where(...)`، `->paginate()`، `findOrFail`)، ويرجع Models مش صفوف خام، وأسماء الأعمدة مكتوبة مرة وحدة في العلاقة. SQL مباشر يفيد لتقرير ثقيل فيه `join` وحسابات كثيرة، مش لشرط صلاحيات زي هذا.
+
+## `pluck`: عمود واحد كقائمة
+
+`pluck` تجيب **عمود واحد** من كل الصفوف، مش كائنات كاملة.
+
+| id | name | role |
+|---|---|---|
+| 7 | علي | inspector |
+| 8 | منى | inspector |
+| 9 | خالد | supervisor |
+
+```php
+User::pluck('name');                                   // ['علي', 'منى', 'خالد']
+User::where('role', 'inspector')->pluck('id');         // [7, 8]
+User::pluck('name', 'id');                             // [7 => 'علي', 8 => 'منى', 9 => 'خالد']  (القيمة ثم المفتاح)
+```
+
+- `get()` ترجع كائنات كاملة (`id`، `name`، `email`...)، و`pluck('id')` ترجع الأرقام بس.
+- الـ SQL للسطر الثاني: `select id from users where role = 'inspector'`.
+
+**وين استعملناها:** `VisitController::rules`، باش الموظف المختار يكون حسابه مفتش، ولو الداخل مشرف يكون تابع له:
+
+```php
+$inspectorIds = User::where('role', 'inspector')->pluck('id');
+
+$inspectorEmployee = Rule::exists('employees', 'employee_no')
+    ->whereIn('user_id', $inspectorIds);
+
+if ($supervisorNo !== null) {
+    $inspectorEmployee->where('supervisor_no', $supervisorNo);
+}
+```
+
+`pluck` تجيب كل الأرقام للذاكرة. مع أعداد كبيرة جداً، الاستعلام الفرعي أحسن من `pluck`.
