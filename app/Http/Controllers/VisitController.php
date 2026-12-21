@@ -101,8 +101,8 @@ class VisitController extends Controller
             'risk_level' => 'nullable|string|max:255',
             'tax_number' => $required.'exists:businesses,tax_number',
             'employee_no' => $partial
-                ? ['sometimes', 'required', $inspectorEmployee]
-                : ['required', $inspectorEmployee],
+                ? ['sometimes', 'required', 'string', $inspectorEmployee]
+                : ['required', 'string', $inspectorEmployee],
         ];
     }
 }
