@@ -183,3 +183,22 @@ if ($supervisorNo !== null) {
 ```
 
 `pluck` تجيب كل الأرقام للذاكرة. مع أعداد كبيرة جداً، الاستعلام الفرعي أحسن من `pluck`.
+
+### ملاحظة مراجع الكود على `pluck` (توصية، مش مطبقة)
+
+الكود اللي فوق هو **المعتمد**. مراجع الكود على PR 33 نبّه إن `pluck` تجيب أرقام **كل** المفتشين لـ PHP وتمررها لـ `whereIn`، في كل إضافة أو تعديل زيارة، حتى لو التعديل ما غيرش `employee_no`. لما يكثر المفتشين يكبر الاستعلام والذاكرة، ومع أعداد كبيرة جداً ممكن يتعدى حد الداتا بيس ويفشل الحفظ.
+
+**التوصية** لو وصلنا لأعداد كبيرة: نخلي الفلترة داخل الداتا بيس باستعلام فرعي (الكود اللي كان قبل PR 33):
+
+```php
+$inspectorEmployee = Rule::exists('employees', 'employee_no')
+    ->where(function ($query) use ($supervisorNo) {
+        $query->whereIn('user_id', function ($users) {
+            $users->select('id')->from('users')->where('role', 'inspector');
+        });
+
+        if ($supervisorNo !== null) {
+            $query->where('supervisor_no', $supervisorNo);
+        }
+    });
+```
