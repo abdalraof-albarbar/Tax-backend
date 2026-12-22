@@ -12,7 +12,7 @@ class BusinessController extends Controller
      */
     public function index()
     {
-          $query = Business::with('activityType');
+          $query = Business::with(['activityType', 'region:region_id,name']);
      $businesses = $query->orderBy('tax_number')->paginate(20);
         return response()->json($businesses);
     }
@@ -38,7 +38,7 @@ class BusinessController extends Controller
      */
     public function show(Business $business)
     {
-        return response()->json($business->load('activityType'));
+        return response()->json($business->load(['activityType', 'region:region_id,name']));
     }
 
     /**

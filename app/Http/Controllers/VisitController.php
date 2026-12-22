@@ -19,7 +19,15 @@ class VisitController extends Controller
      */
     public function index(Request $request)
     {
-        $visits = Visit::visibleTo($request->user())->orderBy('visit_id')->paginate(20);
+        // only the names the table shows, loaded for the whole page at once
+        $visits = Visit::visibleTo($request->user())
+            ->with([
+                'business:tax_number,name',
+                'employee:employee_no,user_id',
+                'employee.user:id,name',
+            ])
+            ->orderBy('visit_id')
+            ->paginate(20);
 
         return response()->json($visits);
     }
@@ -50,7 +58,7 @@ class VisitController extends Controller
 
         return response()->json($visit->load([
             'business',
-            'employee',
+            'employee.user:id,name',
             'supervisor',
             'report:report_id,visit_id,status',
         ]));
