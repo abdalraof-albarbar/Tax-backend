@@ -155,6 +155,7 @@ class VisitController extends Controller
         $rules = [
             'visit_date' => $visit ? 'sometimes|required|date' : 'required|date',
             'risk_level' => 'nullable|string|max:255',
+            'notes' => 'nullable|string|max:255',
             'tax_number' => [
                 $visit ? 'sometimes' : 'required',
                 'required',

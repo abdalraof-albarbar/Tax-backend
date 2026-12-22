@@ -21,6 +21,7 @@ return new class extends Migration
             $table->date('visit_date');
             $table->rawColumn('status', 'visit_status')->default('scheduled');
             $table->string('risk_level')->nullable();
+            $table->string('notes')->nullable();
             $table->string('tax_number');
             $table->foreign('tax_number')->references('tax_number')->on('businesses');
             $table->string('employee_no')->nullable()->index();
