@@ -13,7 +13,7 @@ class Visit extends Model
     use SoftDeletes;
 
     protected $primaryKey = 'visit_id';
-    protected $fillable = ['visit_date', 'status', 'risk_level', 'tax_number', 'employee_no', 'supervisor_no'];
+    protected $fillable = ['visit_date', 'status', 'risk_level', 'notes', 'tax_number', 'employee_no', 'supervisor_no'];
     protected $hidden = ['start_location'];
 
     public function business(): BelongsTo

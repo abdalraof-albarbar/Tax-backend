@@ -87,6 +87,22 @@ class VisitController extends Controller
     }
 
     /**
+     * Cancel a visit that has not been sent for review yet. The visit stays in the list.
+     */
+    public function cancel(Request $request, int $visit)
+    {
+        $visit = Visit::visibleTo($request->user())->findOrFail($visit);
+
+        // the status is checked inside the UPDATE, so a change made at the same moment is not overwritten
+        $cancelled = Visit::whereKey($visit->visit_id)
+            ->whereIn('status', ['scheduled', 'assigned', 'started'])
+            ->update(['status' => 'cancelled']);
+        abort_if($cancelled === 0, 409, 'This visit can no longer be cancelled');
+
+        return response()->json($visit->refresh());
+    }
+
+    /**
      * Two requests for the same business can both pass validation at the same moment.
      * The database index saves only one, so the other gets the validator's 422, not a 500.
      */
@@ -139,6 +155,7 @@ class VisitController extends Controller
         $rules = [
             'visit_date' => $visit ? 'sometimes|required|date' : 'required|date',
             'risk_level' => 'nullable|string|max:255',
+            'notes' => 'nullable|string|max:255',
             'tax_number' => [
                 $visit ? 'sometimes' : 'required',
                 'required',

@@ -70,7 +70,7 @@ Route::middleware('api')->prefix('api/react')
 | PUT/PATCH | `/api/react/employees/{employee}` | أدمن | `update` |
 | DELETE | `/api/react/employees/{employee}` | أدمن | `destroy` |
 
-**الزيارات (`visits`) والمشرف**: الأدمن يشوف ويعدّل **كل** الزيارات. المشرف يشوف ويضيف ويعدّل ويمسح **الزيارات اللي هو صاحبها بس** (`visits.supervisor_no` = رقم موظفه)، حتى لو مازال ما تعينلهاش مفتش، وحتى لو المفتش انتقل لمشرف ثاني. زيارة مشرف ثاني: **404**. وعند الإنشاء `employee_no` لازم يكون مفتش شغال تابع له (غير كده **422**). مشرف بدون سجل موظف: **403**. نفس القاعدة على `reports` و`report-photos` و`report-documents`: المشرف يشوف تقارير (وصور ووثائق) زياراته بس (غيرها **404**). القاعدة مكتوبة مرة وحدة في `scopeVisibleTo` في الـ Models (`Visit` ثم `Report` ثم `ReportPhoto` و`ReportDocument`).
+**الزيارات (`visits`) والمشرف**: الأدمن يشوف ويعدّل **كل** الزيارات. المشرف يشوف ويضيف ويعدّل ويلغي **الزيارات اللي هو صاحبها بس** (`visits.supervisor_no` = رقم موظفه)، حتى لو مازال ما تعينلهاش مفتش، وحتى لو المفتش انتقل لمشرف ثاني. زيارة مشرف ثاني: **404**. وعند الإنشاء `employee_no` لازم يكون مفتش شغال تابع له (غير كده **422**). مشرف بدون سجل موظف: **403**. نفس القاعدة على `reports` و`report-photos` و`report-documents`: المشرف يشوف تقارير (وصور ووثائق) زياراته بس (غيرها **404**). القاعدة مكتوبة مرة وحدة في `scopeVisibleTo` في الـ Models (`Visit` ثم `Report` ثم `ReportPhoto` و`ReportDocument`).
 
 **باقي الجداول**: `regions` و`activity-types` و`businesses` و`visits` و`reports` و`report-photos` و`report-documents`. الأدمن يعمل **كل شي**، والمشرف **يقرا بس** (`index` و`show`)، إلا الزيارات (تحت الجدول):
 
@@ -87,8 +87,9 @@ Route::middleware('api')->prefix('api/react')
 - الحذف بدل 500 (الـ FK) يرجّع **409** برسالة: منطقة فيها موظفين أو محلات (`This region still has employees or businesses`)، محل عنده زيارات (`This business still has visits`)، موظف عنده زيارات أو مرؤوسين، أو مشرف صاحب زيارات (`This employee still has visits or subordinates`). الزيارات الممسوحة (soft delete) تنحسب حتى هي.
 - اسم المنطقة فريد: تكرار الاسم في `store` أو `update` **422** (في `update` تقدر تحفظ المنطقة باسمها الحالي).
 - ما اتربطوش في `flutter.php` لأن المفتش صلاحياته محدودة: ينضاف له بس اللي يحتاجه، رابط برابط، مع `role:inspector`.
-- **صلاحيات المشرف** (2026-12-22): يقرا كل الجداول، ويضيف الزيارات ويعدلها ويمسحها. أي إضافة أو تعديل أو مسح ثاني يرجّعله **403**.
-- **مسح الزيارة** (`DELETE /visits/{visit}`): توا أي زيارة عندها تقرير ترجع **409**، للمشرف والأدمن. لما تجي حالات الزيارة تولي القاعدة: المشرف ما يمسحش زيارة قيد المراجعة أو معتمدة، والأدمن ما يمسحش زيارة معتمدة.
+- **صلاحيات المشرف** (2026-12-22): يقرا كل الجداول، ويضيف الزيارات ويعدلها ويلغيها. أي إضافة أو تعديل أو مسح ثاني يرجّعله **403**.
+- **مسح الزيارة** (`DELETE /visits/{visit}`): للأدمن بس، والمشرف ياخذ **403**. توا أي زيارة عندها تقرير ترجع **409**. لما تجي روابط المراجعة تولي القاعدة بالحالة: زيارة قيد المراجعة أو معتمدة ما تنمسحش.
+- **إلغاء الزيارة** (`POST /visits/{visit}/cancel`، بدون body): المشرف صاحب الزيارة أو الأدمن. من `scheduled` أو `assigned` أو `started`، وترجع **200** بالزيارة وحالتها `cancelled`. من أي حالة ثانية **409** `This visit can no longer be cancelled`. الزيارة تقعد في القائمة، والمحل يولي يقبل زيارة جديدة.
 - **مؤقت:** المشرف يقدر `PATCH /reports/{report}` (`status` بس)، لأنه الطريقة الوحيدة توا لقبول التقرير. يتحول للأدمن لما تجي روابط قبول وإرجاع التقرير.
 - الصور والوثائق نفسها: `GET /api/react/report-photos/{id}/file` و`GET /api/react/report-documents/{id}/file`، بنفس `visibleTo` متاع `show` (صورة مفتش مشرف ثاني **404**). ما فيش رابط `/storage/...` عام ([021](../problems/021-report-files-public.md)).
 
@@ -125,13 +126,14 @@ foreach (['user', 'region', 'visit', 'report', 'report_photo',
 
 ### زيارات المشرف والأدمن (`/api/react/visits`)
 - **الحالات** (`visit_status` ENUM): `scheduled`، `assigned`، `started`، `review_requested`، `not_correct`، `submitted`، `cancelled`. السيرفر يحطها، ولو تبعت `status` ترجع **422**.
-- `store`: `visit_date` تاريخ، `tax_number` محل موجود، `risk_level` اختياري، و`employee_no` اختياري.
+- `store`: `visit_date` تاريخ، `tax_number` محل موجود، `risk_level` اختياري، و`notes` (ملاحظات) اختياري، و`employee_no` اختياري.
+  - `risk_level` و`notes`: نص لحد **255 حرف**، أطول من كذا **422**.
   - بدون `employee_no` الحالة `scheduled`، وبيه `assigned`. لازم يكون **مفتش حسابه شغال** وتابع لنفس المشرف، ورقمه يتبعت **نص** (`"77"` مش `77`)، غير كذا **422**.
   - `supervisor_no`: المشرف ما يبعتاش (يتسجل رقمه)، والأدمن لازم يبعته.
   - المحل اللي عنده زيارة مفتوحة (مش `submitted` ولا `cancelled`) ما تنضافلاش وحدة ثانية: **422** `This business already has an open visit`. ولو جوا طلبين لنفس المحل في نفس اللحظة، الـ index `visits_one_open_per_business` يقبل واحد، والثاني ياخذ نفس الـ **422** (في `store` و`update`).
-- `update`: `visit_date` و`tax_number` و`risk_level` بس، والزيارة `scheduled` أو `assigned`. بعدها **409** `This visit can no longer be edited`. المفتش ما يتبدلش (`employee_no` ترجع **422**): لو غلط، تنمسح الزيارة وتنضاف وحدة جديدة.
+- `update`: `visit_date` و`tax_number` و`risk_level` و`notes` بس، والزيارة `scheduled` أو `assigned`. بعدها **409** `This visit can no longer be edited`. المفتش ما يتبدلش (`employee_no` ترجع **422**): لو غلط، المشرف يلغي الزيارة ويضيف وحدة جديدة.
 - `show`: الزيارة مع المحل والمفتش والمشرف والتقرير (رقمه وحالته).
-- `destroy`: لو الزيارة عندها تقرير **409** `This visit already has a report`، وإلا **204**. المسح soft delete: الصف يقعد في الجدول و`deleted_at` فيه التاريخ، وما عادش يطلع في أي قائمة.
+- `destroy` (أدمن بس): لو الزيارة عندها تقرير **409** `This visit already has a report`، وإلا **204**. المسح soft delete: الصف يقعد في الجدول و`deleted_at` فيه التاريخ، وما عادش يطلع في أي قائمة.
 
 ## 4. طبقات الحماية
 
