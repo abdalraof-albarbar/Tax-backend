@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>شرح saveVisit</title>
+<meta name="claude:search" content="شرح متحرك بالعربي لدالة saveVisit في Laravel سطر بسطر. تختار حالة (الحفظ نجح، المحل عنده زيارة مفتوحة، خطأ ثاني) وتشوف السطر اللي يخدم والمتغيرات والداتا بيس والرد، ومعاها شرح self:: والثوابت.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14100e);--ink:light-dark(#14110f,#f6efe9);--soft:light-dark(#5e5650,#b9aca2);--line:light-dark(#d9d1ca,#443a34);--hot:#ff4a1c;--hott:light-dark(#b52a05,#ff8a69);--pale:light-dark(#ffece6,#3a1a10);--field:light-dark(#f6f2ee,#201a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+.band{padding:clamp(26px,4vw,52px) max(4vw,16px)}.in{max-width:1180px;margin:auto}.fld{background:var(--field)}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.25;margin:0 0 8px}h2{font-size:clamp(23px,3.4vw,31px);line-height:1.35;margin:0 0 12px}p{margin:0 0 12px;max-width:68ch}
+code,pre,.m{font-family:"IBM Plex Mono",Consolas,monospace;direction:ltr;unicode-bidi:isolate}code{font-size:.9em;overflow-wrap:anywhere}
+.sim{background:var(--hot);color:#14110f}
+.sw,.nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sw{margin-bottom:18px}.nav{margin-top:16px}
+button{font:600 16px "IBM Plex Sans Arabic",Tahoma,sans-serif;min-height:44px;padding:6px 16px;border:2px solid #14110f;border-radius:6px;background:transparent;color:#14110f;cursor:pointer}
+button[aria-pressed=true],#play{background:#14110f;color:#fff}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:stretch}
+#code{direction:ltr;text-align:left;background:#14110f;color:#cfc5bd;border-radius:8px;padding:14px 0;font-size:14px;line-height:1.7;position:relative}
+#code div{padding:2px 16px;white-space:pre-wrap;overflow-wrap:anywhere;position:relative;transition:color .3s}
+#code .gap{height:14px;padding:0}#code .on{color:#fff}
+#bar{position:absolute;inset-inline:0;background:#8a2408;transition:top .45s,height .45s}
+#code u{text-decoration:none;border-radius:3px;transition:background .3s}#code .lit{background:#fff;color:#14110f;font-weight:600}
+.side{background:var(--bg);color:var(--ink);border-radius:8px;padding:16px clamp(14px,2vw,22px)}.side h3{margin:0 0 4px;font-size:20px;line-height:1.45}#say{min-height:150px}
+.var{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;border-top:1px solid var(--line);padding:9px 0}.var b{text-align:right}
+.var span{overflow-wrap:anywhere;font-size:15px}.var.new{animation:pop .7s}@keyframes pop{from{background:var(--hot)}to{background:transparent}}
+.col{display:grid;grid-template-rows:1fr auto;gap:14px}.db{background:var(--bg);color:var(--ink);border-radius:8px;padding:14px clamp(14px,2vw,22px);}
+.db p{margin:0 0 10px;min-height:3.5em}.lane{overflow:hidden;position:relative;height:66px;border:2px solid var(--ink);border-radius:6px;direction:ltr}
+.chip{position:absolute;top:9px;height:44px;width:calc(50% - 14px);display:grid;place-items:center;border-radius:4px;font-weight:600;font-size:14px;transition:left .7s,opacity .5s,background .3s;white-space:nowrap}
+#old{left:8px;background:var(--ink);color:var(--bg)}#neu{left:120%;background:var(--field);border:2px dashed var(--ink)}
+#neu.in1{left:calc(50% + 4px);border-style:solid;background:var(--ink);color:var(--bg)}#neu.solo{left:8px}#neu.hit{left:calc(50% + 4px);background:var(--pale);color:var(--hott);border-color:var(--hott);animation:shake .5s .6s}
+@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+.row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:4px 28px;padding:14px 0;border-top:1px solid var(--line)}.row pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;text-align:left;font-size:14.5px;font-weight:600;color:var(--hott)}
+.row p{margin:0}
+.box{background:#14110f;color:#cfc5bd;border-radius:8px;padding:18px;direction:ltr;text-align:left;font-size:15px;line-height:1.9;margin:6px 0 14px;overflow-wrap:anywhere}
+.box b{color:#fff;background:#8a2408;border-radius:3px;padding:2px 4px}.box .txt{color:#ff9a7d}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}.two pre{background:var(--bg);border-radius:6px;padding:14px;margin:0 0 10px;text-align:left;font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:760px){.stage,.row,.two{grid-template-columns:minmax(0,1fr)}.col{order:-1}#code{font-size:12px}#say{min-height:150px}.row{gap:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<header class="band"><div class="in"><h1><code>saveVisit</code> سطر بسطر</h1>
+<p>الدالة تحفظ الزيارة. ولو الداتا بيس رفضتها لأن المحل عنده زيارة مفتوحة، ترجع <code>422</code> برسالة واضحة بدل <code>500</code>.</p></div></header>
+<main><section class="band sim"><div class="in">
+<div class="sw" id="sw"><button id="c0">الحفظ نجح</button><button id="c1">طلبين في نفس اللحظة</button><button id="c2">خطأ ثاني</button></div>
+<div class="stage"><div id="code" class="m"><span id="bar"></span></div>
+<div class="col"><div class="side"><div id="say" aria-live="polite"></div><div id="vars"></div></div>
+<div class="db"><p id="dbt"></p><div class="lane m"><span class="chip" id="old">T1 · visit 4</span><span class="chip" id="neu">T1 · visit 5</span></div></div></div></div>
+<div class="nav"><button id="play">وقف</button><button id="prev">السابق</button><button id="next">التالي</button><span id="n"></span></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>كل سطر شن معناه</h2><div id="rows"></div></div></section>
+
+<section class="band fld"><div class="in"><h2>شن معنى <code>self::</code>؟</h2>
+<p><code>self</code> = الكلاس هذا نفسه. <code>::</code> = خود منه حاجة تابعة للكلاس. فـ PHP تمشي للثابت فوق وتجيب النص متاعه:</p>
+<div class="box m">private const <b>OPEN_VISIT_MESSAGE</b> = <span class="txt">'This business already has an open visit'</span>;<br><br>'tax_number' => self::<b>OPEN_VISIT_MESSAGE</b><br>'tax_number' => <span class="txt">'This business already has an open visit'</span></div>
+<div class="two"><div><pre>$this->saveVisit(...)</pre><p><code>$this</code> = الـ object الحالي. نستعملوه مع الدوال والمتغيرات العادية.</p></div>
+<div><pre>self::OPEN_VISIT_MESSAGE</pre><p><code>self</code> = الكلاس. نستعملوه مع الثوابت (<code>const</code>) والحاجات الـ <code>static</code>.</p></div></div>
+<p>الرسالة مستعملة 3 مرات في <code>VisitController</code>: في <code>store</code> و<code>update</code> و<code>saveVisit</code>. لو نبوا نغيروها، نغيروا سطر <code>const</code> بس.</p></div></section>
+
+<section class="band"><div class="in"><h2>ليش نحتاجوها و<code>validate</code> موجود؟</h2>
+<p><code>validate</code> يفحص <b>قبل</b> الحفظ. لو طلبين لنفس المحل جوا في نفس اللحظة، الاثنين يفحصوا ويلقوا المحل فاضي، والاثنين يحاولوا يحفظوا. الـ index في الداتا بيس يقبل واحد بس، والثاني تمسكه <code>saveVisit</code>.</p>
+<p style="margin:0">شرح الـ index في <a href="38-unique-index.md" style="color:var(--hott)">38-unique-index.md</a>. أرقام الزيارات والمحل هنا مثال.</p></div></section></main>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const MSG='This business already has an open visit',IDX='visits_one_open_per_business';
+const L=["private const OPEN_VISIT_MESSAGE = '"+MSG+"';",'',"$visit = $this->saveVisit(fn () => Visit::create($data));",'',"private function saveVisit(Closure $save): mixed","{","    try {","        return $save();","    } catch (UniqueConstraintViolationException $e) {","        if ($e->index !== '"+IDX+"') {","            throw $e;","        }","","        throw ValidationException::withMessages(['tax_number' => self::OPEN_VISIT_MESSAGE]);","    }","}"];
+$('code').insertAdjacentHTML('beforeend',L.map((l,i)=>l?'<div data-i="'+i+'">'+esc(l).replace('OPEN_VISIT_MESSAGE','<u>OPEN_VISIT_MESSAGE</u>')+'</div>':'<div class="gap" data-i="'+i+'"></div>').join(''));
+const S='fn () => Visit::create($data)';
+const start=[
+ {l:2,t:'store تنادي saveVisit',d:'تبعتلها دالة صغيرة. الزيارة <b>ما تخزنتش لسه</b>: الدالة تنتظر من يشغلها.',v:{}},
+ {l:4,t:'الدالة توصل في <code>$save</code>',d:'<code>Closure</code> نوع المتغير: دالة. و<code>mixed</code> يعني ممكن ترجع أي نوع.',v:{'$save':S}},
+ {l:6,t:'try: جرب',d:'أي خطأ يصير داخل القوسين، نقدروا نمسكوه تحت في <code>catch</code>.',v:{'$save':S}}];
+const C=[
+ [...start,
+  {l:7,t:'<code>$save()</code> تشغل الدالة',d:'القوسين <code>()</code> هما اللي يشغلوها. توا يخدم <code>Visit::create</code>، والداتا بيس تقبل الزيارة.',v:{'$save':S},n:'solo',b:'المحل ما عندهش زيارة مفتوحة، فزيارة 5 دخلت الفهرس.'},
+  {l:7,t:'return ترجع الزيارة',d:'ما صار حتى خطأ، فـ PHP تفوت <code>catch</code> كله والدالة تكمل.',v:{'$save':S,'return':'Visit (visit_id: 5)'},n:'solo',b:'زيارة 5 محفوظة.'},
+  {l:2,t:'store تاخذ الزيارة',d:'الزيارة تتحط في <code>$visit</code>، وبعدها <code>store</code> ترجعها للتطبيق.',v:{'$visit':'Visit (visit_id: 5)','الرد':'201 Created'},n:'solo',b:'زيارة 5 محفوظة.'}],
+ [...start,
+  {l:7,t:'الداتا بيس ترفض',d:'طلب ثاني سبقنا وحفظ زيارة 4 لنفس المحل. الفهرس ما يقبلش <code>T1</code> مرتين.',v:{'$save':S},n:'hit',b:'<b>T1</b> موجود في الفهرس، فزيارة 5 ترفضت.'},
+  {l:8,t:'catch تمسك الخطأ',d:'نوع الخطأ "تكرار في unique"، وهو نفس النوع المكتوب في <code>catch</code>. تفاصيله تتحط في <code>$e</code>.',v:{'$e':'UniqueConstraintViolationException','$e->index':IDX}},
+  {l:9,t:'أنهي index رفض؟',d:'<code>!==</code> يعني "مش نفس". الاسمين نفس الشي، فالشرط <b>false</b> ونفوتوا <code>throw $e</code>.',v:{'$e->index':IDX,'الشرط':'false'}},
+  {l:13,k:1,t:'<code>self::</code> تجيب الرسالة',d:'PHP تمشي للثابت في أول الكلاس وتاخذ النص متاعه.',v:{'self::':MSG}},
+  {l:13,t:'نرموا خطأ يفهمه المستخدم',d:'<code>withMessages</code> تدير خطأ زي متاع <code>validate</code> بالضبط، وLaravel يحوله لـ <code>422</code>.',v:{'الرد':'422','errors':'{ "tax_number": ["'+MSG+'"] }'}}],
+ [...start,
+  {l:7,t:'الداتا بيس ترفض لسبب ثاني',d:'مثلاً رقم الزيارة <code>visit_id</code> نفسه مكرر. هذي مشكلة عندنا، مش من المستخدم.',v:{'$save':S},n:'gone',b:'الرفض جا من index ثاني: <code>visits_pkey</code>.'},
+  {l:8,t:'catch تمسك الخطأ',d:'حتى هو تكرار في unique، فـ <code>catch</code> تمسكه.',v:{'$e':'UniqueConstraintViolationException','$e->index':'visits_pkey'}},
+  {l:9,t:'أنهي index رفض؟',d:'الاسم مختلف، فالشرط <b>true</b> وندخلوا جوا الـ <code>if</code>.',v:{'$e->index':'visits_pkey','الشرط':'true'}},
+  {l:10,t:'<code>throw $e</code> نرجعوا الخطأ كيف ما هو',d:'لو قلنا "المحل عنده زيارة مفتوحة" نكونوا نكذبوا على المستخدم ونخفوا المشكلة. فنخلوه يطلع ويتسجل في الـ log.',v:{'الرد':'500'}}]];
+let c=1,s=0,play=!matchMedia('(prefers-reduced-motion:reduce)').matches,T,last={};
+function show(){const x=C[c][s];
+ document.querySelectorAll('#code div').forEach(e=>e.classList.toggle('on',+e.dataset.i===x.l));
+ document.querySelectorAll('#code u').forEach(e=>e.classList.toggle('lit',!!x.k));place();
+ $('say').innerHTML='<h3>'+x.t+'</h3><p>'+x.d+'</p>';
+ $('vars').innerHTML=Object.entries(x.v).map(([k,v])=>'<div class="var'+(last[k]===v?'':' new')+'"><b class="m">'+esc(k)+'</b><span class="m" style="text-align:left">'+esc(v)+'</span></div>').join('');last=x.v;
+ $('old').style.opacity=c===1&&s>=3?1:0;
+ const hit=c===1&&s>=3;$('neu').className='chip '+(x.n&&x.n!=='gone'?x.n:'');
+ $('dbt').innerHTML=x.b||(hit?'زيارة 4 بس هي المحفوظة.':'الداتا بيس: فهرس الزيارات المفتوحة. ما وصلها شي لسه.');
+ if(c===2&&s>3)$('dbt').textContent='الزيارة ما تخزنتش.';
+ [0,1,2].forEach(i=>$('c'+i).setAttribute('aria-pressed',i===c));
+ $('n').textContent='خطوة '+(s+1)+' من '+C[c].length;$('prev').disabled=!s;$('next').disabled=s===C[c].length-1;
+ $('play').textContent=play?'وقف':s===C[c].length-1?'عاود':'شغل';
+ clearTimeout(T);if(play){if(s<C[c].length-1)T=setTimeout(()=>{s++;show()},5500);else{play=false;$('play').textContent='عاود'}}}
+function place(){const e=document.querySelector('#code .on');$('bar').style.top=e.offsetTop+'px';$('bar').style.height=e.offsetHeight+'px'}
+$('next').onclick=()=>{play=false;if(s<C[c].length-1)s++;show()};$('prev').onclick=()=>{play=false;if(s)s--;show()};
+$('play').onclick=()=>{if(!play&&s===C[c].length-1)s=0;play=!play;show()};
+[0,1,2].forEach(i=>$('c'+i).onclick=()=>{c=i;s=0;last={};play=!matchMedia('(prefers-reduced-motion:reduce)').matches;show()});
+const ro=new ResizeObserver(place);
+const R=[['fn () => Visit::create($data)','دالة صغيرة بدون اسم. تحفظ الزيارة لما حد يشغلها. في <code>update</code> نبعتوا <code>fn () => $visit->update($data)</code>، ونفس <code>saveVisit</code> تخدم للاثنين.'],
+['private function saveVisit(Closure $save): mixed','<code>private</code>: تنادوها من داخل <code>VisitController</code> بس. <code>Closure $save</code>: تستقبل دالة. <code>mixed</code>: ترجع أي نوع، لأن <code>create</code> ترجع الزيارة و<code>update</code> ترجع <code>true</code>.'],
+['try {','جرب الكود هذا، ولو صار خطأ ما توقفش طول.'],
+['return $save();','شغل الدالة ورجع نتيجتها. بدون القوسين <code>()</code> الدالة ما تخدمش.'],
+['} catch (UniqueConstraintViolationException $e) {','امسك الخطأ لو كان "قيمة مكررة في unique" بس. أي خطأ من نوع ثاني يطلع عادي. <code>$e</code> فيه التفاصيل.'],
+["if ($e->index !== 'visits_one_open_per_business') {",'<code>$e->index</code> اسم الـ index اللي رفض. نسألوا: هل هو واحد ثاني غير متاع الزيارة المفتوحة؟'],
+['throw $e;','إيه، واحد ثاني. ارمي الخطأ كيف ما هو، باش ما نخفوش مشكلة حقيقية.'],
+["throw ValidationException::withMessages(\n  ['tax_number' => self::OPEN_VISIT_MESSAGE]);",'لا، هو نفسه. ارمي خطأ على الحقل <code>tax_number</code>، والتطبيق يعرضه تحت الحقل زي أي غلط في الـ form.']];
+$('rows').innerHTML=R.map(r=>'<div class="row"><pre>'+esc(r[0])+'</pre><p>'+r[1]+'</p></div>').join('');
+ro.observe($('code'));show();
+}</script></body></html>
