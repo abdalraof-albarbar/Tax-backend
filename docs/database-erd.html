@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERD الداتا بيس</title>
+<style>
+:root{--bg:#f3f6f7;--card:#fff;--ink:#16262c;--soft:#566a72;--line:#d3dde0;--rel:#0b6e8a;--add:#1d7a46;--add-bg:#dff3e7;--del:#b3303a;--del-bg:#fbe3e4;--chg:#8a4a0c;--chg-bg:#fbeadb;--head:#16323b;--mono:Consolas,"Cascadia Mono",Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0f191d;--card:#17252a;--ink:#e6eff1;--soft:#9db0b7;--line:#2d4148;--rel:#62c5de;--add:#6fd39b;--add-bg:#15382a;--del:#f38d93;--del-bg:#40202a;--chg:#f0a462;--chg-bg:#3b2817;--head:#29505c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:1.7rem;margin:0 0 4px;line-height:1.3} h2{font-size:1.2rem;margin:36px 0 10px}
+p{margin:0 0 12px;max-width:65ch}
+code{font-family:var(--mono);direction:ltr;unicode-bidi:isolate;font-size:.88em}
+.sw{display:flex;gap:8px;margin:14px 0}
+button{font:inherit;font-weight:600;min-height:44px;padding:6px 18px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--head);border-color:var(--head);color:#fff}
+button:focus-visible{outline:3px solid var(--rel);outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;margin-bottom:12px}
+.key span{padding:1px 9px;border-radius:6px}
+.k-add{background:var(--add-bg);color:var(--add)} .k-chg{background:var(--chg-bg);color:var(--chg)} .k-del{background:var(--del-bg);color:var(--del)}
+.now .key{display:none}
+.erd{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;direction:ltr}
+svg{display:block;width:100%;min-width:800px;height:auto}
+.t rect.b{fill:var(--card);stroke:var(--soft);stroke-width:1.3} .t rect.h{fill:var(--head)}
+.t .n{font:700 14px var(--mono);fill:#fff}
+.c{font:12px var(--mono);fill:var(--ink)} .ty{font:11px var(--mono);fill:var(--soft);text-anchor:end}
+.k{font:700 10px var(--mono);fill:var(--rel)}
+.r-add{fill:var(--add-bg)} .r-chg{fill:var(--chg-bg)} .r-del{fill:var(--del-bg)}
+.del{text-decoration:line-through;fill:var(--del)}
+.e{fill:none;stroke:var(--rel);stroke-width:1.8} .e.new{stroke:var(--add);stroke-dasharray:6 4}
+.m{font:700 13px var(--mono);fill:var(--rel);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.m.new{fill:var(--add)}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.94rem} th,td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top} th{color:var(--soft)}
+</style>
+</head>
+<body>
+<main id="page">
+<h1>ERD الداتا بيس</h1>
+<p id="intro"></p>
+<div class="sw" role="group" aria-label="النسخة">
+  <button type="button" id="b-now">قبل</button><button type="button" id="b-next">بعد التعديل</button>
+</div>
+<div class="key"><span class="k-add">ينضاف</span><span class="k-chg">يتغير</span><span class="k-del">يتشال</span></div>
+<div class="erd"><svg id="svg" role="img" aria-label="رسم جداول الداتا بيس وعلاقاتها"></svg></div>
+<p style="margin-top:10px">من الهاتف اسحب الرسمة يمين ويسار. <code>?</code> بعد الاسم معناها ممكن يكون فاضي. <code>1</code> و<code>N</code> على الخط: صف واحد يقابله واحد أو أكثر.</p>
+
+<h2>العلاقات</h2>
+<div class="scroll"><table><thead><tr><th>العلاقة</th><th>النوع</th><th>العمود</th><th>معناها</th></tr></thead><tbody id="rels"></tbody></table></div>
+</main>
+<script>
+// [name, type, key, mark, new type]   mark: add | chg | del (only in "next")
+const TS=['created_at, updated_at',''];
+const D={
+ users:{x:40,y:20,c:[['id','bigint','PK'],['name','varchar'],['email','varchar','UQ'],['role','enum'],['password','varchar'],['is_active','boolean'],['must_change_password','boolean'],['last_login_at?','timestamp'],TS]},
+ regions:{x:320,y:60,c:[['region_id','bigint','PK'],['name','varchar','UQ'],TS]},
+ activity_types:{x:600,y:20,c:[['activity_type_id','bigint','PK'],['name','varchar','UQ'],TS]},
+ employees:{x:40,y:330,c:[['employee_no','varchar','PK'],['supervisor_no?','varchar','FK'],['title','varchar'],['photo_url?','varchar'],['user_id','bigint','FK'],['region_id','bigint','FK'],TS]},
+ visits:{x:320,y:330,c:[['visit_id','bigint','PK'],['visit_date','date'],['status','varchar','','chg','enum (7)'],['risk_level?','varchar'],['tax_number','varchar','FK'],['employee_no','varchar','FK','chg','varchar','employee_no?'],['supervisor_no','varchar','FK','add'],['start_location?','geography','','add'],['started_at?','timestamp','','add'],['rejection_reason?','text','','add'],['deleted_at?','timestamp','','add'],TS]},
+ businesses:{x:600,y:330,c:[['tax_number','varchar','PK'],['name','varchar'],['status','varchar'],['region_id','bigint','FK'],['activity_type_id','bigint','FK'],['location','geography','','add'],TS]},
+ report_photos:{x:40,y:700,c:[['photo_id','bigint','PK'],['photo_url','varchar'],['report_id','bigint','FK'],['deleted_at?','timestamp','','add'],TS]},
+ reports:{x:320,y:700,c:[['report_id','bigint','PK'],['location','geography','','del'],['report_time','timestamp'],['qr_code','varchar','UQ'],['status','varchar','','del'],['visit_id','bigint','FK'],TS]},
+ report_documents:{x:600,y:700,c:[['document_id','bigint','PK'],['document_url','varchar'],['report_id','bigint','FK'],['deleted_at?','timestamp','','add'],TS]},
+ personal_access_tokens:{x:320,y:930,c:[['id','bigint','PK'],['tokenable_type','varchar'],['tokenable_id','bigint'],['name','text'],['token','varchar','UQ'],['abilities?','text'],['last_used_at?','timestamp'],['expires_at?','timestamp'],TS]}
+};
+const W=220,H=30,R=22,$=i=>document.getElementById(i),svg=$('svg');
+function el(tag,a,t){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in a)e.setAttribute(k,a[k]);if(t!==undefined)e.textContent=t;svg.appendChild(e);return e}
+const REL=[
+ ['users','employees','1 : 1','user_id','كل موظف عنده حساب واحد. الأدمن عنده حساب بدون موظف.'],
+ ['regions','employees','1 : N','region_id','المنطقة فيها موظفين.'],
+ ['employees','employees','1 : N','supervisor_no','المشرف عنده مفتشين.'],
+ ['regions','businesses','1 : N','region_id','المنطقة فيها محلات.'],
+ ['activity_types','businesses','1 : N','activity_type_id','نوع نشاط كل محل.'],
+ ['businesses','visits','1 : N','tax_number','المحل عنده زيارات.'],
+ ['employees','visits','1 : N','employee_no','المفتش اللي يدير الزيارة.'],
+ ['employees','visits','1 : N','supervisor_no','المشرف صاحب الزيارة.','add'],
+ ['visits','reports','1 : 1','visit_id','كل زيارة عندها تقرير واحد كأكثر حد.'],
+ ['reports','report_photos','1 : N','report_id','صور التقرير.'],
+ ['reports','report_documents','1 : N','report_id','مستندات التقرير.']
+];
+function draw(next){
+  svg.replaceChildren();
+  $('page').className=next?'next':'now';
+  $('b-now').setAttribute('aria-pressed',!next);$('b-next').setAttribute('aria-pressed',next);
+  $('intro').textContent=next?'التصميم بعد كل خطوات حالات الزيارة. جدول visits تنفذ في الخطوة 1، والباقي مازال.':'10 جداول كيف ما كانت قبل حالات الزيارة.';
+  const cols=t=>D[t].c.filter(c=>next||c[3]!=='add');
+  const row=(t,n)=>D[t].y+H+R*cols(t).findIndex(c=>c[0].replace('?','')===n)+R/2;
+  const L=t=>D[t].x,Rt=t=>D[t].x+W,B=t=>D[t].y+H+R*cols(t).length+6;
+  const edge=(d,a,b,n)=>{el('path',{d,class:'e'+(n?' new':'')});[a,b].forEach(p=>p&&el('text',{x:p[0],y:p[1],class:'m'+(n?' new':'')},p[2]))};
+  let y1,y2;
+  edge(`M150 ${B('users')}V${D.employees.y}`,[157,B('users')+16,'1'],[157,D.employees.y-6,'1']);
+  y1=108;y2=row('employees','region_id');edge(`M${L('regions')} ${y1}H274V${y2}H${Rt('employees')}`,[305,y1-5,'1'],[262,y2-5,'N']);
+  y1=row('employees','employee_no');y2=row('employees','supervisor_no');edge(`M40 ${y1}H20V${y2}H40`,[27,y1-5,'1'],[27,y2+14,'N']);
+  y2=row('businesses','region_id');edge(`M${Rt('regions')} 108H564V${y2}H600`,[545,103,'1'],[588,y2-5,'N']);
+  edge(`M710 ${B('activity_types')}V330`,[717,B('activity_types')+16,'1'],[717,324,'N']);
+  y1=row('businesses','tax_number');y2=row('visits','tax_number');edge(`M600 ${y1}H580V${y2}H${Rt('visits')}`,[588,y1-5,'1'],[546,y2-5,'N']);
+  y1=row('employees','employee_no');y2=row('visits','employee_no');edge(`M${Rt('employees')} ${y1}H298V${y2}H320`,[263,y1-5,'1'],[307,y2-5,'N']);
+  if(next){const y3=row('visits','supervisor_no');edge(`M298 ${y2}V${y3}H320`,null,[307,y3+15,'N'],true)}
+  edge(`M430 ${B('visits')}V700`,[437,B('visits')+16,'1'],[437,694,'1']);
+  y1=row('reports','report_id');y2=row('report_photos','report_id');edge(`M320 ${y1}H290V${y2}H260`,[308,y1-5,'1'],[264,y2-5,'N']);
+  y2=row('report_documents','report_id');edge(`M540 ${y1}H570V${y2}H600`,[544,y1-5,'1'],[588,y2-5,'N']);
+  let max=0;
+  for(const t in D){const {x,y}=D[t],cs=cols(t),h=H+R*cs.length+6;max=Math.max(max,y+h);
+    const g=el('g',{class:'t'}),add=(tag,a,s)=>g.appendChild(el(tag,a,s));
+    add('rect',{class:'b',x,y,width:W,height:h,rx:6});add('path',{d:`M${x} ${y+H}V${y+6}q0 -6 6 -6H${x+W-6}q6 0 6 6V${y+H}z`,style:'fill:var(--head)'});
+    add('text',{class:'n',x:x+10,y:y+20},t);
+    cs.forEach((c,i)=>{const yy=y+H+R*i+3,m=next?c[3]:'';if(m)add('rect',{class:'r-'+m,x:x+1,y:yy,width:W-2,height:R});
+      add('text',{class:'k',x:x+7,y:yy+15},c[2]||'');add('text',{class:'c '+(m==='del'?'del':''),x:x+28,y:yy+15},next&&c[5]||c[0]);
+      add('text',{class:'ty',x:x+W-7,y:yy+15},next&&c[4]||c[1])});
+  }
+  svg.setAttribute('viewBox',`0 0 840 ${max+20}`);
+  $('rels').innerHTML=REL.filter(r=>next||!r[5]).map(r=>`<tr><td><code>${r[0]} → ${r[1]}</code></td><td><code>${r[2]}</code></td><td><code>${r[3]}</code></td><td>${r[4]}${r[5]?' <span class="k-add">ينضاف</span>':''}</td></tr>`).join('')
+   +'<tr><td><code>users → personal_access_tokens</code></td><td><code>1 : N</code></td><td><code>tokenable_id</code></td><td>توكنات Sanctum. ما فيهش FK في الداتا بيس، فما رسمتش ليه خط.</td></tr>';
+}
+$('b-now').onclick=()=>draw(false);$('b-next').onclick=()=>draw(true);draw(false);
+</script>
+</body>
+</html>

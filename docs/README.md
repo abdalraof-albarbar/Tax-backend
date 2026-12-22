@@ -38,6 +38,9 @@
 | 31 | [31-pr19-visit-code-explained.pdf](31-pr19-visit-code-explained.pdf) | شرح كود PR 19 (دوال `Visit` وإجراءات المفتش) بالتفصيل، وليش الملفات متقسمة هكي (الـ trait و`Concerns` وفصل الـ controllers). المصدر: [html](31-pr19-visit-code-explained.html) |
 | 32 | [workflows/README.md](workflows/README.md) | مخططات سير العمل لـ PR 19: كيف كل طلب يمشي في الخدمة بعد التعديلات (Mermaid)، مع الـ 401 و403 و404 و409 و422 |
 | 33 | [parameters/README.md](parameters/README.md) | شرح الـ parameters والقيم الممكنة لدوال الملفات: الأقراص في `config/filesystems.php`، و`response()` (`inline` و`attachment`)، و`nosniff`، والكاش و`Cache-Control` بكل قيمه |
+| 34 | [34-visit-store-code.html](34-visit-store-code.html) | كود إضافة الزيارة (`VisitController::store`) خطوة بخطوة: شن فيه `$request`، وقيمة كل متغير، والـ SQL، وشن تدير كل دالة من داخل |
+| - | [visit-status-workflow.html](visit-status-workflow.html) | حالات الزيارة: من يغير كل حالة، والفحوصات، وشن مسموح في كل حالة، وخطوات الكود |
+| - | [database-erd.html](database-erd.html) | ERD الجداول قبل وبعد حالات الزيارة |
 | - | [storageSaving.md](storageSaving.md) | رفع الملفات وحفظها بـ `store()` وحفظ مسارها في الداتا بيس |
 | - | [auth.html](auth.html) | صفحة شرح الـ auth كاملة (Flutter وReact) |
 

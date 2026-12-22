@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كود إضافة الزيارة خطوة بخطوة</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#23221f;--muted:#66655f;--line:#d9d7cf;--blue:#185fa5;--blue-bg:#e6f1fb;--teal:#0f6e56;--teal-bg:#e1f5ee;--amber:#854f0b;--amber-bg:#faeeda;--coral:#993c1d;--coral-bg:#faece7;--code-bg:#1f1e1b;--code-ink:#e8e6dc}
+@media (prefers-color-scheme:dark){:root{--bg:#171715;--card:#22221f;--ink:#ecebe4;--muted:#a3a198;--line:#3a3935;--blue:#85b7eb;--blue-bg:#0c335c;--teal:#5dcaa5;--teal-bg:#08392f;--amber:#fac775;--amber-bg:#4a2905;--coral:#f0997b;--coral-bg:#561f0c;--code-bg:#0f0f0e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 "Segoe UI",Tahoma,Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:21px;margin:40px 0 8px}h3{font-size:16px;margin:16px 0 6px}
+.lead{color:var(--muted);margin:0 0 14px}
+code,pre,.v{font-family:Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+code{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:.9em;overflow-wrap:anywhere}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:12px 14px;overflow-x:auto;text-align:left;font-size:14px;line-height:1.7;margin:8px 0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 14px;cursor:pointer;min-height:40px}
+button:hover:not(:disabled){border-color:var(--blue)}button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button[aria-pressed=true]{background:var(--blue-bg);border-color:var(--blue);color:var(--blue);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+.nav{display:flex;align-items:center;gap:10px;margin:12px 0;flex-wrap:wrap}
+.nav .go{background:var(--blue);border-color:var(--blue);color:var(--bg);font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+#code{height:600px;overflow:auto;direction:ltr;text-align:left;background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:10px 0;font:13.5px/1.75 Consolas,monospace;position:relative}
+@media(max-width:860px){#code{height:270px}}
+.ln{white-space:pre;padding:0 12px;min-width:max-content;opacity:.5}
+.ln i{display:inline-block;width:34px;color:#8d8b82;font-style:normal;user-select:none}
+.ln.on{opacity:1;background:#4a3d12;box-shadow:inset 4px 0 #fac775}
+.gap{padding:0 12px;color:#8d8b82}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+#title{font-size:19px;margin:0 0 4px}#text p{margin:4px 0 8px}
+.vars{display:grid;gap:6px}
+.var{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg)}
+.var.new{border-color:var(--teal);background:var(--teal-bg)}
+.var .h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.var .h b{font-family:Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+.var small{color:var(--muted)}.var.new small{color:var(--teal)}
+.v{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;font-size:13.5px;line-height:1.6;display:block}
+.end{border-radius:8px;padding:8px 14px;margin-top:10px}.ok{background:var(--teal-bg);color:var(--teal)}.no{background:var(--coral-bg);color:var(--coral)}
+.note{background:var(--amber-bg);border-radius:8px;padding:10px 14px;margin:12px 0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:14px}
+</style>
+</head>
+<body><div class="wrap">
+<h1>كود إضافة الزيارة خطوة بخطوة</h1>
+<p class="lead"><code>POST /api/react/visits</code> يوصل لـ <code>VisitController::store</code>. القيم والـ SQL هنا طلعوا من تشغيل الكود نفسه على داتا بيس تجربة.</p>
+
+<h2>1. شن فيه <code>$request</code>؟</h2>
+<p><code>$request</code> كائن (object) من كلاس <code>Illuminate\Http\Request</code>. يصنعه Laravel لكل طلب، وفيه كل شي جا مع الطلب. مش مصفوفة، فناخذوا منه بالدوال:</p>
+<div class="scroll"><table>
+<tr><th>نكتب</th><th>يرجع</th><th>من وين جا</th></tr>
+<tr><td><code>$request->all()</code></td><td><code>["visit_date" => "2026-12-25", "tax_number" => "T1", ...]</code></td><td>الـ JSON اللي بعته React</td></tr>
+<tr><td><code>$request->input('tax_number')</code></td><td><code>"T1"</code></td><td>حقل واحد من نفس الـ JSON</td></tr>
+<tr><td><code>$request->user()</code></td><td>كائن <code>User</code> متاع اللي داخل</td><td>من الـ token، <b>مش</b> من الـ JSON</td></tr>
+<tr><td><code>$request->header('Accept')</code></td><td><code>"application/json"</code></td><td>الـ headers</td></tr>
+<tr><td><code>$request->bearerToken()</code></td><td>نص الـ token</td><td>header اسمه <code>Authorization</code></td></tr>
+<tr><td><code>$request->method()</code></td><td><code>"POST"</code></td><td>نوع الطلب</td></tr>
+<tr><td><code>$request->path()</code></td><td><code>"api/react/visits"</code></td><td>الرابط</td></tr>
+<tr><td><code>$request->ip()</code></td><td><code>"127.0.0.1"</code></td><td>عنوان الجهاز اللي بعت</td></tr>
+</table></div>
+<div class="note"><b>الفرق المهم:</b> الـ JSON يكتبه المستخدم ويقدر يحط فيه أي شي، فلازم ينفحص. أما <code>$request->user()</code> فيجيبه السيرفر من الـ token، فما يقدرش يدعي إنه مشرف ثاني.</div>
+<div class="grid"><div><h3>اللي بعته React</h3><pre>{
+  "visit_date": "2026-12-25",
+  "tax_number": " T1 ",
+  "employee_no": "I1",
+  "risk_level": "",
+  "notes": "hi"
+}</pre></div><div><h3>اللي نلقوه في <code>$request->all()</code></h3><pre>[
+  "visit_date"  => "2026-12-25",
+  "tax_number"  => "T1",
+  "employee_no" => "I1",
+  "risk_level"  => null,
+  "notes"       => "hi",
+]</pre></div></div>
+<p>قبل ما يوصل الكود، Laravel ينظف القيم بـ middleware: <code>TrimStrings</code> شال الفراغات من <code>" T1 "</code>، و<code>ConvertEmptyStringsToNull</code> بدل <code>""</code> بـ <code>null</code>.</p>
+
+<h2>2. نمشوا مع الكود</h2>
+<p>اختار حالة، واضغط "التالي". السطر الأصفر هو اللي يتنفذ، والمتغير الأخضر هو اللي تغير توا.</p>
+<div class="tabs" id="tabs"></div>
+<div class="nav"><button id="prev">السابق</button><button id="next" class="go">التالي</button><span id="count" aria-live="polite"></span></div>
+<div class="grid">
+  <div id="code" tabindex="0" aria-label="كود VisitController"></div>
+  <div class="card">
+    <h3 id="title"></h3><div id="text"></div>
+    <div id="sqlbox"><h3>الـ SQL اللي مشى للداتا بيس</h3><pre id="sql" style="white-space:pre-wrap"></pre></div>
+    <h3>المتغيرات توا</h3><div class="vars" id="vars"></div>
+    <div id="end"></div>
+  </div>
+</div>
+
+<h2>3. الدوال: شن تاخذ وشن ترجع</h2>
+<div class="scroll"><table>
+<tr><th>الدالة</th><th>من داخل شن تدير</th><th>ترجع</th></tr>
+<tr><td><code>supervisorNo($request)</code><br>كتبناها احني</td><td>مشرف: تجيب رقمه من حسابه. أدمن: تفحص الرقم اللي بعته.</td><td>نص، مثلا <code>"S1"</code></td></tr>
+<tr><td><code>rules($supervisorNo)</code><br>كتبناها احني</td><td>تجهز قائمة الشروط بس. الفحص يصير بعدها في <code>validate</code>.</td><td>مصفوفة: اسم الحقل وشروطه</td></tr>
+<tr><td><code>$request->validate($rules, $messages)</code></td><td>تطبق الشروط على الـ JSON. لو فيه غلط ترمي <code>ValidationException</code>، والكود اللي بعدها ما يتنفذش.</td><td>الحقول اللي ليها شروط وجت في الطلب بس</td></tr>
+<tr><td><code>abort_if(شرط, 403, رسالة)</code></td><td>لو الشرط صح توقف الطلب بالرقم هذا.</td><td>ولا شي</td></tr>
+<tr><td><code>->pluck('id')</code></td><td>تنفذ الـ query وتاخذ عمود واحد.</td><td>قائمة أرقام، مثلا <code>[6, 7]</code></td></tr>
+<tr><td><code>Rule::exists('employees', 'employee_no')</code></td><td>تعد السطور اللي فيها القيمة. لازم يطلع 1 أو أكثر.</td><td>كائن شرط</td></tr>
+<tr><td><code>Rule::unique('visits', 'tax_number')</code></td><td>تعد السطور اللي فيها القيمة. لازم يطلع 0.</td><td>كائن شرط</td></tr>
+<tr><td><code>saveVisit(fn () => ...)</code><br>كتبناها احني</td><td>تشغل الدالة اللي عطيناها ليها. لو الداتا بيس رفضت لأن المحل عنده زيارة مفتوحة، تحول الخطأ لـ <code>422</code>. أي خطأ ثاني يطلع كيف ما هو.</td><td>اللي ترجعه الدالة، هنا <code>Visit</code></td></tr>
+<tr><td><code>empty($x)</code></td><td>صح لو المتغير مش موجود، أو <code>null</code>، أو <code>""</code>. (حتى <code>"0"</code> يحسبها فاضية.)</td><td><code>true</code> أو <code>false</code></td></tr>
+<tr><td><code>Visit::create($data)</code></td><td>تاخذ الحقول الموجودة في <code>$fillable</code>، وتدير <code>INSERT</code>، وتزيد التواريخ.</td><td>كائن <code>Visit</code> ومعاه <code>visit_id</code></td></tr>
+<tr><td><code>response()->json($visit, 201)</code></td><td>تحول الكائن لـ JSON وتحط رقم الرد.</td><td>الرد اللي يوصل React</td></tr>
+</table></div>
+<h3>رموز تتكرر</h3>
+<div class="scroll"><table>
+<tr><td><code>$this-></code></td><td>دالة موجودة في نفس الكلاس، يعني <code>VisitController</code>.</td></tr>
+<tr><td><code>?string</code></td><td>نص أو <code>null</code>. <code>rules</code> تاخذ <code>null</code> وقت التعديل.</td></tr>
+<tr><td><code>شرط ? أ : ب</code></td><td><code>if</code> مختصرة: لو صح ياخذ أ، ولو غلط ياخذ ب.</td></tr>
+<tr><td><code>self::OPEN_VISIT_MESSAGE</code></td><td>ثابت (constant) مكتوب فوق في الكلاس، فيه نص الرسالة، باش ما نكرروهاش.</td></tr>
+<tr><td><code>try { } catch (نوع $e) { }</code></td><td>جرب اللي في <code>try</code>. لو طلع خطأ من النوع هذا، كمل من <code>catch</code>.</td></tr>
+<tr><td><code>'employee_no.exists'</code></td><td>اسم الحقل، نقطة، اسم الشرط: الرسالة اللي تطلع لو الشرط هذا فشل.</td></tr>
+</table></div>
+</div>
+<script id="src" type="application/json">[[30, "public function store(Request $request)", 25], [31, "{", 26], [32, "    $supervisorNo = $this->supervisorNo($request);", 27], [33, "    $data = $request->validate($this->rules($supervisorNo), [", 28], [34, "        'employee_no.exists' => 'The selected employee is not an active inspector of this supervisor',", 29], [35, "        'tax_number.unique' => self::OPEN_VISIT_MESSAGE,", 30], [36, "    ]);", 31], [37, "    $data['supervisor_no'] = $supervisorNo;", 32], [38, "    $data['status'] = empty($data['employee_no']) ? 'scheduled' : 'assigned';", 33], [39, "    $visit = $this->saveVisit(fn () => Visit::create($data));", 34], [40, "", 35], [41, "    return response()->json($visit, 201);", 36], [42, "}", 37], [93, "private function saveVisit(Closure $save): mixed", 900], [94, "{", 901], [95, "    try {", 902], [96, "        return $save();", 903], [97, "    } catch (UniqueConstraintViolationException $e) {", 904], [98, "        // any other unique index is a real error: do not hide it", 905], [99, "        if ($e->index !== 'visits_one_open_per_business') {", 906], [100, "            throw $e;", 907], [101, "        }", 908], [102, "", 909], [103, "        throw ValidationException::withMessages(['tax_number' => self::OPEN_VISIT_MESSAGE]);", 910], [104, "    }", 911], [105, "}", 912], [107, "private function supervisorNo(Request $request): string", 83], [108, "{", 84], [109, "    if ($request->user()->role !== 'admin') {", 85], [110, "        $employee = $request->user()->employee;", 86], [111, "        abort_if(! $employee, 403, 'This account has no employee record');", 87], [112, "        $request->validate(['supervisor_no' => 'missing']);", 88], [113, "", 89], [114, "        return $employee->employee_no;", 90], [115, "    }", 91], [116, "", 92], [117, "    $supervisorIds = User::where('role', 'supervisor')->where('is_active', true)->pluck('id');", 93], [118, "    $data = $request->validate([", 94], [119, "        'supervisor_no' => [", 95], [120, "            'required',", 96], [121, "            'string',", 97], [122, "            Rule::exists('employees', 'employee_no')->whereIn('user_id', $supervisorIds),", 98], [123, "        ],", 99], [124, "    ]);", 100], [125, "", 101], [126, "    return $data['supervisor_no'];", 102], [127, "}", 103], [128, "", 104], [129, "private function rules(?string $supervisorNo, ?Visit $visit = null): array", 105], [130, "{", 106], [131, "    $taxNumber = Rule::unique('visits', 'tax_number')", 107], [132, "        ->whereNull('deleted_at')", 108], [133, "        ->whereNotIn('status', ['submitted', 'cancelled']);", 109], [134, "", 110], [135, "    if ($visit) {", 111], [136, "        $taxNumber->ignore($visit->visit_id, 'visit_id');", 112], [137, "    }", 113], [138, "", 114], [139, "    $rules = [", 115], [140, "        'visit_date' => $visit ? 'sometimes|required|date' : 'required|date',", 116], [141, "        'risk_level' => 'nullable|string|max:255',", 117], [142, "        'tax_number' => [", 118], [143, "            $visit ? 'sometimes' : 'required',", 119], [144, "            'required',", 120], [145, "            'string',", 121], [146, "            'exists:businesses,tax_number',", 122], [147, "            $taxNumber,", 123], [148, "        ],", 124], [149, "        // Set by the server, never sent. \"missing\" also rejects null", 125], [150, "        'status' => 'missing',", 126], [151, "    ];", 127], [152, "", 128], [153, "    if ($visit) {", 129], [154, "        // The inspector is chosen once: no reassigning", 130], [155, "        $rules['employee_no'] = 'missing';", 131], [156, "        $rules['supervisor_no'] = 'missing';", 132], [157, "    } else {", 133], [158, "        $inspectorIds = User::where('role', 'inspector')->where('is_active', true)->pluck('id');", 134], [159, "        $inspectorEmployee = Rule::exists('employees', 'employee_no')", 135], [160, "            ->whereIn('user_id', $inspectorIds)", 136], [161, "            ->where('supervisor_no', $supervisorNo);", 137], [162, "        $rules['employee_no'] = ['nullable', 'string', $inspectorEmployee];", 138], [163, "    }", 139], [164, "", 140], [165, "    return $rules;", 141], [166, "}", 142]]</script>
+<script>
+const CODE=JSON.parse(document.getElementById('src').textContent);
+const RULES=`[
+  "visit_date"  => "required|date",
+  "risk_level"  => "nullable|string|max:255",
+  "tax_number"  => ["required", "required", "string",
+                    exists:businesses, unique:visits],
+  "status"      => "missing",
+  "employee_no" => ["nullable", "string", exists:employees],
+]`;
+const arr=o=>'[\n'+Object.entries(o).map(([k,v])=>`  "${k}" => ${v===null?'null':JSON.stringify(v)},`).join('\n')+'\n]';
+const EMP='Employee {\n  employee_no: "S1", supervisor_no: null,\n  user_id: 2, region_id: 1, ...\n}';
+const D='2026-12-25';
+const CASES=[
+ {name:'مشرف ومعاه مفتش',admin:0,body:{visit_date:D,tax_number:'T1',employee_no:'I1',risk_level:null,notes:'hi'},data:{visit_date:D,risk_level:null,tax_number:'T1',employee_no:'I1'},id:1},
+ {name:'مشرف بدون مفتش',admin:0,body:{visit_date:D,tax_number:'T2'},data:{visit_date:D,tax_number:'T2'},id:2},
+ {name:'أدمن',admin:1,body:{visit_date:D,tax_number:'T3',supervisor_no:'S1'},data:{visit_date:D,tax_number:'T3'},id:3},
+ {name:'المحل عنده زيارة مفتوحة',admin:0,body:{visit_date:D,tax_number:'T1'},fail:{tax_number:['This business already has an open visit']},msg:'This business already has an open visit',why:'العدد في <code>visits</code> طلع 1، و<code>unique</code> يبيه 0.'},
+ {name:'طلبين في نفس الوقت',admin:0,race:1,body:{visit_date:D,tax_number:'T7'},data:{visit_date:D,tax_number:'T7'},fail:{tax_number:['This business already has an open visit']},msg:'This business already has an open visit'},
+ {name:'مفتش مش تابع ليه، وبعت status',admin:0,body:{visit_date:D,tax_number:'T4',employee_no:'I2',status:'submitted'},fail:{status:['The status field must be missing.'],employee_no:['The selected employee is not an active inspector of this supervisor']},msg:'The status field must be missing. (and 1 more error)',why:'غلطتين: <code>status</code> ممنوع يتبعت، و<code>I2</code> تابع لمشرف ثاني. <code>validate</code> تجمع كل الأغلاط في رد واحد.'},
+ {name:'مشرف بعت supervisor_no',admin:0,body:{visit_date:D,tax_number:'T4',supervisor_no:'S2'},early:1,fail:{supervisor_no:['The supervisor no field must be missing.']},msg:'The supervisor no field must be missing.',why:'المشرف ما يختارش صاحب الزيارة، السيرفر ياخذه من حسابه.'}
+];
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+function build(c){
+ const s=[],vars={};
+ const add=(lines,title,text,set={},sql='',end=null)=>{for(const k in set){if(set[k]===undefined)delete vars[k];else vars[k]=set[k]}
+  s.push({lines,title,text,sql,end,changed:Object.keys(set),vars:{...vars}})};
+ const uid=c.admin?1:2,role=c.admin?'admin':'supervisor';
+ const stop=()=>['no','<b>الرد 422</b>، والكود يوقف هنا. ما تخزن شي.<pre>'+JSON.stringify({message:c.msg,errors:c.fail},null,2)+'</pre>'];
+ const R='object Request\nall()  = '+arr(c.body)+`\nuser() = User { id: ${uid}, role: "${role}", is_active: true, ... }`;
+ add([25],'الطلب وصل لـ store','<p>قبل السطر هذا اشتغل الـ middleware: <code>auth:sanctum</code> عرف المستخدم من الـ token، و<code>role</code> تأكد إنه مشرف أو أدمن وحسابه مفعل.</p><p><code>Request $request</code> معناها: يا Laravel، اعطيني الطلب الحالي في متغير اسمه <code>$request</code>.</p>',{'$request':['كائن Request',R]},`select * from "personal_access_tokens" where "id" = ?\nselect * from "users" where "id" = ${uid}`);
+ add([27],'ننادوا supervisorNo','<p>نبوا رقم المشرف صاحب الزيارة. نعطوا الدالة <code>$request</code>، ونحطوا اللي ترجعه في <code>$supervisorNo</code>.</p><p>التنفيذ توا يقفز لداخل الدالة (سطر 107).</p>');
+ if(!c.admin){
+  add([85],'داخل supervisorNo: من اللي داخل؟','<p><code>$request->user()->role</code> قيمته <code>"supervisor"</code>. هو مش <code>"admin"</code>، فالشرط صح وندخلوا الـ <code>if</code>.</p>');
+  add([86,87],'نجيبوا سجل الموظف','<p><code>->employee</code> علاقة <code>hasOne</code> في <code>User</code>: يدور في <code>employees</code> على السطر اللي فيه <code>user_id = 2</code>.</p><p><code>abort_if(! $employee, ...)</code>: لو ما لقاش سجل يوقف بـ <code>403</code>. هنا لقاه، فنكملوا.</p>',{'$employee':['كائن Employee',EMP]},'select * from "employees" where "user_id" = 2 limit 1');
+  if(c.early){add([88],'بعت supervisor_no، وهذا ممنوع',`<p><code>missing</code> معناها الحقل لازم ما يكونش موجود. ${c.why}</p>`,{},'',stop());return s}
+  add([88],'نتأكدوا إنه ما بعتش supervisor_no','<p><code>missing</code> معناها الحقل لازم ما يكونش موجود في الطلب. مش موجود، فنكملوا.</p>');
+  add([90,27],'ترجع الرقم','<p><code>return</code> يطلع من الدالة ويرجع <code>"S1"</code> للسطر 32. و<code>$employee</code> كان متغير داخل الدالة بس، فيختفي.</p>',{'$employee':undefined,'$supervisorNo':['نص','"S1"']});
+ }else{
+  add([85],'داخل supervisorNo: من اللي داخل؟','<p><code>role</code> قيمته <code>"admin"</code>، فالشرط غلط. نفوتوا الـ <code>if</code> كلها ونمشوا للسطر 117.</p>');
+  add([93],'حسابات المشرفين المفعلة','<p><code>where</code> مرتين: الدور مشرف، والحساب مفعل. و<code>pluck(\'id\')</code> تاخذ عمود <code>id</code> بس.</p>',{'$supervisorIds':['قائمة','[2, 3, 4, 9]']},'select "id" from "users"\nwhere "role" = \'supervisor\' and "is_active" = true');
+  add(range(94,100),'نفحصوا الرقم اللي بعته الأدمن','<p>ثلاثة شروط: موجود (<code>required</code>)، ونص (<code>string</code>)، وفيه موظف بالرقم هذا وحسابه من القائمة اللي فوق (<code>exists</code>).</p><p>طلع العدد 1، فنجح.</p>',{'$data (داخل supervisorNo)':['مصفوفة',arr({supervisor_no:'S1'})]},'select count(*) from "employees"\nwhere "employee_no" = \'S1\' and "user_id" in (2, 3, 4, 9)');
+  add([102,27],'ترجع الرقم','<p>ترجع <code>"S1"</code> للسطر 32. متغيرات الدالة تختفي، وحتى <code>$data</code> هذي مش نفس <code>$data</code> اللي في <code>store</code>.</p>',{'$supervisorIds':undefined,'$data (داخل supervisorNo)':undefined,'$supervisorNo':['نص','"S1"']});
+ }
+ add([28,105],'ننادوا rules','<p>قبل ما تشتغل <code>validate</code> تحتاج الشروط، فالتنفيذ يقفز لـ <code>rules("S1")</code>. ما عطيناهاش زيارة، فـ <code>$visit</code> داخلها <code>null</code>: يعني إضافة مش تعديل.</p>',{'$visit (داخل rules)':['null','null']});
+ add([107,108,109],'شرط: زيارة مفتوحة وحدة للمحل','<p>نجهزوا شرط <code>unique</code>: ما يكونش فيه سطر في <code>visits</code> بنفس <code>tax_number</code>. ونحسبوا الزيارات المفتوحة بس: مش ممسوحة، وحالتها مش <code>submitted</code> ولا <code>cancelled</code>.</p><p>السطر هذا <b>ما يسألش الداتا بيس</b>، يجهز الشرط بس.</p>',{'$taxNumber':['كائن شرط','unique:visits,tax_number\n  deleted_at IS NULL\n  status NOT IN (submitted, cancelled)']});
+ add([111],'هل هذا تعديل؟','<p><code>$visit</code> هو <code>null</code>، فالشرط غلط ونفوتوه. في التعديل يستعملوه باش الزيارة ما تتصادمش مع روحها.</p>');
+ add(range(115,127),'قائمة الشروط','<p>كل حقل وشروطه:</p><p><code>visit_date</code>: لازم وتاريخ.<br><code>risk_level</code>: اختياري، نص.<br><code>tax_number</code>: لازم، نص، موجود في <code>businesses</code>، وما عنده زيارة مفتوحة.<br><code>status</code>: ممنوع يتبعت.</p><p><code>$visit ? \'sometimes\' : \'required\'</code> طلعت <code>required</code> لأنها إضافة.</p>',{'$rules':['مصفوفة','visit_date, risk_level, tax_number, status']});
+ add([129,...range(133,138)],'شرط المفتش','<p>إضافة، فندخلوا <code>else</code>. نجيبوا حسابات المفتشين المفعلة، ونجهزوا شرط: موظف بالرقم هذا، وحسابه من القائمة، و<code>supervisor_no</code> متاعه <code>"S1"</code>.</p><p><code>nullable</code>: عادي ما يكونش فيه مفتش.</p>',{'$inspectorIds':['قائمة','[6, 7]'],'$rules':['مصفوفة',RULES]},'select "id" from "users"\nwhere "role" = \'inspector\' and "is_active" = true');
+ add([141,28],'ترجع الشروط لـ validate','<p>القائمة ترجع للسطر 33 وتدخل طول في <code>validate</code>. متغيرات <code>rules</code> تختفي.</p>',{'$visit (داخل rules)':undefined,'$taxNumber':undefined,'$inspectorIds':undefined,'$rules':undefined});
+ const b=c.body;let q=`select count(*) from "businesses" where "tax_number" = '${b.tax_number}'\n\nselect count(*) from "visits"\nwhere "tax_number" = '${b.tax_number}' and "deleted_at" is null\n  and "status" not in ('submitted', 'cancelled')`;
+ if(b.employee_no)q+=`\n\nselect count(*) from "employees"\nwhere "employee_no" = '${b.employee_no}' and "supervisor_no" = 'S1'\n  and "user_id" in (6, 7)`;
+ if(c.fail&&!c.race){add([28,29,30,31],'validate تفحص، وتلقى غلط',`<p>${c.why}</p><p>ترمي <code>ValidationException</code>، وLaravel يحولها لرد. السطور 37 إلى 41 ما يتنفذوش.</p>`,{},q,stop());return s}
+ const dropped=Object.keys(b).filter(k=>!(k in c.data));
+ add([28,29,30,31],'validate تفحص',`<p>هنا تنسأل الداتا بيس. المحل موجود (العدد 1)، وما عنده زيارة مفتوحة (العدد 0)${b.employee_no?'، والمفتش تابع للمشرف (العدد 1)':'. ما فيش مفتش، فما سألش عليه'}.</p><p><code>$data</code> فيها الحقول المفحوصة بس.${dropped.length?` لاحظ إن <code>${dropped.join(', ')}</code> كان في الطلب ومش موجود هنا، لأن <code>rules</code> ما فيهاش شرط ليه.`:''}</p>`,{'$data':['مصفوفة',arr(c.data)]},q);
+ const st=b.employee_no?'assigned':'scheduled',d2={...c.data,supervisor_no:'S1'};
+ add([32],'نزيدوا صاحب الزيارة','<p>نحطوا مفتاح جديد في المصفوفة. القيمة من السيرفر، من <code>$supervisorNo</code>.</p>',{'$data':['مصفوفة',arr(d2)]});
+ const d3={...d2,status:st};
+ add([33],'نحددوا الحالة',b.employee_no?'<p><code>empty("I1")</code> ترجع <code>false</code>، فناخذوا اللي بعد النقطتين: <code>assigned</code>.</p>':'<p><code>employee_no</code> مش موجود، فـ <code>empty(...)</code> ترجع <code>true</code>، وناخذوا الأولى: <code>scheduled</code>. و<code>empty</code> ما تطلعش خطأ لو المفتاح مش موجود.</p>',{'$data':['مصفوفة',arr(d3)]});
+ add([34,900],'ننادوا saveVisit','<p><code>fn () => Visit::create($data)</code> دالة صغيرة بدون اسم (closure). السطر هذا <b>ما يخزنش</b>، يعطي الدالة لـ <code>saveVisit</code> باش تشغلها هي وتمسك الخطأ لو صار.</p>',{'$save (داخل saveVisit)':['دالة','fn () => Visit::create($data)']});
+ const cols=[...Object.keys(d3),'updated_at','created_at'];
+ const INS=`insert into "visits"\n  (${cols.map(x=>`"${x}"`).join(', ')})\nvalues (${cols.map(()=>'?').join(', ')})\nreturning "visit_id"`;
+ if(c.race){
+  add([902,903],'الداتا بيس ترفض','<p>بين الفحص والتخزين، طلب ثاني خزن زيارة لنفس المحل. الـ index <code>visits_one_open_per_business</code> يسمح بوحدة بس، فالـ <code>INSERT</code> يفشل.</p>',{},INS+'\n\nERROR: duplicate key value violates\nunique constraint "visits_one_open_per_business"');
+  add([904],'catch تمسك الخطأ','<p>Laravel يرمي <code>UniqueConstraintViolationException</code>، والتنفيذ يقفز من <code>try</code> لـ <code>catch</code>. الخطأ يتحط في <code>$e</code>، و<code>$e->index</code> فيها اسم الـ index اللي رفض.</p>',{'$e':['كائن خطأ','UniqueConstraintViolationException {\n  index: "visits_one_open_per_business"\n}']});
+  add([905,906,907,908],'هل هو الخطأ اللي نعرفوه؟','<p>نفس الاسم، فالشرط غلط ونفوتوه. لو كان index ثاني، <code>throw $e</code> ترميه من جديد، باش ما نخبوش خطأ حقيقي.</p>');
+  add([910],'نحولوه لـ 422','<p>نرموا <code>ValidationException</code> بنفس الرسالة، فـ React ياخذ نفس الرد سواء الغلط لقاته <code>validate</code> أو الداتا بيس. قبل الإصلاح كان الرد <code>500</code>.</p>',{},'',stop());return s;
+ }
+ const V='Visit {\n'+Object.entries(d3).map(([k,v])=>`  ${k}: ${JSON.stringify(v)},`).join('\n')+`\n  updated_at: ..., created_at: ...,\n  visit_id: ${c.id}\n}`;
+ add([902,903,34],'التخزين','<p><code>$save()</code> بالقوسين تشغل الدالة، يعني <code>Visit::create($data)</code>. تاخذ الحقول الموجودة في <code>$fillable</code> وتدير <code>INSERT</code>. التواريخ يزيدهم Laravel، و<code>visit_id</code> ترجعه الداتا بيس.</p><p>ما صارش خطأ، فـ <code>catch</code> ما تتنفذش، والزيارة ترجع لـ <code>$visit</code>.</p>',{'$save (داخل saveVisit)':undefined,'$visit':['كائن Visit',V]},INS);
+ add([36],'الرد لـ React','<p>الكائن يتحول لـ JSON. و<code>201</code> معناها "تخلقت حاجة جديدة"، أدق من <code>200</code>.</p>',{},'',['ok','<b>الرد 201</b><pre>'+JSON.stringify({...d3,visit_id:c.id},null,2)+'</pre>ومعاهم <code>created_at</code> و<code>updated_at</code>.']);
+ return s;
+}
+const $=id=>document.getElementById(id),esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+let ci=0,si=0,steps=build(CASES[0]);
+let last=0;$('code').innerHTML=CODE.map(([n,t,k])=>{const g=last&&n!==last+1?'<div class="gap">...</div>':'';last=n;return g+`<div class="ln" data-n="${k}"><i>${n}</i>${esc(t)}</div>`}).join('');
+$('tabs').innerHTML=CASES.map((c,i)=>`<button data-i="${i}">${c.name}</button>`).join('');
+function show(){
+ const s=steps[si];
+ document.querySelectorAll('#tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===ci));
+ let first=null;document.querySelectorAll('.ln').forEach(l=>{const on=s.lines.includes(+l.dataset.n);l.classList.toggle('on',on);if(on&&+l.dataset.n===s.lines[0])first=l});
+ const box=$('code');box.scrollTop=first.offsetTop-box.clientHeight/3;box.scrollLeft=0;
+ $('title').textContent=s.title;$('text').innerHTML=s.text;
+ $('sqlbox').hidden=!s.sql;$('sql').textContent=s.sql;
+ $('vars').innerHTML=Object.entries(s.vars).reverse().map(([k,[t,v]])=>{const n=s.changed.includes(k);return `<div class="var${n?' new':''}"><div class="h"><b>${esc(k)}</b><small>${t}${n?'، تغير توا':''}</small></div><span class="v">${esc(v)}</span></div>`}).join('');
+ $('end').innerHTML=s.end?`<div class="end ${s.end[0]}">${s.end[1]}</div>`:'';
+ $('count').textContent=`خطوة ${si+1} من ${steps.length}`;$('prev').disabled=!si;$('next').disabled=si===steps.length-1;
+}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;ci=+b.dataset.i;si=0;steps=build(CASES[ci]);show()};
+$('prev').onclick=()=>{if(si){si--;show()}};$('next').onclick=()=>{if(si<steps.length-1){si++;show()}};
+show();
+</script>
+</body></html>
