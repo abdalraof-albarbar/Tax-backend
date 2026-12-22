@@ -88,7 +88,7 @@ td.y{color:var(--ok);font-weight:600} td.n{color:var(--bad);font-weight:600}
 <body>
 <main>
 <h1>حالات الزيارة</h1>
-<p class="soft">تصميم حالات الزيارة. الخطوة 1 تنفذت (الجداول وإضافة الزيارة وتعديلها)، والباقي مازال: روابط تغيير الحالة، وقاعدة المسح حسب الحالة، والـ soft delete للصور.</p>
+<p class="soft">تصميم حالات الزيارة. الخطوة 1 تنفذت (الجداول وإضافة الزيارة وتعديلها)، ومعاها الإلغاء والمسح للأدمن بس، والباقي مازال: روابط تغيير الحالة، وقاعدة المسح حسب الحالة، والـ soft delete للصور.</p>
 <div class="key"><span class="sup">المشرف (أو الأدمن)</span><span class="ins">المفتش</span></div>
 
 <div class="play">
@@ -121,8 +121,8 @@ td.y{color:var(--ok);font-weight:600} td.n{color:var(--bad);font-weight:600}
 <div id="states"></div>
 
 <h2>شن مسموح في كل حالة</h2>
-<div class="box scroll"><table class="perm"><thead><tr><th>الحالة</th><th>تعديل المحل والتاريخ</th><th>تغيير المفتش</th><th>التقرير والصور</th><th>المشرف يمسحها</th><th>الأدمن يمسحها</th></tr></thead><tbody><tr><th scope="row"><code>scheduled</code></th><td class="y">إيه</td><td>يتعين</td><td class="n">لا</td><td class="y">إيه</td><td class="y">إيه</td></tr><tr><th scope="row"><code>assigned</code></th><td class="y">إيه</td><td class="n">لا</td><td class="n">لا</td><td class="y">إيه</td><td class="y">إيه</td></tr><tr><th scope="row"><code>started</code></th><td class="n">لا</td><td class="n">لا</td><td class="y">إيه</td><td class="y">إيه</td><td class="y">إيه</td></tr><tr><th scope="row"><code>review_requested</code></th><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td></tr><tr><th scope="row"><code>not_correct</code></th><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td><td class="y">إيه</td><td class="y">إيه</td></tr><tr><th scope="row"><code>submitted</code></th><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td></tr><tr><th scope="row"><code>cancelled</code></th><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td><td class="y">إيه</td><td class="y">إيه</td></tr></tbody></table></div>
-<p style="margin-top:12px"><b>قيد المراجعة مقفولة حتى على الأدمن (اقتراح).</b> لو لازم تنمسح، المشرف أو الأدمن يرجعها <code>not_correct</code> أول وبعدها يمسحها. هكي ما تختفيش زيارة والمشرف يراجع فيها.</p>
+<div class="box scroll"><table class="perm"><thead><tr><th>الحالة</th><th>تعديل المحل والتاريخ</th><th>تغيير المفتش</th><th>التقرير والصور</th><th>المشرف يلغيها</th><th>الأدمن يمسحها</th></tr></thead><tbody><tr><th scope="row"><code>scheduled</code></th><td class="y">إيه</td><td>يتعين</td><td class="n">لا</td><td class="y">إيه</td><td class="y">إيه</td></tr><tr><th scope="row"><code>assigned</code></th><td class="y">إيه</td><td class="n">لا</td><td class="n">لا</td><td class="y">إيه</td><td class="y">إيه</td></tr><tr><th scope="row"><code>started</code></th><td class="n">لا</td><td class="n">لا</td><td class="y">إيه</td><td class="y">إيه</td><td class="y">إيه</td></tr><tr><th scope="row"><code>review_requested</code></th><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td></tr><tr><th scope="row"><code>not_correct</code></th><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td><td class="y">إيه</td></tr><tr><th scope="row"><code>submitted</code></th><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td></tr><tr><th scope="row"><code>cancelled</code></th><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td><td class="y">إيه</td></tr></tbody></table></div>
+<p style="margin-top:12px"><b>قيد المراجعة مقفولة حتى على الأدمن (اقتراح).</b> لو لازم تنمسح، ترجع <code>not_correct</code> أول وبعدها يمسحها الأدمن. المشرف ما يمسحش، يلغي بس. هكي ما تختفيش زيارة والمشرف يراجع فيها.</p>
 <p>ومسح الزيارة حتى هو soft delete: تختفي من القوائم مع تقريرها، والأدمن يقدر يشوفها.</p>
 
 <h2>الصور والمستندات بعد الإرجاع</h2>
@@ -151,13 +151,13 @@ td.y{color:var(--ok);font-weight:600} td.n{color:var(--bad);font-weight:600}
   <li><b><code>not_correct</code> تقعد</b> لين المفتش يبدا التعديل، باش يعرف إن تقريره مرجوع.</li>
   <li><b>حالة وحدة بس.</b> نحوّلوا <code>status</code> من التقرير، وحالة الزيارة تقول هل هو يستنى أو مقبول أو مرجوع.</li>
   <li><b>الموقع يتسجل وقت <code>start</code>.</b> عمود <code>start_location</code> في <code>visits</code>، وينشال <code>location</code> من <code>reports</code> في الخطوة 3. وشرط الـ 50 متر يحتاج موقع للمحل، و<code>businesses</code> ما عندهش موقع توا.</li>
-  <li><b>ما فيش إعادة تعيين.</b> لو المفتش غلط، تنمسح الزيارة وتنضاف وحدة جديدة.</li>
+  <li><b>ما فيش إعادة تعيين.</b> لو المفتش غلط، المشرف يلغي الزيارة ويضيف وحدة جديدة.</li>
   <li><b>الإلغاء قبل المراجعة بس.</b> من <code>scheduled</code> و<code>assigned</code> و<code>started</code>.</li>
 </ol>
 <h2>خطوات الكود</h2>
 <ol class="rules">
   <li><b>الجداول وإضافة الزيارة (تنفذت):</b> <code>ENUM</code> للحالات، و<code>employee_no</code> اختياري، و<code>supervisor_no</code> و<code>start_location</code> و<code>started_at</code> و<code>rejection_reason</code> و<code>deleted_at</code>. وتعديل الزيارة ما يلمسش الحالة ولا المفتش.</li>
-  <li><b>المشرف:</b> <code>assign</code> و<code>cancel</code> وقاعدة المسح.</li>
+  <li><b>المشرف:</b> <code>cancel</code> والمسح للأدمن بس (تنفذت)، ومازال <code>assign</code>.</li>
   <li><b>المفتش:</b> <code>start</code> بالموقع، والتقرير والصور في <code>started</code> بس، ونشيلوا <code>location</code> من التقرير.</li>
   <li><b>المراجعة:</b> <code>request-review</code> و<code>approve</code> و<code>reject</code> و<code>resume</code>، والـ soft delete للصور والمستندات.</li>
   <li><b>الـ 50 متر:</b> موقع المحل، وبعده الشرط.</li>
