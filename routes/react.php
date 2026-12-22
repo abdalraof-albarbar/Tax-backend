@@ -22,14 +22,20 @@ Route::middleware(['auth:sanctum', 'role:supervisor,admin'])->group(function () 
     // الموظفين: المشرف يشوف بس، والتعديل للأدمن (تحت)
     Route::apiResource('employees', EmployeeController::class)->only(['index', 'show']);
 
-    // باقي الجداول: المشرف والأدمن يعملوا كل شي (index و store و show و update و destroy)
-    Route::apiResource('regions', RegionController::class);
-    Route::apiResource('activity-types', ActivityTypeController::class);
-    Route::apiResource('businesses', BusinessController::class);
+    // باقي الجداول: المشرف يقرا بس، والإضافة والتعديل والمسح للأدمن (تحت)
+    Route::apiResource('regions', RegionController::class)->only(['index', 'show']);
+    Route::apiResource('activity-types', ActivityTypeController::class)->only(['index', 'show']);
+    Route::apiResource('businesses', BusinessController::class)->only(['index', 'show']);
+    Route::apiResource('reports', ReportController::class)->only(['index', 'show']);
+    Route::apiResource('report-photos', ReportPhotoController::class)->only(['index', 'show']);
+    Route::apiResource('report-documents', ReportDocumentController::class)->only(['index', 'show']);
+
+    // الزيارات: المشرف يضيف ويعدل ويمسح. زيارة عندها تقرير ما تنمسحش (409 في destroy)
     Route::apiResource('visits', VisitController::class);
-    Route::apiResource('reports', ReportController::class);
-    Route::apiResource('report-photos', ReportPhotoController::class);
-    Route::apiResource('report-documents', ReportDocumentController::class);
+
+    // مؤقت: قبول التقرير توا بتغيير reports.status. يتحول للأدمن لما تجي approve و reject
+    Route::apiResource('reports', ReportController::class)->only('update');
+
     // the file itself: private, so it is only served after the token and visibleTo checks
     Route::get('/report-photos/{report_photo}/file', [ReportPhotoController::class, 'file']);
     Route::get('/report-documents/{report_document}/file', [ReportDocumentController::class, 'file']);
@@ -42,4 +48,10 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::apiResource('users', UserController::class)->only(['update', 'destroy']);
 
     Route::apiResource('employees', EmployeeController::class)->only(['store', 'update', 'destroy']);
+    Route::apiResource('regions', RegionController::class)->only(['store', 'update', 'destroy']);
+    Route::apiResource('activity-types', ActivityTypeController::class)->only(['store', 'update', 'destroy']);
+    Route::apiResource('businesses', BusinessController::class)->only(['store', 'update', 'destroy']);
+    Route::apiResource('report-photos', ReportPhotoController::class)->only(['store', 'update', 'destroy']);
+    Route::apiResource('report-documents', ReportDocumentController::class)->only(['store', 'update', 'destroy']);
+    Route::apiResource('reports', ReportController::class)->only(['store', 'destroy']);
 });

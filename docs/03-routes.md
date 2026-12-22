@@ -71,24 +71,26 @@ Route::middleware('api')->prefix('api/react')
 | PUT/PATCH | `/api/react/employees/{employee}` | أدمن | `update` |
 | DELETE | `/api/react/employees/{employee}` | أدمن | `destroy` |
 
-**الزيارات (`visits`) والمشرف**: الأدمن يشوف ويعدّل **كل** الزيارات. المشرف يشوف ويعدّل ويحذف زيارات **المفتشين التابعين له بس** (`employees.supervisor_no` = رقم موظفه). زيارة مفتش تابع لمشرف ثاني: **404**، وعند الإنشاء أو التعديل `employee_no` لازم يكون مفتش تابع له (غير كده **422**). مشرف بدون سجل موظف: **403**. نفس القاعدة على `reports` و`report-photos` و`report-documents`: المشرف يشوف ويعدّل ويحذف تقارير (وصور ووثائق) زيارات مفتشينه بس (غيرها **404**)، وما يقدرش يضيف تقرير أو صورة أو وثيقة لزيارة أو تقرير مفتش مشرف ثاني. القاعدة مكتوبة مرة وحدة في `scopeVisibleTo` في الـ Models (`Visit` ثم `Report` ثم `ReportPhoto` و`ReportDocument`).
+**الزيارات (`visits`) والمشرف**: الأدمن يشوف ويعدّل **كل** الزيارات. المشرف يشوف ويضيف ويعدّل ويمسح زيارات **المفتشين التابعين له بس** (`employees.supervisor_no` = رقم موظفه). زيارة مفتش تابع لمشرف ثاني: **404**، وعند الإنشاء أو التعديل `employee_no` لازم يكون مفتش تابع له (غير كده **422**). مشرف بدون سجل موظف: **403**. نفس القاعدة على `reports` و`report-photos` و`report-documents`: المشرف يشوف تقارير (وصور ووثائق) زيارات مفتشينه بس (غيرها **404**). القاعدة مكتوبة مرة وحدة في `scopeVisibleTo` في الـ Models (`Visit` ثم `Report` ثم `ReportPhoto` و`ReportDocument`).
 
-**باقي الجداول**: `regions` و`activity-types` و`businesses` و`visits` و`reports` و`report-photos` و`report-documents`. المشرف والأدمن يعملوا **كل شي** (الخمس دوال):
+**باقي الجداول**: `regions` و`activity-types` و`businesses` و`visits` و`reports` و`report-photos` و`report-documents`. الأدمن يعمل **كل شي**، والمشرف **يقرا بس** (`index` و`show`)، إلا الزيارات (تحت الجدول):
 
 | Method | الرابط (مثال `regions`) | مين | الدالة |
 |---|---|---|---|
 | GET | `/api/react/regions` | مشرف، أدمن | `index` |
-| POST | `/api/react/regions` | مشرف، أدمن | `store` |
+| POST | `/api/react/regions` | أدمن | `store` |
 | GET | `/api/react/regions/{region}` | مشرف، أدمن | `show` |
-| PUT/PATCH | `/api/react/regions/{region}` | مشرف، أدمن | `update` |
-| DELETE | `/api/react/regions/{region}` | مشرف، أدمن | `destroy` |
+| PUT/PATCH | `/api/react/regions/{region}` | أدمن | `update` |
+| DELETE | `/api/react/regions/{region}` | أدمن | `destroy` |
 
 - الدوال اتكتبت في: `Business` و`Employee` و`Region` و`Report` و`ReportPhoto` و`ReportDocument` و`Visit`.
 - أسماء الحقول في `validate` اتصلحت لتطابق الأعمدة، وانضاف `$fillable` للـ Models ([018](../problems/018-crud-validation-not-matching-schema.md)). جُربت على SQLite؛ `Report::store` (PostGIS) ما اتجربتش. الشرح بالرسم في [27-crud-controllers.html](27-crud-controllers.html).
 - الحذف بدل 500 (الـ FK) يرجّع **409** برسالة: منطقة فيها موظفين أو محلات (`This region still has employees or businesses`)، محل عنده زيارات (`This business still has visits`)، موظف عنده زيارات أو مرؤوسين (`This employee still has visits or subordinates`).
 - اسم المنطقة فريد: تكرار الاسم في `store` أو `update` **422** (في `update` تقدر تحفظ المنطقة باسمها الحالي).
 - ما اتربطوش في `flutter.php` لأن المفتش صلاحياته محدودة: ينضاف له بس اللي يحتاجه، رابط برابط، مع `role:inspector`.
-- الصلاحيات هذي حسب كلامك: المشرف يعدل كل شي إلا الموظفين والمستخدمين.
+- **صلاحيات المشرف** (2026-12-22): يقرا كل الجداول، ويضيف الزيارات ويعدلها ويمسحها. أي إضافة أو تعديل أو مسح ثاني يرجّعله **403**.
+- **مسح الزيارة** (`DELETE /visits/{visit}`): توا أي زيارة عندها تقرير ترجع **409**، للمشرف والأدمن. لما تجي حالات الزيارة تولي القاعدة: المشرف ما يمسحش زيارة قيد المراجعة أو معتمدة، والأدمن ما يمسحش زيارة معتمدة.
+- **مؤقت:** المشرف يقدر `PATCH /reports/{report}` (`status` بس)، لأنه الطريقة الوحيدة توا لقبول التقرير. يتحول للأدمن لما تجي روابط قبول وإرجاع التقرير.
 - الصور والوثائق نفسها: `GET /api/react/report-photos/{id}/file` و`GET /api/react/report-documents/{id}/file`، بنفس `visibleTo` متاع `show` (صورة مفتش مشرف ثاني **404**). ما فيش رابط `/storage/...` عام ([021](../problems/021-report-files-public.md)).
 
 باقي routes مش جزء من الـ API: `GET /` (صفحة welcome)، و`GET /api` فاضي في `routes/api.php` (تقدر تمسحه).
