@@ -126,11 +126,12 @@ foreach (['user', 'region', 'visit', 'report', 'report_photo',
 
 ### زيارات المشرف والأدمن (`/api/react/visits`)
 - **الحالات** (`visit_status` ENUM): `scheduled`، `assigned`، `started`، `review_requested`، `not_correct`، `submitted`، `cancelled`. السيرفر يحطها، ولو تبعت `status` ترجع **422**.
-- `store`: `visit_date` تاريخ، `tax_number` محل موجود، `risk_level` اختياري، و`employee_no` اختياري.
+- `store`: `visit_date` تاريخ، `tax_number` محل موجود، `risk_level` اختياري، و`notes` (ملاحظات) اختياري، و`employee_no` اختياري.
+  - `risk_level` و`notes`: نص لحد **255 حرف**، أطول من كذا **422**.
   - بدون `employee_no` الحالة `scheduled`، وبيه `assigned`. لازم يكون **مفتش حسابه شغال** وتابع لنفس المشرف، ورقمه يتبعت **نص** (`"77"` مش `77`)، غير كذا **422**.
   - `supervisor_no`: المشرف ما يبعتاش (يتسجل رقمه)، والأدمن لازم يبعته.
   - المحل اللي عنده زيارة مفتوحة (مش `submitted` ولا `cancelled`) ما تنضافلاش وحدة ثانية: **422** `This business already has an open visit`. ولو جوا طلبين لنفس المحل في نفس اللحظة، الـ index `visits_one_open_per_business` يقبل واحد، والثاني ياخذ نفس الـ **422** (في `store` و`update`).
-- `update`: `visit_date` و`tax_number` و`risk_level` بس، والزيارة `scheduled` أو `assigned`. بعدها **409** `This visit can no longer be edited`. المفتش ما يتبدلش (`employee_no` ترجع **422**): لو غلط، المشرف يلغي الزيارة ويضيف وحدة جديدة.
+- `update`: `visit_date` و`tax_number` و`risk_level` و`notes` بس، والزيارة `scheduled` أو `assigned`. بعدها **409** `This visit can no longer be edited`. المفتش ما يتبدلش (`employee_no` ترجع **422**): لو غلط، المشرف يلغي الزيارة ويضيف وحدة جديدة.
 - `show`: الزيارة مع المحل والمفتش والمشرف والتقرير (رقمه وحالته).
 - `destroy` (أدمن بس): لو الزيارة عندها تقرير **409** `This visit already has a report`، وإلا **204**. المسح soft delete: الصف يقعد في الجدول و`deleted_at` فيه التاريخ، وما عادش يطلع في أي قائمة.
 
