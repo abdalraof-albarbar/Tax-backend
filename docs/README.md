@@ -40,6 +40,7 @@
 | 33 | [parameters/README.md](parameters/README.md) | شرح الـ parameters والقيم الممكنة لدوال الملفات: الأقراص في `config/filesystems.php`، و`response()` (`inline` و`attachment`)، و`nosniff`، والكاش و`Cache-Control` بكل قيمه |
 | 34 | [34-visit-store-code.html](34-visit-store-code.html) | كود إضافة الزيارة (`VisitController::store`) خطوة بخطوة: شن فيه `$request`، وقيمة كل متغير، والـ SQL، وشن تدير كل دالة من داخل |
 | 38 | [38-unique-index.md](38-unique-index.md) | الـ unique index: شن معنى `index` و`unique`، وليش زدنا `WHERE` بدل ما نخلوا العمود نفسه `unique` |
+| 39 | [39-hidden-start-location.html](39-hidden-start-location.html) | ليش `start_location` في `$hidden`: محاكاة الطلب خطوة بخطوة، وشن معنى رموز PostGIS |
 | - | [visit-status-workflow.html](visit-status-workflow.html) | حالات الزيارة: من يغير كل حالة، والفحوصات، وشن مسموح في كل حالة، وخطوات الكود |
 | - | [database-erd.html](database-erd.html) | ERD الجداول قبل وبعد حالات الزيارة |
 | - | [storageSaving.md](storageSaving.md) | رفع الملفات وحفظها بـ `store()` وحفظ مسارها في الداتا بيس |
