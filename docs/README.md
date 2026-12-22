@@ -42,6 +42,7 @@
 | 38 | [38-unique-index.md](38-unique-index.md) | الـ unique index: شن معنى `index` و`unique`، وليش زدنا `WHERE` بدل ما نخلوا العمود نفسه `unique` |
 | 39 | [39-hidden-start-location.html](39-hidden-start-location.html) | ليش `start_location` في `$hidden`: محاكاة الطلب خطوة بخطوة، وشن معنى رموز PostGIS |
 | 40 | [40-save-visit-explained.html](40-save-visit-explained.html) | دالة `saveVisit` سطر بسطر بالأنيميشن، وشن معنى `self::` |
+| 41 | [41-pr40-explained.html](41-pr40-explained.html) | شرح PR 40 بالأنيميشن: إلغاء الزيارة، والمسح للأدمن بس، و`notes`، وشن باقي للخطوة 3 |
 | - | [visit-status-workflow.html](visit-status-workflow.html) | حالات الزيارة: من يغير كل حالة، والفحوصات، وشن مسموح في كل حالة، وخطوات الكود |
 | - | [database-erd.html](database-erd.html) | ERD الجداول قبل وبعد حالات الزيارة |
 | - | [storageSaving.md](storageSaving.md) | رفع الملفات وحفظها بـ `store()` وحفظ مسارها في الداتا بيس |
