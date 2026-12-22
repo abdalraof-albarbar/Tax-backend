@@ -134,6 +134,7 @@ Employee::with('region')->get();  // يجيب المناطق مع الموظفي
 | Region | Business | 1 : N | `businesses()` hasMany | `region()` belongsTo |
 | Business | Visit | 1 : N | `visits()` hasMany | `business()` belongsTo |
 | Employee (مفتش) | Visit | 1 : N | `visits()` hasMany | `employee()` belongsTo |
+| Employee (مشرف) | Visit | 1 : N | `supervisedVisits()` hasMany | `supervisor()` belongsTo |
 | Visit | Report | 1 : 0..1 | `report()` hasOne | `visit()` belongsTo |
 | Report | ReportPhoto | 1 : N | `photos()` hasMany | `report()` belongsTo |
 | Report | ReportDocument | 1 : N | `documents()` hasMany | `report()` belongsTo |

@@ -1,5 +1,7 @@
 # 2. زيارات المشرف والأدمن (`/api/react/visits`)
 
+> **قديم:** القواعد تبدلت بعد حالات الزيارة (2026-12-22): الحالة يحطها السيرفر، والمشرف يشوف زياراته بـ `supervisor_no`، والتعديل ما يمسش المفتش، والمسح للأدمن بس (المشرف يلغي بـ `cancel`). الجديد في [03-routes.md](../03-routes.md).
+
 الملف: `app/Http/Controllers/VisitController.php`
 الـ route: `Route::apiResource('visits', VisitController::class)` في `routes/react.php` تحت `role:supervisor,admin` (كانت موجودة قبل PR 19).
 

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>شرح PR 40</title>
+<meta name="claude:search" content="شرح متحرك بالعربي لـ PR 40 في مشروع Laravel: إلغاء الزيارة للمشرف والمسح للأدمن بس. تختار حالة وتشوف الطلب يمشي من التطبيق للمسار للدالة للداتا بيس، والسطر اللي يخدم، وصف الزيارة كيف يتغير. ومعاه تجربة حد 255 حرف لحقل notes.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14100e);--ink:light-dark(#14110f,#f6efe9);--soft:light-dark(#5e5650,#b9aca2);--line:light-dark(#d9d1ca,#443a34);--hot:#ff4a1c;--hott:light-dark(#b52a05,#ff8a69);--pale:light-dark(#ffece6,#3a1a10);--field:light-dark(#f6f2ee,#201a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+.band{padding:clamp(26px,4vw,52px) max(4vw,16px)}.in{max-width:1180px;margin:auto}.fld{background:var(--field)}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.25;margin:0 0 8px}h2{font-size:clamp(23px,3.4vw,31px);line-height:1.35;margin:0 0 12px}p{margin:0 0 12px;max-width:68ch}
+code,pre,.m{font-family:"IBM Plex Mono",Consolas,monospace;direction:ltr;unicode-bidi:isolate}code{font-size:.9em;overflow-wrap:anywhere}
+.sim{background:var(--hot);color:#14110f}
+.sw,.nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sw{margin-bottom:18px}.nav{margin-top:16px}
+button{font:600 16px "IBM Plex Sans Arabic",Tahoma,sans-serif;min-height:44px;padding:6px 15px;border:2px solid #14110f;border-radius:6px;background:transparent;color:#14110f;cursor:pointer}
+button[aria-pressed=true],#play{background:#14110f;color:#fff}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.road{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;margin:6px 0 18px;padding-top:34px}
+.road:before{content:"";position:absolute;top:15px;inset-inline:12.5%;border-top:4px solid #14110f}
+.road div{font-weight:600;line-height:1.4;position:relative}.road div:before{content:"";position:absolute;top:-29px;inset-inline-start:calc(50% - 10px);width:20px;height:20px;border-radius:50%;background:#14110f}
+.road small{display:block;font-weight:400;font-size:13.5px}
+#dot{position:absolute;top:0;width:34px;height:34px;margin-inline-start:-17px;border-radius:50%;background:#fff;border:4px solid #14110f;transition:inset-inline-start .7s,background .3s;z-index:1}
+#dot.bad{background:#14110f;box-shadow:0 0 0 4px #fff}
+.stage{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+#code{direction:ltr;text-align:left;background:#14110f;color:#cfc5bd;border-radius:8px;padding:14px 0;font-size:14px;line-height:1.7;position:relative;min-height:350px}
+#code div{padding:2px 16px;white-space:pre-wrap;overflow-wrap:anywhere;position:relative}#code .gap{height:14px;padding:0}#code .c{color:#a89c92}#code .on{color:#fff}
+#bar{position:absolute;inset-inline:0;background:#8a2408;transition:top .45s,height .45s}
+.side{background:var(--bg);color:var(--ink);border-radius:8px;padding:16px clamp(14px,2vw,22px)}.side h3{margin:0 0 4px;font-size:20px;line-height:1.45}
+.col{display:grid;grid-template-rows:1fr auto;gap:14px}#say{min-height:170px}
+.kv{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;border-top:1px solid var(--line);padding:7px 0}.kv b{text-align:right}.kv span{text-align:left;overflow-wrap:anywhere}
+.kv.new{animation:pop 1.2s;font-weight:600;color:var(--hott)}@keyframes pop{from{background:var(--hot);color:#14110f}}
+#res{display:inline-block;margin-top:2px;padding:2px 12px;border-radius:4px;font-weight:600;background:var(--ink);color:var(--bg)}#res.bad{background:var(--pale);color:var(--hott)}#res:empty{display:none}
+.st{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;direction:rtl}.st div{padding:12px 8px;border-radius:6px;text-align:center;font-size:14.5px;border:2px solid var(--line);color:var(--soft)}
+.st .y{background:var(--hot);border-color:var(--hot);color:#14110f}.st b{display:block;font-size:13px;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;border-top:1px solid var(--line);text-align:right;vertical-align:top}thead th{border:0}tbody th{font-weight:400;color:var(--soft)}
+input{width:100%;height:44px;accent-color:var(--hot)}#nr{font-size:clamp(26px,4vw,38px);font-weight:700;line-height:1.3}#nr.bad{color:var(--hott)}
+.two pre{background:var(--bg);border-radius:6px;padding:14px;margin:0 0 10px;text-align:left;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:760px){.stage,.two{grid-template-columns:minmax(0,1fr)}.col{order:-1}#code{font-size:12px;min-height:0}.st{grid-template-columns:repeat(2,minmax(0,1fr))}.road{font-size:14px}#say{min-height:180px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<header class="band"><div class="in"><h1>PR 40: المشرف يلغي، والأدمن بس يمسح</h1>
+<p>الزيارة الملغية تقعد في القائمة بحالة <code>cancelled</code>، والمحل يقدر ياخذ زيارة جديدة. ومعاه حقل ملاحظات <code>notes</code>.</p></div></header>
+<main><section class="band sim"><div class="in">
+<div class="sw" id="sw"></div>
+<div class="road"><span id="dot"></span><div>التطبيق<small>React</small></div><div>المسار<small class="m">react.php</small></div><div>الدالة<small class="m">Controller</small></div><div>الداتا بيس<small class="m">visits</small></div></div>
+<div class="stage"><div id="code" class="m"></div>
+<div class="col"><div class="side"><div id="say" aria-live="polite"></div><span id="res"></span></div><div class="side" id="row"></div></div></div>
+<div class="nav"><button id="play">وقف</button><button id="prev">السابق</button><button id="next">التالي</button><span id="n"></span></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>متى ينفع الإلغاء؟</h2><p>قبل ما المفتش يبعت الزيارة للمراجعة بس. غير كذا <code>409</code>.</p><div class="st" id="st"></div></div></section>
+
+<section class="band fld"><div class="in two"><div><h2>الإلغاء غير المسح</h2>
+<table><thead><tr><td></td><th>إلغاء</th><th>مسح</th></tr></thead><tbody>
+<tr><th>من يقدر</th><td>المشرف والأدمن</td><td>الأدمن بس</td></tr>
+<tr><th>شن يتغير</th><td><code>status</code> يولي <code>cancelled</code></td><td><code>deleted_at</code> ياخذ التاريخ</td></tr>
+<tr><th>في القائمة</th><td>تقعد، ملغية</td><td>تختفي</td></tr>
+<tr><th>لو عندها تقرير</th><td>عادي، حسب الحالة</td><td><code>409</code></td></tr>
+<tr><th>المحل</th><td>ياخذ زيارة جديدة</td><td>ياخذ زيارة جديدة</td></tr></tbody></table></div>
+<div><h2>حقل <code>notes</code>: لحد 255 حرف</h2>
+<pre>'notes' => 'nullable|string|max:255'</pre>
+<p>حرك وشوف: كم حرف في الملاحظة؟</p><input type="range" id="len" min="0" max="300" value="120" aria-label="عدد الحروف"><div id="nr" aria-live="polite"></div>
+<p>المشرف والأدمن يكتبوها، والمفتش يقراها في زياراته.</p></div></div></section>
+
+<section class="band"><div class="in"><h2>باقي للخطوة 3</h2><p style="margin:0">المفتش مازال يقدر يبعت تقرير أو صور على زيارة ملغية، لأن دوال المفتش ما تفحصش الحالة. في الخطوة 3 يقبلوا الزيارة لو كانت <code>started</code> بس. أرقام الزيارات هنا مثال.</p></div></section></main>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const P={
+r:["// role:supervisor,admin","Route::apiResource('visits', VisitController::class)->except('destroy');","Route::post('/visits/{visit}/cancel', [VisitController::class, 'cancel']);","","// role:admin","Route::apiResource('visits', VisitController::class)->only('destroy');"],
+c:["public function cancel(Request $request, int $visit)","{","    $visit = Visit::visibleTo($request->user())->findOrFail($visit);","","    $cancelled = Visit::whereKey($visit->visit_id)\n        ->whereIn('status', ['scheduled', 'assigned', 'started'])\n        ->update(['status' => 'cancelled']);","    abort_if($cancelled === 0, 409, 'This visit can no longer be cancelled');","","    return response()->json($visit->refresh());","}"],
+d:["public function destroy(Request $request, int $visit)","{","    $visit = Visit::visibleTo($request->user())->findOrFail($visit);","","    abort_if($visit->report()->exists(), 409, 'This visit already has a report');","","    $visit->delete();","","    return response()->json(null, 204);","}"]};
+const as={status:'assigned'},rv={status:'review_requested'},cn={status:'cancelled'};
+const go=(who,db)=>[{a:0,p:'r',l:-1,t:who+' يضغط "إلغاء"',d:'التطبيق يبعت <code>POST /api/react/visits/5/cancel</code>.',db},{a:1,p:'r',l:2,t:'المسار مسموح',d:'مسار الإلغاء في جروب <code>supervisor,admin</code>، فالطلب يكمل لدالة <code>cancel</code>.',db},{a:2,p:'c',l:2,t:'هل يقدر يشوفها؟',d:'<code>visibleTo</code> تحصر البحث في زيارات المشرف هذا. زيارة مشرف ثاني ترجع <code>404</code>.',db}];
+const S=[
+['المشرف يلغي',[...go('المشرف',as),
+ {a:3,p:'c',l:4,t:'فحص وتعديل في خطوة وحدة',d:'الحالة <code>assigned</code> وحدة من الثلاثة المسموحين، فتتبدل. و<code>update</code> ترجع عدد السطور: <b>1</b>.',db:cn},
+ {a:2,p:'c',l:5,t:'$cancelled = 1',d:'مش صفر، فـ <code>abort_if</code> ما توقفش شي.',db:cn},
+ {a:0,p:'c',l:7,t:'الرد يرجع',d:'<code>refresh()</code> تعاود تقرا الزيارة، فالرد فيه الحالة الجديدة.',db:cn,r:'200 · cancelled'}]],
+['إلغاء بعد المراجعة',[...go('المشرف',rv),
+ {a:3,p:'c',l:4,t:'ما فيش سطر يطابق',d:'<code>review_requested</code> مش في القائمة، فما يتغير شي. و<code>update</code> ترجع <b>0</b>.',db:rv},
+ {a:0,p:'c',l:5,t:'$cancelled = 0',d:'<code>abort_if</code> توقف الطلب برسالة واضحة، والزيارة تقعد كيف ما هي.',db:rv,r:'409 · This visit can no longer be cancelled',x:1}]],
+['في نفس اللحظة',[...go('المشرف',{status:'started'}),
+ {a:2,p:'c',l:3,t:'المفتش سبق!',d:'بعد ما قرينا الزيارة وقبل ما نعدلوها، المفتش بعتها للمراجعة. (زر المفتش هذا يجي في الخطوة 4.)',db:rv},
+ {a:3,p:'c',l:4,t:'الداتا بيس تفحص الحالة الجديدة',d:'الشرط داخل الـ <code>UPDATE</code>، فيشوف <code>review_requested</code> مش <code>started</code> القديمة. النتيجة <b>0</b>.',db:rv},
+ {a:0,p:'c',l:5,t:'شغل المفتش ما ضاعش',d:'لو كان الفحص بـ <code>if</code> قبل التعديل، كنا نكتبوا <code>cancelled</code> فوق طلب المراجعة.',db:rv,r:'409 · This visit can no longer be cancelled',x:1}]],
+['المشرف يمسح',[
+ {a:0,p:'r',l:-1,t:'المشرف يطلب المسح',d:'التطبيق يبعت <code>DELETE /api/react/visits/5</code>.',db:as},
+ {a:1,p:'r',l:5,t:'المسار للأدمن بس',d:'<code>except(\'destroy\')</code> شالت المسح من جروب المشرف، و<code>only(\'destroy\')</code> حطاته في جروب <code>role:admin</code>.',db:as,x:1},
+ {a:0,p:'r',l:5,t:'يترفض قبل ما يوصل الدالة',d:'الزيارة ما تلمستش. المشرف يستعمل الإلغاء بدل المسح.',db:as,r:'403',x:1}]],
+['الأدمن يمسح',[
+ {a:0,p:'r',l:-1,t:'الأدمن يطلب المسح',d:'التطبيق يبعت <code>DELETE /api/react/visits/5</code>.',db:as},
+ {a:1,p:'r',l:5,t:'المسار مسموح',d:'الحساب <code>admin</code>، فالطلب يكمل لدالة <code>destroy</code>.',db:as},
+ {a:2,p:'d',l:2,t:'يلقى الزيارة',d:'الأدمن يشوف كل الزيارات، فـ <code>visibleTo</code> ما تحصرش شي.',db:as},
+ {a:3,p:'d',l:4,t:'عندها تقرير؟',d:'لا، فنكملوا. لو عندها تقرير يرجع <code>409</code>.',db:as},
+ {a:3,p:'d',l:6,t:'soft delete',d:'الصف ما ينمسحش من الجدول، بس <code>deleted_at</code> ياخذ التاريخ وما عادش يطلع في القوائم.',db:{status:'assigned',del:'2026-12-22'}},
+ {a:0,p:'d',l:8,t:'الرد فاضي',d:'<code>204</code> معناها: تم، وما فيش بيانات نرجعوها.',db:{status:'assigned',del:'2026-12-22'},r:'204'}]]];
+let c=0,s=0,play=!still,T,panel='',old={};
+$('sw').innerHTML=S.map((x,i)=>'<button id="c'+i+'">'+x[0]+'</button>').join('');
+function place(){const e=document.querySelector('#code .on'),b=$('bar');b.style.top=(e?e.offsetTop:0)+'px';b.style.height=(e?e.offsetHeight:0)+'px'}
+function show(){const L=S[c][1],x=L[s];
+ if(panel!==x.p){panel=x.p;$('code').innerHTML='<span id="bar"></span>'+P[panel].map((l,i)=>l?'<div data-i="'+i+'"'+(l.startsWith('//')?' class="c"':'')+'>'+esc(l)+'</div>':'<div class="gap" data-i="'+i+'"></div>').join('')}
+ document.querySelectorAll('#code div').forEach(e=>e.classList.toggle('on',+e.dataset.i===x.l));place();
+ $('say').innerHTML='<h3>'+x.t.replace(/\$cancelled = \d/,m=>'<code>'+m+'</code>')+'</h3><p>'+x.d+'</p>';$('res').textContent=x.r||'';$('res').className='m'+(x.x?' bad':'');
+ const db={visit_id:'5',tax_number:'T1',status:x.db.status,deleted_at:x.db.del||'null'};
+ $('row').innerHTML='<b>صف الزيارة في جدول visits</b>'+Object.entries(db).map(([k,v])=>'<div class="kv'+(s&&old[k]!==v?' new':'')+'"><b class="m">'+k+'</b><span class="m">'+v+'</span></div>').join('');old=db;
+ $('dot').style.insetInlineStart=(12.5+25*x.a)+'%';$('dot').className=x.x?'bad':'';
+ S.forEach((_,i)=>$('c'+i).setAttribute('aria-pressed',i===c));$('n').textContent='خطوة '+(s+1)+' من '+L.length;$('prev').disabled=!s;$('next').disabled=s===L.length-1;
+ clearTimeout(T);if(play&&s<L.length-1)T=setTimeout(()=>{s++;show()},5500);else play=false;$('play').textContent=play?'وقف':s===L.length-1?'عاود':'شغل'}
+$('next').onclick=()=>{play=false;if(s<S[c][1].length-1)s++;show()};$('prev').onclick=()=>{play=false;if(s)s--;show()};
+$('play').onclick=()=>{if(!play&&s===S[c][1].length-1)s=0;play=!play;show()};
+S.forEach((_,i)=>$('c'+i).onclick=()=>{c=i;s=0;play=!still;show()});
+$('st').innerHTML=['scheduled','assigned','started','review_requested','not_correct','submitted','cancelled'].map((x,i)=>'<div class="'+(i<3?'y':'')+'"><b class="m">'+x+'</b>'+(i<3?'يتلغى':'409')+'</div>').join('');
+const len=()=>{const v=+$('len').value;$('nr').textContent=v+' حرف: '+(v>255?'422، ما تتخزنش':v?'تتخزن':'تتخزن null');$('nr').className=v>255?'bad':''};$('len').oninput=len;len();
+const ro=new ResizeObserver(place);show();ro.observe($('code'));
+}</script></body></html>

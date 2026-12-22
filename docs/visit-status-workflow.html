@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حالات الزيارة</title>
+<style>
+:root{
+  --bg:#f3f6f7; --card:#ffffff; --ink:#16262c; --soft:#566a72; --line:#d3dde0;
+  --sup:#0b6e8a; --sup-bg:#e0f1f5; --ins:#a3530a; --ins-bg:#fbeadb;
+  --ok:#1d7a46; --ok-bg:#dff3e7; --bad:#b3303a; --bad-bg:#fbe3e4;
+  --mono:Consolas,"Cascadia Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f191d; --card:#17252a; --ink:#e6eff1; --soft:#9db0b7; --line:#2d4148;
+  --sup:#62c5de; --sup-bg:#12343e; --ins:#f0a462; --ins-bg:#3b2817;
+  --ok:#6fd39b; --ok-bg:#15382a; --bad:#f38d93; --bad-bg:#40202a;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:1.75rem;line-height:1.3;margin:0 0 4px}
+h2{font-size:1.2rem;margin:40px 0 12px}
+p{margin:0 0 12px;max-width:65ch}
+.soft{color:var(--soft)}
+code,.st{font-family:var(--mono);direction:ltr;unicode-bidi:isolate;font-size:.88em}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 18px;font-size:.92rem}
+.key span::before{content:"";display:inline-block;width:18px;height:4px;border-radius:2px;background:currentColor;margin-inline-end:7px;vertical-align:middle}
+.sup{color:var(--sup)} .ins{color:var(--ins)}
+.play{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto;direction:ltr}
+.edge{fill:none;stroke-width:2}
+.edge.supervisor{stroke:var(--sup)} .edge.inspector{stroke:var(--ins)}
+.edge.on{stroke-width:4.5}
+.lab{font-size:17px;font-weight:600}
+.lab.supervisor{fill:var(--sup)} .lab.inspector{fill:var(--ins)}
+.node rect{fill:var(--card);stroke:var(--soft);stroke-width:1.5}
+.node.good rect{stroke:var(--ok)} .node.stop rect{stroke:var(--bad)}
+.node text{text-anchor:middle;fill:var(--ink)}
+.node .en{font:600 16px var(--mono)} .node .ar{font-size:15px;fill:var(--soft)}
+.node.now rect{fill:var(--ink);stroke:var(--ink)}
+.node.now .en,.node.now .ar{fill:var(--bg)}
+#dot{fill:var(--ink);stroke:var(--card);stroke-width:3}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 12px}
+dt{color:var(--soft)} dd{margin:0;font-weight:600}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
+button{font:inherit;font-weight:600;min-height:46px;padding:6px 10px;border-radius:9px;border:1.5px solid var(--line);background:transparent;color:var(--soft);cursor:pointer}
+button.can.supervisor{background:var(--sup-bg);border-color:var(--sup);color:var(--sup)}
+button.can.inspector{background:var(--ins-bg);border-color:var(--ins);color:var(--ins)}
+button:focus-visible{outline:3px solid var(--sup);outline-offset:2px}
+#msg{margin:12px 0;padding:10px 12px;border-radius:9px;min-height:72px;background:var(--bg)}
+#msg.ok{background:var(--ok-bg)} #msg.no{background:var(--bad-bg)}
+#msg b{direction:ltr;unicode-bidi:isolate;font-family:var(--mono)}
+#reset{margin-top:10px;width:100%}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:.94rem}
+th,td{text-align:start;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--soft);font-weight:600}
+.rules{margin:0;padding-inline-start:22px;max-width:70ch} .rules li{margin-bottom:10px}
+@media(max-width:520px){.play .box:first-child{padding:8px 4px}}
+@media(min-width:860px){.play{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.jump a{display:inline-flex;align-items:center;min-height:44px;padding:4px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);text-decoration:none;font:600 .85rem var(--mono)}
+.state{margin-bottom:20px;scroll-margin-top:12px}
+.state>h3{margin:0;font-size:1.15rem} .state>h3 code{font-size:1em}
+.state>p{margin:4px 0 0}
+.flows{display:grid;gap:16px;margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));align-items:start}
+.flow h4{margin:0 0 2px;font-size:1rem}
+.req{display:block;direction:ltr;text-align:left;font-family:var(--mono);font-size:.82rem;padding:8px 10px;border-radius:8px;background:var(--bg);overflow-wrap:anywhere;margin:6px 0 0}
+.flow ol{list-style:none;margin:0;padding:0}
+.flow li{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;align-items:stretch;margin-top:20px}
+.flow li::before{content:"";position:absolute;inset-inline-start:22px;top:-20px;height:20px;border-inline-start:2px solid var(--soft)}
+.ask,.no,.save,.next{padding:8px 11px;border-radius:9px;font-size:.93rem;line-height:1.55}
+.ask{border:1.5px solid var(--soft);align-content:center} .no{align-content:center}
+.no{position:relative;background:var(--bad-bg)}
+.no::before{content:"لا";position:absolute;inset-inline-start:-26px;width:26px;top:50%;transform:translateY(-50%);text-align:center;font-size:.8rem;color:var(--bad);font-weight:700;border-bottom:2px solid var(--bad);line-height:1.3}
+.no b{font-family:var(--mono)}
+.later .ask{border-style:dashed} .later .ask::after{content:attr(data-tag);display:block;font-size:.8rem;color:var(--ins);font-weight:600}
+.save,.next{grid-column:1/-1}
+.save{background:var(--bg)}
+.next{background:var(--ok-bg);font-weight:600}
+.perm th[scope=row]{text-align:start;color:var(--ink)}
+td.y{color:var(--ok);font-weight:600} td.n{color:var(--bad);font-weight:600}
+.life ol{margin:0 0 14px;padding-inline-start:22px} .life li{margin-bottom:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>حالات الزيارة</h1>
+<p class="soft">تصميم حالات الزيارة. الخطوة 1 تنفذت (الجداول وإضافة الزيارة وتعديلها)، ومعاها الإلغاء والمسح للأدمن بس، والباقي مازال: روابط تغيير الحالة، وقاعدة المسح حسب الحالة، والـ soft delete للصور.</p>
+<div class="key"><span class="sup">المشرف (أو الأدمن)</span><span class="ins">المفتش</span></div>
+
+<div class="play">
+  <div class="box">
+    <svg viewBox="0 12 483 642" role="img" aria-label="رسم انتقالات حالات الزيارة من scheduled إلى submitted أو cancelled">
+      <defs>
+        <marker id="m-supervisor" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--sup)"/></marker>
+        <marker id="m-inspector" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ins)"/></marker>
+      </defs>
+      <g id="edges"></g><g id="nodes"></g><circle id="dot" r="8" visibility="hidden"/>
+    </svg>
+  </div>
+  <div class="box">
+    <h2 style="margin-top:0">جربها بروحك</h2>
+    <p class="soft">الأزرار الملونة مسموحة توا. اضغط على وحدة رمادية وشوف السيرفر كيف يرفض.</p>
+    <dl>
+      <dt>الحالة</dt><dd class="st" id="v-status" style="text-align:right"></dd>
+      <dt>المفتش</dt><dd id="v-emp"></dd>
+      <dt>التقرير</dt><dd id="v-rep"></dd>
+    </dl>
+    <div class="acts" id="acts"></div>
+    <div id="msg" aria-live="polite"></div>
+    <button id="reset" type="button">زيارة جديدة</button>
+  </div>
+</div>
+
+<h2>الـ workflow في كل حالة</h2>
+<p>كل طلب يعدي قبلها على فحصين: الـ token (بدونه <code>401</code>) والدور (غلط <code>403</code>). وبعدها الفحوصات تحت بالترتيب، وأول واحد يفشل يوقف الطلب والحالة ما تتغيرش.</p>
+<nav class="jump" id="jump" aria-label="الحالات"></nav>
+<div id="states"></div>
+
+<h2>شن مسموح في كل حالة</h2>
+<div class="box scroll"><table class="perm"><thead><tr><th>الحالة</th><th>تعديل المحل والتاريخ</th><th>تغيير المفتش</th><th>التقرير والصور</th><th>المشرف يلغيها</th><th>الأدمن يمسحها</th></tr></thead><tbody><tr><th scope="row"><code>scheduled</code></th><td class="y">إيه</td><td>يتعين</td><td class="n">لا</td><td class="y">إيه</td><td class="y">إيه</td></tr><tr><th scope="row"><code>assigned</code></th><td class="y">إيه</td><td class="n">لا</td><td class="n">لا</td><td class="y">إيه</td><td class="y">إيه</td></tr><tr><th scope="row"><code>started</code></th><td class="n">لا</td><td class="n">لا</td><td class="y">إيه</td><td class="y">إيه</td><td class="y">إيه</td></tr><tr><th scope="row"><code>review_requested</code></th><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td></tr><tr><th scope="row"><code>not_correct</code></th><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td><td class="y">إيه</td></tr><tr><th scope="row"><code>submitted</code></th><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td></tr><tr><th scope="row"><code>cancelled</code></th><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td><td class="n">لا</td><td class="y">إيه</td></tr></tbody></table></div>
+<p style="margin-top:12px"><b>قيد المراجعة مقفولة حتى على الأدمن (اقتراح).</b> لو لازم تنمسح، ترجع <code>not_correct</code> أول وبعدها يمسحها الأدمن. المشرف ما يمسحش، يلغي بس. هكي ما تختفيش زيارة والمشرف يراجع فيها.</p>
+<p>ومسح الزيارة حتى هو soft delete: تختفي من القوائم مع تقريرها، والأدمن يقدر يشوفها.</p>
+
+<h2>الصور والمستندات بعد الإرجاع</h2>
+<div class="box life"><ol>
+  <li><b>الجولة الأولى:</b> المفتش بعت صورة 1 وصورة 2 وطلب المراجعة.</li>
+  <li><b>المشرف رجعها:</b> "صورة 2 مش واضحة". الصورتين مازالوا موجودين.</li>
+  <li><b>المفتش حذف صورة 2:</b> <code>deleted_at = 2026-12-22 10:30</code>. الملف ما انمسحش.</li>
+  <li><b>زاد صورة 3</b> وطلب المراجعة من جديد.</li>
+</ol>
+<div class="scroll"><table class="perm"><thead><tr><th>من يشوف</th><th>صورة 1</th><th>صورة 2</th><th>صورة 3</th></tr></thead><tbody>
+<tr><th scope="row">المفتش والمشرف</th><td class="y">إيه</td><td class="n">لا</td><td class="y">إيه</td></tr>
+<tr><th scope="row">الأدمن</th><td class="y">إيه</td><td class="y">إيه، ومكتوب محذوفة</td><td class="y">إيه</td></tr></tbody></table></div></div>
+<p style="margin-top:12px"><b>العمود: <code>deleted_at</code> بدل <code>deleted</code>.</b> فاضي معناها <code>false</code>، وفيه تاريخ معناها <code>true</code>، ويزيد يقول امتى. و<code>SoftDeletes</code> في Laravel يستعمله ويخبي المحذوف في كل الاستعلامات من روحه. مع boolean لازم نكتبوا الشرط بيدينا في كل مكان، ولو نسيناه مرة يطلع المحذوف. ولو React يبي <code>deleted: true</code>، نبعتوها في الرد.</p>
+
+<h2>الثغرات وحلولها</h2>
+<div class="box scroll"><table><thead><tr><th>الثغرة</th><th>وين</th><th>الحل</th></tr></thead><tbody><tr><td>المفتش يقدر يزيد صور ومستندات <b>بعد الاعتماد</b>، لأن <code>addPhoto</code> ما يشوفش الحالة.</td><td>موجودة في الكود</td><td>الإضافة والحذف في <code>started</code> بس.</td></tr><tr><td><code>PATCH /visits/{id}</code> يقبل أي نص في <code>status</code>، فالمشرف ينط لـ <code>submitted</code> طول.</td><td>تصلحت في الخطوة 1</td><td>نشيلوا <code>status</code> من التعديل. الحالة تتغير بروابطها بس.</td></tr><tr><td>نفس الرابط يبدل <code>employee_no</code>، وهذا إعادة تعيين.</td><td>تصلحت في الخطوة 1</td><td>نشيلوه من التعديل. التعيين من <code>scheduled</code> بس.</td></tr><tr><td>المحل أو التاريخ يتبدلوا بعد ما المفتش بدا.</td><td>تصلحت في الخطوة 1</td><td>التعديل في <code>scheduled</code> و<code>assigned</code> بس.</td></tr><tr><td>الأدمن يمسح تقرير زيارة معتمدة أو صوره، فتقعد معتمدة بدون دليل.</td><td>موجودة في الكود</td><td>تقرير الزيارة المعتمدة أو قيد المراجعة مقفول على الكل.</td></tr><tr><td>حذف الصورة يمسح الملف نهائي.</td><td>موجودة في الكود</td><td>Soft delete، والملف يقعد.</td></tr><tr><td>المشرف يضيف زيارة بدون مفتش وما يشوفهاش.</td><td>تصلحت في الخطوة 1</td><td>عمود <code>supervisor_no</code> في الزيارة.</td></tr><tr><td>المفتش انتقل لمشرف ثاني وزيارته مفتوحة.</td><td>تصلحت في الخطوة 1</td><td>الزيارة تقعد عند المشرف اللي ضافها لين تكمل.</td></tr><tr><td>حساب المفتش توقف وزيارته مفتوحة.</td><td>تجي مع التصميم</td><td>المشرف يلغيها ويضيف وحدة جديدة. وما يتعينش مفتش موقوف.</td></tr><tr><td>طلبين في نفس اللحظة: المشرف يلغي والمفتش يطلب المراجعة.</td><td>تجي مع التصميم</td><td>التغيير يتم لو الحالة مازالت كيف ما هي. الثاني ياخذ <code>409</code>.</td></tr><tr><td>زيارتين مفتوحين لنفس المحل.</td><td>تصلحت في الخطوة 1</td><td>ممنوع لين تكمل الأولى أو تتلغى. ولو جوا طلبين مع بعض، الداتا بيس تقبل واحد والثاني ياخذ <code>422</code>.</td></tr><tr><td>المفتش يبدا زيارة قبل يومها.</td><td>تقررت، الخطوة 3</td><td>ممنوع قبل <code>visit_date</code>.</td></tr><tr><td>المفتش يطلب المراجعة من جديد بدون ما يصلح شي.</td><td>تقررت، الخطوة 4</td><td>نخلوها، والمشرف يرجعها.</td></tr></tbody></table></div>
+
+<h2>كل الانتقالات</h2>
+<p>أي انتقال مش في الجدول يترفض بـ <code>409</code>.</p>
+<div class="box scroll"><table><thead><tr><th>من</th><th>إلى</th><th>من يديرها</th><th>الرابط المقترح</th><th>الشرط</th></tr></thead><tbody id="rows"></tbody></table></div>
+
+<h2>القواعد وراء الرسمة</h2>
+<ol class="rules">
+  <li><b>المفتش ما يوافقش على تقريره.</b> هو يبدا ويطلب المراجعة، والمشرف يحكم.</li>
+  <li><b>الزيارة تنضاف بدون مفتش.</b> <code>employee_no</code> يولي اختياري في <code>scheduled</code>. ولأن المشرف يشوف الزيارة توا عن طريق مفتشها، نزيدوا عمود <code>supervisor_no</code> باش ما تضيعش منه.</li>
+  <li><b><code>not_correct</code> تقعد</b> لين المفتش يبدا التعديل، باش يعرف إن تقريره مرجوع.</li>
+  <li><b>حالة وحدة بس.</b> نحوّلوا <code>status</code> من التقرير، وحالة الزيارة تقول هل هو يستنى أو مقبول أو مرجوع.</li>
+  <li><b>الموقع يتسجل وقت <code>start</code>.</b> عمود <code>start_location</code> في <code>visits</code>، وينشال <code>location</code> من <code>reports</code> في الخطوة 3. وشرط الـ 50 متر يحتاج موقع للمحل، و<code>businesses</code> ما عندهش موقع توا.</li>
+  <li><b>ما فيش إعادة تعيين.</b> لو المفتش غلط، المشرف يلغي الزيارة ويضيف وحدة جديدة.</li>
+  <li><b>الإلغاء قبل المراجعة بس.</b> من <code>scheduled</code> و<code>assigned</code> و<code>started</code>.</li>
+</ol>
+<h2>خطوات الكود</h2>
+<ol class="rules">
+  <li><b>الجداول وإضافة الزيارة (تنفذت):</b> <code>ENUM</code> للحالات، و<code>employee_no</code> اختياري، و<code>supervisor_no</code> و<code>start_location</code> و<code>started_at</code> و<code>rejection_reason</code> و<code>deleted_at</code>. وتعديل الزيارة ما يلمسش الحالة ولا المفتش.</li>
+  <li><b>المشرف:</b> <code>cancel</code> والمسح للأدمن بس (تنفذت)، ومازال <code>assign</code>.</li>
+  <li><b>المفتش:</b> <code>start</code> بالموقع، والتقرير والصور في <code>started</code> بس، ونشيلوا <code>location</code> من التقرير.</li>
+  <li><b>المراجعة:</b> <code>request-review</code> و<code>approve</code> و<code>reject</code> و<code>resume</code>، والـ soft delete للصور والمستندات.</li>
+  <li><b>الـ 50 متر:</b> موقع المحل، وبعده الشرط.</li>
+</ol>
+</main>
+<script>
+const nodes = {
+  scheduled:{x:165,y:26,w:160,ar:'مجدولة'},
+  assigned:{x:165,y:166,w:160,ar:'تعين ليها مفتش'},
+  started:{x:165,y:306,w:160,ar:'المفتش بدا'},
+  review_requested:{x:165,y:446,w:160,ar:'تستنى المراجعة'},
+  submitted:{x:165,y:586,w:160,ar:'مقبولة (نهاية)',c:'good'},
+  not_correct:{x:365,y:376,w:112,ar:'مرجوعة'},
+  cancelled:{x:6,y:166,w:106,ar:'ملغية (نهاية)',c:'stop'}
+};
+const T = [
+  {a:'assign',from:'scheduled',to:'assigned',r:'supervisor',ar:'تعيين مفتش',d:'M245 80V166',l:[255,128],need:'مفتش تحت إشراف المشرف'},
+  {a:'start',from:'assigned',to:'started',r:'inspector',ar:'بدء الزيارة',d:'M245 220V306',l:[255,268],need:'الزيارة متاعه، وموقع GPS، وبعدين 50 متر'},
+  {a:'request-review',from:'started',to:'review_requested',r:'inspector',ar:'طلب المراجعة',d:'M245 360V446',l:[255,408],need:'التقرير موجود'},
+  {a:'approve',from:'review_requested',to:'submitted',r:'supervisor',ar:'قبول التقرير',d:'M245 500V586',l:[255,548],need:''},
+  {a:'reject',from:'review_requested',to:'not_correct',r:'supervisor',ar:'إرجاع التقرير',d:'M325 473H421V430',l:[352,493],need:'سبب الإرجاع'},
+  {a:'resume',from:'not_correct',to:'started',r:'inspector',ar:'بدء التعديل',d:'M421 376V333H325',l:[352,323],need:'الزيارة متاعه'},
+  {a:'cancel',from:'scheduled',to:'cancelled',r:'supervisor',ar:'إلغاء',d:'M165 53H59V166',l:[92,45],need:''},
+  {a:'cancel',from:'assigned',to:'cancelled',r:'supervisor',ar:'إلغاء',d:'M165 193H112',l:[124,185],need:''},
+  {a:'cancel',from:'started',to:'cancelled',r:'supervisor',ar:'إلغاء',d:'M165 333H59V220',l:[92,325],need:''}
+];
+const who = {supervisor:'المشرف',inspector:'المفتش'};
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+function el(parent, tag, attrs, text){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text) e.textContent = text;
+  parent.appendChild(e); return e;
+}
+T.forEach(t => {
+  t.path = el($('edges'),'path',{d:t.d,class:'edge '+t.r,'marker-end':`url(#m-${t.r})`});
+  el($('edges'),'text',{x:t.l[0],y:t.l[1],class:'lab '+t.r},t.ar);
+});
+for (const k in nodes){
+  const n = nodes[k];
+  n.g = el($('nodes'),'g',{class:'node '+(n.c||'')});
+  el(n.g,'rect',{x:n.x,y:n.y,width:n.w,height:54,rx:9});
+  el(n.g,'text',{x:n.x+n.w/2,y:n.y+23,class:'en'},k);
+  el(n.g,'text',{x:n.x+n.w/2,y:n.y+42,class:'ar'},n.ar);
+}
+$('rows').innerHTML = `<tr><td>-</td><td><code>scheduled</code></td><td class="sup">المشرف</td><td><code>POST /visits</code></td><td>المحل والتاريخ، والمفتش اختياري</td></tr>` +
+  T.map(t => `<tr><td><code>${t.from}</code></td><td><code>${t.to}</code></td><td class="${t.r==='supervisor'?'sup':'ins'}">${who[t.r]}</td><td><code>POST /visits/{id}/${t.a}</code></td><td>${t.need||'-'}</td></tr>`).join('');
+
+// ---- one flow per state ----
+const mine = {q:'الزيارة متاعه؟',code:404,why:'زيارة مفتش ثاني'};
+const his = {q:'الزيارة من زياراته؟ (الأدمن: كلها)',code:404,why:'زيارة مشرف ثاني'};
+const is = st => ({q:`الحالة <code>${st}</code>؟`,code:409,why:'الحالة تغيرت أو الخطوة مش وقتها'});
+const cancel = st => ({t:'إلغاء الزيارة',r:'supervisor',req:'POST /api/react/visits/5/cancel',checks:[his,is(st)],save:'الحالة بس.',next:'cancelled'});
+const FLOWS = [
+  {st:'scheduled',ar:'مجدولة',mean:'الزيارة موجودة بمحل وتاريخ، ومازال ما عندهاش مفتش.',turn:'المشرف',flows:[
+    {t:'كيف توصل لهنا: إضافة زيارة',r:'supervisor',req:'POST /api/react/visits\n{ "tax_number": "100245", "visit_date": "2026-12-24" }',checks:[
+      {q:'المحل موجود والتاريخ صحيح؟',code:422,why:'خطأ تحت الحقل'},
+      {q:'لو بعت مفتش: هو من مفتشي المشرف؟',code:422,why:'مش من مفتشيك'}],
+      save:'<code>supervisor_no</code> متاع صاحب الزيارة. لو الأدمن هو اللي ضاف، يختار المشرف.',next:'scheduled',extra:'ولو بعت <code>employee_no</code> تولي <code>assigned</code> طول.',code:201},
+    {t:'تعيين مفتش',r:'supervisor',req:'POST /api/react/visits/5/assign\n{ "employee_no": "E-101" }',checks:[his,is('scheduled'),
+      {q:'الموظف مفتش، وتحت إشرافه، وحسابه شغال؟',code:422,why:'ما ينفعش يتعين'}],save:'<code>employee_no</code>، وتطلع الزيارة في تطبيق المفتش. المفتش ما يتبدلش بعدها.',next:'assigned'},
+    cancel('scheduled')]},
+  {st:'assigned',ar:'معيّنة',mean:'المفتش يشوفها في تطبيقه، ومازال ما بداش.',turn:'المفتش',flows:[
+    {t:'بدء الزيارة بالموقع',r:'inspector',req:'POST /api/flutter/visits/5/start\n{ "latitude": 32.8872, "longitude": 13.1913 }',checks:[mine,is('assigned'),
+      {q:'تاريخ الزيارة وصل؟',code:409,why:'مازال وقتها',later:'اقتراح'},
+      {q:'الموقع مبعوث وأرقامه صحيحة؟',code:422,why:'شغّل الـ GPS'},
+      {q:'المفتش على 50 متر أو أقل من المحل؟',code:422,why:'أنت بعيد على المحل',later:'نضيفوه بعدين'}],
+      save:'<code>start_location</code> و<code>started_at</code>.',next:'started'},
+    cancel('assigned')]},
+  {st:'started',ar:'بدأت',mean:'المفتش في المحل، أو يصلح في تقرير مرجوع.',turn:'المفتش',flows:[
+    {t:'إضافة التقرير',r:'inspector',req:'POST /api/flutter/visits/5/report\n{ "report_time", "qr_code" }',checks:[mine,is('started'),
+      {q:'الزيارة ما عندهاش تقرير؟',code:409,why:'فيه تقرير من قبل'},{q:'بيانات التقرير صحيحة؟',code:422,why:'خطأ تحت الحقل'}],
+      save:'التقرير، وبعده الصور والمستندات.',next:'started',extra:'الحالة ما تتغيرش.',code:201},
+    {t:'حذف صورة أو مستند غلط',r:'inspector',req:'DELETE /api/flutter/visits/5/report/photos/9',checks:[mine,is('started'),
+      {q:'الصورة من تقرير الزيارة هذي؟',code:404,why:'مش من تقريرك'}],
+      save:'<code>deleted_at</code>. الصورة تتخبى على المفتش والمشرف، وملفها يقعد، والأدمن يشوفها.',next:'started',extra:'الحالة ما تتغيرش.'},
+    {t:'طلب المراجعة',r:'inspector',req:'POST /api/flutter/visits/5/request-review',checks:[mine,is('started'),
+      {q:'فيه تقرير؟',code:409,why:'ضيف التقرير أول'}],save:'الحالة بس.',next:'review_requested'},
+    cancel('started')]},
+  {st:'review_requested',ar:'تستنى المراجعة',mean:'المفتش كمل، والتقرير عند المشرف. ما عادش تتلغى.',turn:'المشرف',flows:[
+    {t:'قبول التقرير',r:'supervisor',req:'POST /api/react/visits/5/approve',checks:[his,is('review_requested')],save:'الحالة بس.',next:'submitted'},
+    {t:'إرجاع التقرير',r:'supervisor',req:'POST /api/react/visits/5/reject\n{ "reason": "الصورة ناقصة" }',checks:[his,is('review_requested'),
+      {q:'السبب مكتوب؟',code:422,why:'اكتب السبب'}],save:'<code>rejection_reason</code>، ويطلع للمفتش.',next:'not_correct',extra:'الصور تقعد كلها. المفتش هو اللي يختار شن يحذف.'}]},
+  {st:'not_correct',ar:'مرجوعة',mean:'التقرير فيه غلط، والمفتش يشوف السبب.',turn:'المفتش',flows:[
+    {t:'بدء التعديل',r:'inspector',req:'POST /api/flutter/visits/5/resume',checks:[mine,is('not_correct')],save:'الحالة بس. ما نطلبوش الموقع، لأنه ممكن يعدل من المكتب.',next:'started',extra:'يحذف الغلط، ويزيد الصح، ويطلب المراجعة من جديد.'}]},
+  {st:'submitted',ar:'مقبولة',mean:'التقرير انقبل. نهاية المسار: للقراية بس، وأي طلب تغيير أو مسح يرجع <code>409</code>، حتى للأدمن.',turn:'',flows:[]},
+  {st:'cancelled',ar:'ملغية',mean:'الزيارة انلغت. نهاية المسار: ما ترجعش، ولو تبيها ضيف زيارة جديدة.',turn:'',flows:[]}
+];
+$('jump').innerHTML = FLOWS.map(f => `<a href="#s-${f.st}">${f.st}</a>`).join('');
+$('states').innerHTML = FLOWS.map(f => `<section class="box state" id="s-${f.st}"><h3><code>${f.st}</code> ${f.ar}</h3><p>${f.mean}${f.turn?` <b>الدور على ${f.turn}.</b>`:''}</p>` +
+  (f.flows.length ? '<div class="flows">' + f.flows.map(w => `<div class="flow"><h4 class="${w.r==='supervisor'?'sup':'ins'}">${w.t}</h4><span class="req">${w.req.replace('\n','<br>')}</span><ol>` +
+    w.checks.map(c => `<li class="${c.later?'later':''}"><div class="ask" data-tag="${c.later||''}">${c.q}</div><div class="no"><b>${c.code}</b> ${c.why}</div></li>`).join('') +
+    `<li><div class="save">يتسجل: ${w.save}</div></li><li><div class="next"><code>${w.code||200}</code> الزيارة <code>${w.next}</code>${w.extra?'. '+w.extra:''}</div></li></ol></div>`).join('') + '</div>' : '') + '</section>').join('');
+
+const actions = [
+  ['assign','تعيين مفتش','supervisor'],['start','بدء الزيارة','inspector'],['report','إضافة التقرير','inspector'],
+  ['request-review','طلب المراجعة','inspector'],['approve','قبول التقرير','supervisor'],['reject','إرجاع التقرير','supervisor'],
+  ['resume','بدء التعديل','inspector'],['cancel','إلغاء','supervisor']
+];
+actions.forEach(x => {
+  const b = document.createElement('button');
+  b.type='button'; b.textContent=x[1]; b.onclick=()=>act(x[0]); $('acts').appendChild(b); x.push(b);
+});
+let s, run = 0;
+const find = a => T.find(t => t.a===a && t.from===s.status);
+function can(a){
+  if (a==='report') return s.status==='started' && !s.report;
+  return !!find(a) && (a!=='request-review' || s.report);
+}
+function draw(){
+  for (const k in nodes) nodes[k].g.classList.toggle('now', k===s.status);
+  $('v-status').textContent = s.status;
+  $('v-emp').textContent = s.emp ? 'أحمد' : 'مازال ما تعينش';
+  $('v-rep').textContent = s.report ? 'موجود' : 'مازال';
+  actions.forEach(([a,,r,b]) => b.className = can(a) ? 'can '+r : '');
+}
+function say(kind, code, text){
+  $('msg').className = kind; $('msg').innerHTML = `<b>${code}</b><br>${text}`;
+}
+function act(a){
+  if (a==='report' && can(a)){ s.report=true; draw(); return say('ok','201','التقرير انضاف، والحالة قعدت started. توا يقدر يطلب المراجعة.'); }
+  const t = find(a);
+  if (a==='request-review' && t && !s.report) return say('no','409','ما فيش تقرير. لازم المفتش يضيفه قبل ما يطلب المراجعة.');
+  if (!t) return say('no','409',`ما تنفعش والزيارة في <code>${s.status}</code>.`);
+  s.status = t.to; if (a==='assign') s.emp = true;
+  draw(); move(t.path);
+  say('ok','200',`${who[t.r]}: ${t.ar}. الزيارة ولت <code>${t.to}</code>.` + (a==='start' ? ' وموقعه انسجل في <code>start_location</code>.' : '') + (t.to==='submitted'||t.to==='cancelled' ? ' هذي نهاية المسار.' : ''));
+}
+function move(path){
+  const id = ++run, dot = $('dot');
+  T.forEach(t => t.path.classList.toggle('on', t.path===path));
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const len = path.getTotalLength(), t0 = performance.now();
+  dot.setAttribute('visibility','visible');
+  (function step(now){
+    if (id!==run) return;
+    const p = Math.min(1, Math.max(0,(now-t0)/700)), q = path.getPointAtLength(len*p);
+    dot.setAttribute('cx',q.x); dot.setAttribute('cy',q.y);
+    p<1 ? requestAnimationFrame(step) : dot.setAttribute('visibility','hidden');
+  })(t0);
+}
+function reset(){
+  run++; $('dot').setAttribute('visibility','hidden');
+  T.forEach(t => t.path.classList.remove('on'));
+  s = {status:'scheduled',emp:false,report:false}; draw();
+  say('','201','المشرف ضاف زيارة لمحل "الأمل" بدون مفتش.');
+}
+$('reset').onclick = reset; reset();
+</script>
+</body>
+</html>

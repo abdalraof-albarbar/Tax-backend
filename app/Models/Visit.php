@@ -6,11 +6,15 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Visit extends Model
 {
+    use SoftDeletes;
+
     protected $primaryKey = 'visit_id';
-    protected $fillable = ['visit_date', 'status', 'risk_level', 'tax_number', 'employee_no'];
+    protected $fillable = ['visit_date', 'status', 'risk_level', 'notes', 'tax_number', 'employee_no', 'supervisor_no'];
+    protected $hidden = ['start_location'];
 
     public function business(): BelongsTo
     {
@@ -22,14 +26,19 @@ class Visit extends Model
         return $this->belongsTo(Employee::class, 'employee_no', 'employee_no');
     }
 
+    public function supervisor(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class, 'supervisor_no', 'employee_no');
+    }
+
     public function report(): HasOne
     {
         return $this->hasOne(Report::class, 'visit_id', 'visit_id');
     }
 
     /**
-     * Admin sees every visit. A supervisor sees only the visits of the
-     * inspectors who report to him (employees.supervisor_no = his employee_no).
+     * Admin sees every visit. A supervisor sees visits he owns (visits.supervisor_no),
+     * before an inspector is assigned and after an inspector moves to another supervisor.
      */
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
@@ -40,6 +49,6 @@ class Visit extends Model
         $employee = $user->employee;
         abort_if(! $employee, 403, 'This account has no employee record');
 
-        return $query->whereIn('employee_no', $employee->subordinates()->select('employee_no'));
+        return $query->where('supervisor_no', $employee->employee_no);
     }
 }

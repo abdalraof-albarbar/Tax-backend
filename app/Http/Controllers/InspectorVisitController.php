@@ -61,15 +61,4 @@ class InspectorVisitController extends Controller
 
         return response()->json(Report::createWithLocation($data), 201);
     }
-
-    public function updateStatus(Request $request, int $visit)
-    {
-        $found = $this->employee($request)->visits()->findOrFail($visit);
-        $data = $request->validate([
-            'status' => 'required|in:مجدولة,مكتملة',
-        ]);
-        $found->update(['status' => $data['status']]);
-
-        return response()->json($found);
-    }
 }
