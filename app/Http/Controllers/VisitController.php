@@ -4,11 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\Visit;
-use Illuminate\Validation\Rule;
+use Closure;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class VisitController extends Controller
 {
+    private const OPEN_VISIT_MESSAGE = 'This business already has an open visit';
+
     /**
      * Display a listing of the resource.
      */
@@ -27,11 +32,11 @@ class VisitController extends Controller
         $supervisorNo = $this->supervisorNo($request);
         $data = $request->validate($this->rules($supervisorNo), [
             'employee_no.exists' => 'The selected employee is not an active inspector of this supervisor',
-            'tax_number.unique' => 'This business already has an open visit',
+            'tax_number.unique' => self::OPEN_VISIT_MESSAGE,
         ]);
         $data['supervisor_no'] = $supervisorNo;
         $data['status'] = empty($data['employee_no']) ? 'scheduled' : 'assigned';
-        $visit = Visit::create($data);
+        $visit = $this->saveVisit(fn () => Visit::create($data));
 
         return response()->json($visit, 201);
     }
@@ -59,9 +64,10 @@ class VisitController extends Controller
         $visit = Visit::visibleTo($request->user())->findOrFail($visit);
         abort_unless(in_array($visit->status, ['scheduled', 'assigned'], true), 409, 'This visit can no longer be edited');
 
-        $visit->update($request->validate($this->rules(null, $visit), [
-            'tax_number.unique' => 'This business already has an open visit',
-        ]));
+        $data = $request->validate($this->rules(null, $visit), [
+            'tax_number.unique' => self::OPEN_VISIT_MESSAGE,
+        ]);
+        $this->saveVisit(fn () => $visit->update($data));
 
         return response()->json($visit);
     }
@@ -78,6 +84,24 @@ class VisitController extends Controller
         $visit->delete();
 
         return response()->json(null, 204);
+    }
+
+    /**
+     * Two requests for the same business can both pass validation at the same moment.
+     * The database index saves only one, so the other gets the validator's 422, not a 500.
+     */
+    private function saveVisit(Closure $save): mixed
+    {
+        try {
+            return $save();
+        } catch (UniqueConstraintViolationException $e) {
+            // any other unique index is a real error: do not hide it
+            if ($e->index !== 'visits_one_open_per_business') {
+                throw $e;
+            }
+
+            throw ValidationException::withMessages(['tax_number' => self::OPEN_VISIT_MESSAGE]);
+        }
     }
 
     private function supervisorNo(Request $request): string
