@@ -32,7 +32,7 @@ employee_no | supervisor_no | user_id
 
 `?` = nullable.
 
-**زيارة مفتوحة وحدة لكل محل:** الـ index `visits_one_open_per_business` يمنع زيارتين مفتوحين لنفس `tax_number`. "مفتوحة" يعني مش `submitted` ولا `cancelled` ولا ممسوحة. الكود يتأكد قبل، والـ index يحمي لو جوا طلبين في نفس اللحظة.
+**زيارة مفتوحة وحدة لكل محل:** الـ index `visits_one_open_per_business` يمنع زيارتين مفتوحين لنفس `tax_number`. "مفتوحة" يعني مش `submitted` ولا `cancelled` ولا ممسوحة. الكود يتأكد قبل، والـ index يحمي لو جوا طلبين في نفس اللحظة. الشرح في [38-unique-index.md](38-unique-index.md).
 
 ## ترتيب الملفات
 ```
