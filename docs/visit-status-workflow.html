@@ -88,7 +88,7 @@ td.y{color:var(--ok);font-weight:600} td.n{color:var(--bad);font-weight:600}
 <body>
 <main>
 <h1>حالات الزيارة</h1>
-<p class="soft">تصميم حالات الزيارة. الخطوات من 1 لـ 4 تنفذت: كل روابط تغيير الحالة خدامة. الباقي شرط الـ 50 متر (الخطوة 5).</p>
+<p class="soft">تصميم حالات الزيارة. الخطوات الخمسة تنفذت: كل روابط تغيير الحالة خدامة، وشرط الـ 50 متر معاها.</p>
 <div class="key"><span class="sup">المشرف (أو الأدمن)</span><span class="ins">المفتش</span></div>
 
 <div class="play">
@@ -150,7 +150,7 @@ td.y{color:var(--ok);font-weight:600} td.n{color:var(--bad);font-weight:600}
   <li><b>الزيارة تنضاف بدون مفتش.</b> <code>employee_no</code> يولي اختياري في <code>scheduled</code>. ولأن المشرف يشوف الزيارة توا عن طريق مفتشها، نزيدوا عمود <code>supervisor_no</code> باش ما تضيعش منه.</li>
   <li><b><code>not_correct</code> تقعد</b> لين المفتش يبدا التعديل، باش يعرف إن تقريره مرجوع.</li>
   <li><b>حالة وحدة بس.</b> نحوّلوا <code>status</code> من التقرير، وحالة الزيارة تقول هل هو يستنى أو مقبول أو مرجوع.</li>
-  <li><b>الموقع يتسجل وقت <code>start</code>.</b> عمود <code>start_location</code> في <code>visits</code>، وانشال <code>location</code> من <code>reports</code> في الخطوة 3. وشرط الـ 50 متر يحتاج موقع للمحل، و<code>businesses</code> ما عندهش موقع توا.</li>
+  <li><b>الموقع يتسجل وقت <code>start</code>.</b> عمود <code>start_location</code> في <code>visits</code>، وانشال <code>location</code> من <code>reports</code> في الخطوة 3. وموقع المحل في <code>businesses.location</code> لازم عند الإضافة، والمفتش يبدا وهو على 50 متر أو أقل منه.</li>
   <li><b>ما فيش إعادة تعيين.</b> لو المفتش غلط، المشرف يلغي الزيارة ويضيف وحدة جديدة.</li>
   <li><b>الإلغاء قبل المراجعة بس.</b> من <code>scheduled</code> و<code>assigned</code> و<code>started</code>.</li>
 </ol>
@@ -160,7 +160,7 @@ td.y{color:var(--ok);font-weight:600} td.n{color:var(--bad);font-weight:600}
   <li><b>المشرف:</b> <code>assign</code> و<code>cancel</code>، والمسح للأدمن بس (تنفذت).</li>
   <li><b>المفتش (تنفذت):</b> <code>start</code> بالموقع، والتقرير والصور في <code>started</code> بس، وانشال <code>location</code> من التقرير.</li>
   <li><b>المراجعة (تنفذت):</b> <code>request-review</code> و<code>approve</code> و<code>reject</code> و<code>resume</code>، والـ soft delete للصور والمستندات.</li>
-  <li><b>الـ 50 متر:</b> موقع المحل، وبعده الشرط.</li>
+  <li><b>الـ 50 متر (تنفذت):</b> موقع المحل لازم، و<code>start</code> يرفض المفتش البعيد.</li>
 </ol>
 </main>
 <script>
@@ -175,7 +175,7 @@ const nodes = {
 };
 const T = [
   {a:'assign',from:'scheduled',to:'assigned',r:'supervisor',ar:'تعيين مفتش',d:'M245 80V166',l:[255,128],need:'مفتش تحت إشراف المشرف'},
-  {a:'start',from:'assigned',to:'started',r:'inspector',ar:'بدء الزيارة',d:'M245 220V306',l:[255,268],need:'الزيارة متاعه، وموقع GPS، وبعدين 50 متر'},
+  {a:'start',from:'assigned',to:'started',r:'inspector',ar:'بدء الزيارة',d:'M245 220V306',l:[255,268],need:'الزيارة متاعه، وموقع GPS على 50 متر أو أقل من المحل'},
   {a:'request-review',from:'started',to:'review_requested',r:'inspector',ar:'طلب المراجعة',d:'M245 360V446',l:[255,408],need:'التقرير موجود'},
   {a:'approve',from:'review_requested',to:'submitted',r:'supervisor',ar:'قبول التقرير',d:'M245 500V586',l:[255,548],need:''},
   {a:'reject',from:'review_requested',to:'not_correct',r:'supervisor',ar:'إرجاع التقرير',d:'M325 473H421V430',l:[352,493],need:'سبب الإرجاع'},
@@ -225,7 +225,7 @@ const FLOWS = [
     {t:'بدء الزيارة بالموقع',r:'inspector',req:'POST /api/flutter/visits/5/start\n{ "latitude": 32.8872, "longitude": 13.1913 }',checks:[mine,is('assigned'),
       {q:'تاريخ الزيارة وصل؟',code:409,why:'مازال وقتها'},
       {q:'الموقع مبعوث وأرقامه صحيحة؟',code:422,why:'شغّل الـ GPS'},
-      {q:'المفتش على 50 متر أو أقل من المحل؟',code:422,why:'أنت بعيد على المحل',later:'نضيفوه بعدين'}],
+      {q:'المفتش على 50 متر أو أقل من المحل؟',code:422,why:'أنت بعيد على المحل'}],
       save:'<code>start_location</code> و<code>started_at</code>.',next:'started'},
     cancel('assigned')]},
   {st:'started',ar:'بدأت',mean:'المفتش في المحل، أو يصلح في تقرير مرجوع.',turn:'المفتش',flows:[
