@@ -321,3 +321,5 @@ php artisan route:list -v
 
 
 **أنواع النشاط (`activity-types`)**: جدول مستقل، الاسم `unique` (**422** لو مكرر). حذف نوع مستعمل في بيزنس يرجّع **409** `This activity type still has businesses`. البيزنس توا يستقبل `activity_type_id` (رقم) بدل `activity_type` (نص)، والرد فيه `activity_type` (الاسم) في `index` و`show`. القائمة من `GET /api/react/activity-types`.
+
+**حالة المحل (`businesses.is_active`)**: `true` أو `false`، ولو ما انبعتش في الإضافة يكون `true`. عوّض `status` اللي كان نص حر. محل مسكر (`false`) ما تنضافش له زيارة جديدة، وما تتحولش له زيارة ثانية: **422**.

@@ -46,7 +46,7 @@ sequenceDiagram
     end
     R-->>Ctl: rules (supervisorNo = my employee_no, or null for admin)
     Ctl->>Val: validate(data, rules)
-    Val->>DB: tax_number exists in businesses?
+    Val->>DB: tax_number exists in businesses and is_active?
     Val->>DB: employee_no exists in employees, user role = inspector, supervisor_no = supervisorNo?
     alt any rule fails
         Val-->>App: 422 errors (employee_no: The selected employee is not one of your inspectors)
@@ -61,7 +61,7 @@ sequenceDiagram
 - `rules()` دالة خاصة في نفس الـ controller، يستعملها `store` و`update`:
   - لو المستخدم مش أدمن، تجيب `employee` متاعه (ولو ما فيش ← **403**) وتحفظ `employee_no` متاعه في `$supervisorNo`.
   - `Rule::exists('employees', 'employee_no')->where(...)`: الموظف لازم يكون موجود، و`user_id` متاعه لمستخدم `role = 'inspector'`، ولو المستخدم مشرف لازم `supervisor_no` يساوي رقمه. يعني المشرف ما يقدرش يعطي زيارة لمفتش مش تبعه، ولا لمشرف ثاني.
-  - `tax_number` لازم يكون في `businesses`.
+  - `tax_number` لازم يكون في `businesses` و`is_active = true`. لو المحل مسكر: **422**. الزيارة الموجودة من قبل تقعد تتعدل عادي.
 - رسالة `employee_no.exists` مكتوبة في الـ controller باش الخطأ يكون واضح بدل الرسالة العامة.
 - `Visit::create(...)` يخدم لأن PR 19 ضاف `$fillable` في `app/Models/Visit.php`. بدونها Laravel يطلع `MassAssignmentException`.
 - `store` ما يحتاجش `visibleTo`: الزيارة لسه ما كانتش، والحماية هي قاعدة `employee_no`.

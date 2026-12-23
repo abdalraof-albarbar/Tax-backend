@@ -26,11 +26,13 @@ class BusinessController extends Controller
             'tax_number' => 'required|string|max:255|unique:businesses,tax_number',
             'name' => 'required|string|max:255',
             'activity_type_id' => 'required|exists:activity_types,activity_type_id',
-            'status' => 'required|string|max:255',
+            'is_active' => 'sometimes|required|boolean',
             'region_id' => 'required|exists:regions,region_id',
         ]);
         $business = Business::create($data);
-        return response()->json($business, 201);
+
+        // refresh reads is_active when the database filled it with its default
+        return response()->json($business->refresh(), 201);
     }
 
     /**
@@ -49,7 +51,7 @@ class BusinessController extends Controller
         $data = $request->validate([
             'name' => 'sometimes|required|string|max:255',
             'activity_type_id' => 'sometimes|required|exists:activity_types,activity_type_id',
-            'status' => 'sometimes|required|string|max:255',
+            'is_active' => 'sometimes|required|boolean',
             'region_id' => 'sometimes|required|exists:regions,region_id',
         ]);
         $business->update($data);
