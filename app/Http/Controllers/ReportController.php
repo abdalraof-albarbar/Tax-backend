@@ -60,9 +60,11 @@ class ReportController extends Controller
             abort_if(in_array($visit->status, ['review_requested', 'submitted'], true), 409, 'A report under review or approved cannot be deleted');
 
             // the database deletes the photo and document rows with the report,
-            // so their file paths are read first, also of the soft deleted ones
-            $photos = $report->photos()->withTrashed()->pluck('photo_url');
-            $documents = $report->documents()->withTrashed()->pluck('document_url');
+            // so their file paths are read first, also of the soft deleted ones.
+            // The locks stop an admin from adding a file, or moving one, until the end
+            Report::lockForUpdate()->findOrFail($report->report_id);
+            $photos = $report->photos()->withTrashed()->lockForUpdate()->pluck('photo_url');
+            $documents = $report->documents()->withTrashed()->lockForUpdate()->pluck('document_url');
             $report->delete();
 
             return $photos->concat($documents);
