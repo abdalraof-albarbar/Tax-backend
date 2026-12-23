@@ -87,9 +87,11 @@ class VisitController extends Controller
     {
         $visit = Visit::visibleTo($request->user())->findOrFail($visit);
 
-        abort_if($visit->report()->exists(), 409, 'This visit already has a report');
-
-        $visit->delete();
+        // the status is checked inside the same query, so a review at the same moment is not lost
+        $deleted = Visit::whereKey($visit->visit_id)
+            ->whereNotIn('status', ['review_requested', 'submitted'])
+            ->delete();
+        abort_if($deleted === 0, 409, 'A visit under review or approved cannot be deleted');
 
         return response()->json(null, 204);
     }
@@ -127,6 +129,37 @@ class VisitController extends Controller
             ->whereIn('status', ['scheduled', 'assigned', 'started'])
             ->update(['status' => 'cancelled']);
         abort_if($cancelled === 0, 409, 'This visit can no longer be cancelled');
+
+        return response()->json($visit->refresh());
+    }
+
+    /**
+     * Accept the report. This is the end of the visit.
+     */
+    public function approve(Request $request, int $visit)
+    {
+        $visit = Visit::visibleTo($request->user())->findOrFail($visit);
+
+        $approved = Visit::whereKey($visit->visit_id)
+            ->where('status', 'review_requested')
+            ->update(['status' => 'submitted']);
+        abort_if($approved === 0, 409, 'Only a visit waiting for review can be approved');
+
+        return response()->json($visit->refresh());
+    }
+
+    /**
+     * Return the report to the inspector with the reason.
+     */
+    public function reject(Request $request, int $visit)
+    {
+        $visit = Visit::visibleTo($request->user())->findOrFail($visit);
+        $data = $request->validate(['reason' => 'required|string|max:1000']);
+
+        $rejected = Visit::whereKey($visit->visit_id)
+            ->where('status', 'review_requested')
+            ->update(['status' => 'not_correct', 'rejection_reason' => $data['reason']]);
+        abort_if($rejected === 0, 409, 'Only a visit waiting for review can be rejected');
 
         return response()->json($visit->refresh());
     }

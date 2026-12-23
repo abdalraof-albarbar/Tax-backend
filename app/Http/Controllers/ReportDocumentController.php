@@ -13,7 +13,10 @@ class ReportDocumentController extends Controller
     
     public function index(Request $request)
     {
-        $reportDocuments = ReportDocument::visibleTo($request->user())->orderBy('document_id')->paginate(20);
+        $reportDocuments = ReportDocument::visibleTo($request->user())
+            ->withTrashed($request->user()->role === 'admin') // only the admin sees deleted documents
+            ->orderBy('document_id')
+            ->paginate(20);
         return response()->json($reportDocuments);
     }
 
@@ -36,7 +39,9 @@ class ReportDocumentController extends Controller
 
     public function show(Request $request, int $reportDocument)
     {
-        $reportDocument = ReportDocument::visibleTo($request->user())->findOrFail($reportDocument);
+        $reportDocument = ReportDocument::visibleTo($request->user())
+            ->withTrashed($request->user()->role === 'admin')
+            ->findOrFail($reportDocument);
       return response()->json($reportDocument->load('report'));
     }
 
@@ -46,7 +51,9 @@ class ReportDocumentController extends Controller
      */
     public function file(Request $request, int $reportDocument)
     {
-        $reportDocument = ReportDocument::visibleTo($request->user())->findOrFail($reportDocument);
+        $reportDocument = ReportDocument::visibleTo($request->user())
+            ->withTrashed($request->user()->role === 'admin')
+            ->findOrFail($reportDocument);
         return $this->reportFileResponse($reportDocument->document_url);
     }
 
@@ -84,7 +91,7 @@ class ReportDocumentController extends Controller
     public function destroy(Request $request, int $reportDocument)
     {
         $reportDocument = ReportDocument::visibleTo($request->user())->findOrFail($reportDocument);
-        Storage::disk(self::REPORT_FILES_DISK)->delete($reportDocument->document_url);
+        // soft delete: the row gets deleted_at, and the file stays
         $reportDocument->delete();
         return response()->json(null, 204);
     }

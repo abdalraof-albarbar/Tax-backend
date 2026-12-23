@@ -4,9 +4,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ReportDocument extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = ['document_url', 'report_id'];
 
        protected $primaryKey = 'document_id';

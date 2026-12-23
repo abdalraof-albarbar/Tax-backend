@@ -21,12 +21,16 @@ Route::middleware(['auth:sanctum', 'role:inspector'])->group(function () {
     Route::get('/visits', [InspectorVisitController::class, 'index']);
     Route::get('/visits/{visit}', [InspectorVisitController::class, 'show']);
     Route::post('/visits/{visit}/start', [InspectorVisitController::class, 'start']);
+    Route::post('/visits/{visit}/request-review', [InspectorVisitController::class, 'requestReview']);
+    Route::post('/visits/{visit}/resume', [InspectorVisitController::class, 'resume']);
     Route::get('/visits/{visit}/report', [InspectorVisitController::class, 'report']);
     Route::post('/visits/{visit}/report', [InspectorVisitController::class, 'storeReport']);
 
     // Inspector report evidence.
     Route::post('/visits/{visit}/report/photos', [InspectorReportController::class, 'addPhoto']);
     Route::post('/visits/{visit}/report/documents', [InspectorReportController::class, 'addDocument']);
+    Route::delete('/visits/{visit}/report/photos/{report_photo}', [InspectorReportController::class, 'deletePhoto']);
+    Route::delete('/visits/{visit}/report/documents/{report_document}', [InspectorReportController::class, 'deleteDocument']);
     Route::get('/visits/{visit}/report/photos/{report_photo}/file', [InspectorReportController::class, 'photoFile']);
     Route::get('/visits/{visit}/report/documents/{report_document}/file', [InspectorReportController::class, 'documentFile']);
 });

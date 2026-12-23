@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('document_url');
             $table->foreignId('report_id')->constrained('reports', 'report_id')->cascadeOnDelete();
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 
