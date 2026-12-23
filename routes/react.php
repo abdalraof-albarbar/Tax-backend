@@ -34,9 +34,6 @@ Route::middleware(['auth:sanctum', 'role:supervisor,admin'])->group(function () 
     Route::apiResource('visits', VisitController::class)->except('destroy');
     Route::post('/visits/{visit}/cancel', [VisitController::class, 'cancel']);
 
-    // مؤقت: قبول التقرير توا بتغيير reports.status. يتحول للأدمن لما تجي approve و reject
-    Route::apiResource('reports', ReportController::class)->only('update');
-
     // the file itself: private, so it is only served after the token and visibleTo checks
     Route::get('/report-photos/{report_photo}/file', [ReportPhotoController::class, 'file']);
     Route::get('/report-documents/{report_document}/file', [ReportDocumentController::class, 'file']);
