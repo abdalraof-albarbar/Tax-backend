@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\ServesReportFiles;
 use App\Models\ReportPhoto;
 use App\Models\Report;
+use App\Models\Visit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class ReportPhotoController extends Controller
@@ -96,8 +98,16 @@ class ReportPhotoController extends Controller
     public function destroy(Request $request, int $reportPhoto)
     {
         $reportPhoto = ReportPhoto::visibleTo($request->user())->findOrFail($reportPhoto);
-        // soft delete: the row gets deleted_at, and the file stays
-        $reportPhoto->delete();
+
+        DB::transaction(function () use ($reportPhoto) {
+            // the visit stays locked until the end, so an approve at the same moment waits
+            $visit = Visit::lockForUpdate()->findOrFail($reportPhoto->report->visit_id);
+            abort_if($visit->status === 'submitted', 409, 'An approved report keeps its photos and documents');
+
+            // soft delete: the row gets deleted_at, and the file stays
+            $reportPhoto->delete();
+        });
+
         return response()->json(null, 204);
     }
 }

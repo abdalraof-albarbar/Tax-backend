@@ -23,12 +23,13 @@ Route::middleware(['auth:sanctum', 'role:supervisor,admin'])->group(function () 
     Route::apiResource('employees', EmployeeController::class)->only(['index', 'show']);
 
     // باقي الجداول: المشرف يقرا بس، والإضافة والتعديل والمسح للأدمن (تحت)
+    // إلا صور ووثائق التقرير: المشرف يمسحها (soft delete)، والمفتش لا
     Route::apiResource('regions', RegionController::class)->only(['index', 'show']);
     Route::apiResource('activity-types', ActivityTypeController::class)->only(['index', 'show']);
     Route::apiResource('businesses', BusinessController::class)->only(['index', 'show']);
     Route::apiResource('reports', ReportController::class)->only(['index', 'show']);
-    Route::apiResource('report-photos', ReportPhotoController::class)->only(['index', 'show']);
-    Route::apiResource('report-documents', ReportDocumentController::class)->only(['index', 'show']);
+    Route::apiResource('report-photos', ReportPhotoController::class)->only(['index', 'show', 'destroy']);
+    Route::apiResource('report-documents', ReportDocumentController::class)->only(['index', 'show', 'destroy']);
 
     // الزيارات: المشرف يضيف ويعدل ويعين المفتش ويلغي ويقبل أو يرجع التقرير، والمسح للأدمن (تحت)
     Route::apiResource('visits', VisitController::class)->except('destroy');
@@ -52,8 +53,8 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::apiResource('regions', RegionController::class)->only(['store', 'update', 'destroy']);
     Route::apiResource('activity-types', ActivityTypeController::class)->only(['store', 'update', 'destroy']);
     Route::apiResource('businesses', BusinessController::class)->only(['store', 'update', 'destroy']);
-    Route::apiResource('report-photos', ReportPhotoController::class)->only(['store', 'update', 'destroy']);
-    Route::apiResource('report-documents', ReportDocumentController::class)->only(['store', 'update', 'destroy']);
+    Route::apiResource('report-photos', ReportPhotoController::class)->only(['store', 'update']);
+    Route::apiResource('report-documents', ReportDocumentController::class)->only(['store', 'update']);
     Route::apiResource('reports', ReportController::class)->only(['store', 'destroy']);
 
     // زيارة تستنى المراجعة أو مقبولة ما تنمسحش (409 في destroy)
