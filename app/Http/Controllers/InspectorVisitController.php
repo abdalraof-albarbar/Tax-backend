@@ -14,7 +14,7 @@ class InspectorVisitController extends Controller
     public function index(Request $request)
     {
         $visits = $this->employee($request)->visits()
-            ->with(['business', 'report:report_id,visit_id,status'])
+            ->with(['business', 'report:report_id,visit_id'])
             ->orderByDesc('visit_date')
             ->orderByDesc('visit_id')
             ->paginate(20);
@@ -25,7 +25,7 @@ class InspectorVisitController extends Controller
     public function show(Request $request, int $visit)
     {
         $found = $this->employee($request)->visits()
-            ->with(['business', 'report:report_id,visit_id,status'])
+            ->with(['business', 'report:report_id,visit_id'])
             ->findOrFail($visit);
 
         return response()->json($found);
@@ -57,7 +57,6 @@ class InspectorVisitController extends Controller
             'qr_code' => 'required|string|max:255|unique:reports,qr_code',
         ]);
         $data['visit_id'] = $found->visit_id;
-        $data['status'] = 'بانتظار المراجعة';
 
         return response()->json(Report::createWithLocation($data), 201);
     }

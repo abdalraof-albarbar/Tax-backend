@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Report extends Model
 {
-    protected $fillable = ['location', 'report_time', 'qr_code', 'status', 'visit_id'];
+    protected $fillable = ['location', 'report_time', 'qr_code', 'visit_id'];
 
     public static function createWithLocation(array $data): Report
     {

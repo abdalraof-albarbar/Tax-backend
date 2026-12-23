@@ -52,7 +52,7 @@ class VisitController extends Controller
             'business',
             'employee',
             'supervisor',
-            'report:report_id,visit_id,status',
+            'report:report_id,visit_id',
         ]));
     }
 

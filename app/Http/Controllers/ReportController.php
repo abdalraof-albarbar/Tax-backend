@@ -27,7 +27,6 @@ class ReportController extends Controller
             'longitude' => 'required|numeric|between:-180,180',
             'report_time' => 'required|date',
             'qr_code' => 'required|string|max:255|unique:reports,qr_code',
-            'status' => 'required|string|max:255',
             'visit_id' => 'required|exists:visits,visit_id|unique:reports,visit_id',
         ]);
         // a supervisor can only add a report to a visit of his own inspectors
@@ -42,19 +41,6 @@ class ReportController extends Controller
     public function show(Request $request, int $report)
     {
         $report = Report::visibleTo($request->user())->findOrFail($report);
-        return response()->json($report);
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, int $report)
-    {
-        $report = Report::visibleTo($request->user())->findOrFail($report);
-        $data =$request->validate([
-            'status' => 'sometimes|required|string|max:255',
-        ]);
-        $report->update($data);
         return response()->json($report);
     }
 

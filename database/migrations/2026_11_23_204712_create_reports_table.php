@@ -14,7 +14,6 @@ return new class extends Migration
             $table->geography('location', subtype: 'point', srid: 4326);
             $table->timestamp('report_time');
             $table->string('qr_code')->unique();
-            $table->string('status');
             $table->foreignId('visit_id')->unique()->constrained('visits', 'visit_id');
             $table->timestamps();
         });
