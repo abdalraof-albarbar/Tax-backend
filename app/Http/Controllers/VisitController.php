@@ -36,7 +36,8 @@ class VisitController extends Controller
             'tax_number.unique' => self::OPEN_VISIT_MESSAGE,
         ]);
         $data['supervisor_no'] = $supervisorNo;
-        $data['status'] = empty($data['employee_no']) ? 'scheduled' : 'assigned';
+        // isset is false for a missing or null inspector; empty() would also reject the number "0"
+        $data['status'] = isset($data['employee_no']) ? 'assigned' : 'scheduled';
         $visit = $this->saveVisit(fn () => Visit::create($data));
 
         return response()->json($visit, 201);
