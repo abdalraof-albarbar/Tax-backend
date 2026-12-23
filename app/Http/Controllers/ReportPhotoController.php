@@ -97,20 +97,37 @@ class ReportPhotoController extends Controller
      */
     public function destroy(Request $request, int $reportPhoto)
     {
-        $reportPhoto = ReportPhoto::visibleTo($request->user())->findOrFail($reportPhoto);
+        $isAdmin = $request->user()->role === 'admin';
+        $reportPhoto = ReportPhoto::visibleTo($request->user())
+            ->withTrashed($isAdmin)
+            ->findOrFail($reportPhoto);
 
-        DB::transaction(function () use ($reportPhoto) {
+        $photo = DB::transaction(function () use ($reportPhoto, $isAdmin) {
             // the visit stays locked until the end, so an approve at the same moment waits
             $visit = Visit::lockForUpdate()->findOrFail($reportPhoto->report->visit_id);
-            abort_if($visit->status === 'submitted', 409, 'An approved report keeps its photos and documents');
 
-            // soft delete: the row gets deleted_at, and the file stays.
-            // report_id is checked again: an admin may have moved it to another report
-            $deleted = ReportPhoto::whereKey($reportPhoto->photo_id)
+            // read it again with a lock: an admin may have moved it to another report
+            $photo = ReportPhoto::withTrashed($isAdmin)
                 ->where('report_id', $reportPhoto->report_id)
-                ->delete();
-            abort_if($deleted === 0, 404, 'Photo not found');
+                ->lockForUpdate()
+                ->find($reportPhoto->photo_id);
+            abort_if($photo === null, 404, 'Photo not found');
+
+            // one that is already soft deleted is not part of the approved report
+            abort_if($visit->status === 'submitted' && ! $photo->trashed(), 409, 'An approved report keeps its photos and documents');
+
+            if ($isAdmin) {
+                $photo->forceDelete(); // for good, also when it was soft deleted before
+            } else {
+                $photo->delete(); // soft delete: the row gets deleted_at, and the file stays
+            }
+
+            return $photo;
         });
+
+        if ($isAdmin) {
+            $this->deleteReportFile($photo->photo_url);
+        }
 
         return response()->json(null, 204);
     }

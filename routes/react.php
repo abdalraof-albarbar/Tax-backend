@@ -23,7 +23,7 @@ Route::middleware(['auth:sanctum', 'role:supervisor,admin'])->group(function () 
     Route::apiResource('employees', EmployeeController::class)->only(['index', 'show']);
 
     // باقي الجداول: المشرف يقرا بس، والإضافة والتعديل والمسح للأدمن (تحت)
-    // إلا صور ووثائق التقرير: المشرف يمسحها (soft delete)، والمفتش لا
+    // إلا صور ووثائق التقرير: مسح المشرف soft delete، ومسح الأدمن نهائي، والمفتش لا
     Route::apiResource('regions', RegionController::class)->only(['index', 'show']);
     Route::apiResource('activity-types', ActivityTypeController::class)->only(['index', 'show']);
     Route::apiResource('businesses', BusinessController::class)->only(['index', 'show']);

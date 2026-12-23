@@ -92,20 +92,37 @@ class ReportDocumentController extends Controller
      */
     public function destroy(Request $request, int $reportDocument)
     {
-        $reportDocument = ReportDocument::visibleTo($request->user())->findOrFail($reportDocument);
+        $isAdmin = $request->user()->role === 'admin';
+        $reportDocument = ReportDocument::visibleTo($request->user())
+            ->withTrashed($isAdmin)
+            ->findOrFail($reportDocument);
 
-        DB::transaction(function () use ($reportDocument) {
+        $document = DB::transaction(function () use ($reportDocument, $isAdmin) {
             // the visit stays locked until the end, so an approve at the same moment waits
             $visit = Visit::lockForUpdate()->findOrFail($reportDocument->report->visit_id);
-            abort_if($visit->status === 'submitted', 409, 'An approved report keeps its photos and documents');
 
-            // soft delete: the row gets deleted_at, and the file stays.
-            // report_id is checked again: an admin may have moved it to another report
-            $deleted = ReportDocument::whereKey($reportDocument->document_id)
+            // read it again with a lock: an admin may have moved it to another report
+            $document = ReportDocument::withTrashed($isAdmin)
                 ->where('report_id', $reportDocument->report_id)
-                ->delete();
-            abort_if($deleted === 0, 404, 'Document not found');
+                ->lockForUpdate()
+                ->find($reportDocument->document_id);
+            abort_if($document === null, 404, 'Document not found');
+
+            // one that is already soft deleted is not part of the approved report
+            abort_if($visit->status === 'submitted' && ! $document->trashed(), 409, 'An approved report keeps its photos and documents');
+
+            if ($isAdmin) {
+                $document->forceDelete(); // for good, also when it was soft deleted before
+            } else {
+                $document->delete(); // soft delete: the row gets deleted_at, and the file stays
+            }
+
+            return $document;
         });
+
+        if ($isAdmin) {
+            $this->deleteReportFile($document->document_url);
+        }
 
         return response()->json(null, 204);
     }

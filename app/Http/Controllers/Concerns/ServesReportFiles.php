@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Concerns;
 
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 // Report photos and documents are the inspector's evidence, so they are kept
@@ -27,5 +28,14 @@ trait ServesReportFiles
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);
+    }
+
+    // Called after the row is gone for good. A file that could not be deleted
+    // is written to the log, because the row cannot come back.
+    private function deleteReportFile(string $path): void
+    {
+        if (! Storage::disk(self::REPORT_FILES_DISK)->delete($path)) {
+            report(new RuntimeException("Report file was not deleted: $path"));
+        }
     }
 }
