@@ -14,7 +14,6 @@ use Illuminate\Validation\ValidationException;
 class VisitController extends Controller
 {
     private const OPEN_VISIT_MESSAGE = 'This business already has an open visit';
-    private const INSPECTOR_MESSAGE = 'The selected employee is not an active inspector of this supervisor';
 
     /**
      * Display a listing of the resource.
@@ -33,7 +32,7 @@ class VisitController extends Controller
     {
         $supervisorNo = $this->supervisorNo($request);
         $data = $request->validate($this->rules($supervisorNo), [
-            'employee_no.exists' => self::INSPECTOR_MESSAGE,
+            'employee_no.exists' => 'The selected employee is not an active inspector of this supervisor',
             'tax_number.unique' => self::OPEN_VISIT_MESSAGE,
         ]);
         $data['supervisor_no'] = $supervisorNo;
@@ -97,7 +96,7 @@ class VisitController extends Controller
         $data = $request->validate([
             'employee_no' => ['required', 'string', $this->activeInspectorOf($visit->supervisor_no)],
         ], [
-            'employee_no.exists' => self::INSPECTOR_MESSAGE,
+            'employee_no.exists' => 'The selected employee is not an active inspector of this supervisor',
         ]);
 
         // the status is checked inside the UPDATE, so two assigns at the same moment cannot both win
