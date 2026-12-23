@@ -21,6 +21,8 @@ Route::middleware(['auth:sanctum', 'role:inspector'])->group(function () {
     Route::get('/visits', [InspectorVisitController::class, 'index']);
     Route::get('/visits/{visit}', [InspectorVisitController::class, 'show']);
     Route::post('/visits/{visit}/start', [InspectorVisitController::class, 'start']);
+    Route::post('/visits/{visit}/request-review', [InspectorVisitController::class, 'requestReview']);
+    Route::post('/visits/{visit}/resume', [InspectorVisitController::class, 'resume']);
     Route::get('/visits/{visit}/report', [InspectorVisitController::class, 'report']);
     Route::post('/visits/{visit}/report', [InspectorVisitController::class, 'storeReport']);
 

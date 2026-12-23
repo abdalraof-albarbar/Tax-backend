@@ -30,10 +30,12 @@ Route::middleware(['auth:sanctum', 'role:supervisor,admin'])->group(function () 
     Route::apiResource('report-photos', ReportPhotoController::class)->only(['index', 'show']);
     Route::apiResource('report-documents', ReportDocumentController::class)->only(['index', 'show']);
 
-    // الزيارات: المشرف يضيف ويعدل ويعين المفتش ويلغي، والمسح للأدمن (تحت)
+    // الزيارات: المشرف يضيف ويعدل ويعين المفتش ويلغي ويقبل أو يرجع التقرير، والمسح للأدمن (تحت)
     Route::apiResource('visits', VisitController::class)->except('destroy');
     Route::post('/visits/{visit}/assign', [VisitController::class, 'assign']);
     Route::post('/visits/{visit}/cancel', [VisitController::class, 'cancel']);
+    Route::post('/visits/{visit}/approve', [VisitController::class, 'approve']);
+    Route::post('/visits/{visit}/reject', [VisitController::class, 'reject']);
 
     // the file itself: private, so it is only served after the token and visibleTo checks
     Route::get('/report-photos/{report_photo}/file', [ReportPhotoController::class, 'file']);

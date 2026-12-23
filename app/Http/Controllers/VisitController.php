@@ -132,6 +132,37 @@ class VisitController extends Controller
     }
 
     /**
+     * Accept the report. This is the end of the visit.
+     */
+    public function approve(Request $request, int $visit)
+    {
+        $visit = Visit::visibleTo($request->user())->findOrFail($visit);
+
+        $approved = Visit::whereKey($visit->visit_id)
+            ->where('status', 'review_requested')
+            ->update(['status' => 'submitted']);
+        abort_if($approved === 0, 409, 'Only a visit waiting for review can be approved');
+
+        return response()->json($visit->refresh());
+    }
+
+    /**
+     * Return the report to the inspector with the reason.
+     */
+    public function reject(Request $request, int $visit)
+    {
+        $visit = Visit::visibleTo($request->user())->findOrFail($visit);
+        $data = $request->validate(['reason' => 'required|string|max:1000']);
+
+        $rejected = Visit::whereKey($visit->visit_id)
+            ->where('status', 'review_requested')
+            ->update(['status' => 'not_correct', 'rejection_reason' => $data['reason']]);
+        abort_if($rejected === 0, 409, 'Only a visit waiting for review can be rejected');
+
+        return response()->json($visit->refresh());
+    }
+
+    /**
      * Two requests for the same business can both pass validation at the same moment.
      * The database index saves only one, so the other gets the validator's 422, not a 500.
      */

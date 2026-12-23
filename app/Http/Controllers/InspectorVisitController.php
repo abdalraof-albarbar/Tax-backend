@@ -61,6 +61,35 @@ class InspectorVisitController extends Controller
         return response()->json($found->refresh());
     }
 
+    public function requestReview(Request $request, int $visit)
+    {
+        $sent = DB::transaction(function () use ($request, $visit) {
+            // the visit stays locked until the end, so a cancel at the same moment waits
+            $found = $this->employee($request)->visits()->lockForUpdate()->findOrFail($visit);
+            abort_if($found->status !== 'started', 409, 'Only a started visit can be sent for review');
+            abort_unless($found->report()->exists(), 409, 'This visit has no report yet');
+
+            $found->update(['status' => 'review_requested']);
+
+            return $found;
+        });
+
+        return response()->json($sent);
+    }
+
+    // The supervisor returned the report: open the visit again so the inspector can fix it
+    public function resume(Request $request, int $visit)
+    {
+        $found = $this->employee($request)->visits()->findOrFail($visit);
+
+        $resumed = Visit::whereKey($found->visit_id)
+            ->where('status', 'not_correct')
+            ->update(['status' => 'started']);
+        abort_if($resumed === 0, 409, 'Only a returned visit can be resumed');
+
+        return response()->json($found->refresh());
+    }
+
     public function report(Request $request, int $visit)
     {
         $report = $this->employee($request)->visits()->findOrFail($visit)
