@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\FindsInspectorEmployee;
-use App\Http\Controllers\Concerns\LocksStartedVisit;
 use App\Models\Report;
 use App\Models\Visit;
 use Illuminate\Http\Request;
@@ -13,7 +12,6 @@ use Illuminate\Support\Facades\DB;
 class InspectorVisitController extends Controller
 {
     use FindsInspectorEmployee;
-    use LocksStartedVisit;
 
     public function index(Request $request)
     {
@@ -78,10 +76,10 @@ class InspectorVisitController extends Controller
 
     public function storeReport(Request $request, int $visit)
     {
-        $found = $this->employee($request)->visits()->findOrFail($visit);
-
-        $report = DB::transaction(function () use ($request, $found) {
-            $this->lockStartedVisit($found->visit_id);
+        $report = DB::transaction(function () use ($request, $visit) {
+            // the visit stays locked until the end, so a cancel at the same moment waits
+            $found = $this->employee($request)->visits()->lockForUpdate()->findOrFail($visit);
+            abort_if($found->status !== 'started', 409, 'This visit is not started');
             abort_if($found->report()->exists(), 409, 'This visit already has a report');
 
             $data = $request->validate([

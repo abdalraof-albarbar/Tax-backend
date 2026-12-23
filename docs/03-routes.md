@@ -127,7 +127,7 @@ foreach (['user', 'region', 'visit', 'report', 'report_photo',
 - كلها تبدأ من زياراته هو (`user->employee->visits()`): زيارة مفتش ثاني **404**، وزيارة ما عندها تقرير **404** `This visit has no report yet`.
 - `PATCH /visits/{visit}` **تشال** (2026-12-22): كان يكتب `مجدولة` و`مكتملة`، والـ `ENUM` الجديد ما يقبلهمش. المفتش يغيّر الحالة بـ `start`، و`request-review` و`resume` يجوا في الخطوة 4.
 - `POST /visits/{visit}/report/photos` (multipart، الحقل `photo`: jpg أو jpeg أو png، حتى 5MB) و`/documents` (الحقل `document`: pdf أو jpg أو jpeg أو png، حتى 5MB). الرد **201** والمسار يتحفظ في `photo_url` أو `document_url`. الزيارة لازم تكون `started`، غير كذا **409** والملف ما يتخزنش.
-- الحالة تتفحص **وقت الحفظ**: صف الزيارة يتقفل (`lockForUpdate`) لين يكمل الحفظ، فلو المشرف يلغي في نفس اللحظة يستنى. الكود في `LocksStartedVisit`.
+- الحالة تتفحص **وقت الحفظ**: صف الزيارة يتقفل (`lockForUpdate`) لين يكمل الحفظ، فلو المشرف يلغي في نفس اللحظة يستنى.
 - `photo_url` و`document_url` مسار داخلي على السيرفر، **مش رابط**. الملف نفسه ينفتح بـ `GET /visits/{visit}/report/photos/{photo_id}/file` (أو `/documents/{document_id}/file`) مع نفس الـ `Authorization: Bearer`. صورة أو وثيقة مش من تقرير الزيارة هذي: **404** ([021](../problems/021-report-files-public.md)).
 
 ### زيارات المشرف والأدمن (`/api/react/visits`)
@@ -137,7 +137,7 @@ foreach (['user', 'region', 'visit', 'report', 'report_photo',
   - بدون `employee_no` الحالة `scheduled`، وبيه `assigned`. لازم يكون **مفتش حسابه شغال** وتابع لنفس المشرف، ورقمه يتبعت **نص** (`"77"` مش `77`)، غير كذا **422**.
   - `supervisor_no`: المشرف ما يبعتاش (يتسجل رقمه)، والأدمن لازم يبعته.
   - المحل اللي عنده زيارة مفتوحة (مش `submitted` ولا `cancelled`) ما تنضافلاش وحدة ثانية: **422** `This business already has an open visit`. ولو جوا طلبين لنفس المحل في نفس اللحظة، الـ index `visits_one_open_per_business` يقبل واحد، والثاني ياخذ نفس الـ **422** (في `store` و`update`).
-- `update`: `visit_date` و`tax_number` و`risk_level` و`notes` بس، والزيارة `scheduled` أو `assigned`. بعدها **409** `This visit can no longer be edited`. المفتش ما يتبدلش (`employee_no` ترجع **422**): لو غلط، المشرف يلغي الزيارة ويضيف وحدة جديدة.
+- `update`: `visit_date` و`tax_number` و`risk_level` و`notes` بس، والزيارة `scheduled` أو `assigned`. بعدها **409** `This visit can no longer be edited`. الصف يتقفل وقت التعديل، فلو المفتش يضغط `start` في نفس اللحظة يستنى. المفتش ما يتبدلش (`employee_no` ترجع **422**): لو غلط، المشرف يلغي الزيارة ويضيف وحدة جديدة.
 - `show`: الزيارة مع المحل والمفتش والمشرف والتقرير (رقمه)، و`latitude` و`longitude` متاع بداية الزيارة.
 - `destroy` (أدمن بس): لو الزيارة عندها تقرير **409** `This visit already has a report`، وإلا **204**. المسح soft delete: الصف يقعد في الجدول و`deleted_at` فيه التاريخ، وما عادش يطلع في أي قائمة.
 
