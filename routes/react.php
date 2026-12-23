@@ -56,6 +56,6 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::apiResource('report-documents', ReportDocumentController::class)->only(['store', 'update', 'destroy']);
     Route::apiResource('reports', ReportController::class)->only(['store', 'destroy']);
 
-    // زيارة عندها تقرير ما تنمسحش (409 في destroy)
+    // زيارة تستنى المراجعة أو مقبولة ما تنمسحش (409 في destroy)
     Route::apiResource('visits', VisitController::class)->only('destroy');
 });

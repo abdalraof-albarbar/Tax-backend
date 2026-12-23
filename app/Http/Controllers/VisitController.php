@@ -87,9 +87,11 @@ class VisitController extends Controller
     {
         $visit = Visit::visibleTo($request->user())->findOrFail($visit);
 
-        abort_if($visit->report()->exists(), 409, 'This visit already has a report');
-
-        $visit->delete();
+        // the status is checked inside the same query, so a review at the same moment is not lost
+        $deleted = Visit::whereKey($visit->visit_id)
+            ->whereNotIn('status', ['review_requested', 'submitted'])
+            ->delete();
+        abort_if($deleted === 0, 409, 'A visit under review or approved cannot be deleted');
 
         return response()->json(null, 204);
     }
