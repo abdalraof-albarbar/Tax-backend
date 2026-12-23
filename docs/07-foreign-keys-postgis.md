@@ -73,6 +73,8 @@ $table->foreign(['employee_no', 'employee_role'])
 البديل الأبسط: التحقق في الكود (validation) قبل الحفظ.
 
 ## `geography` (PostGIS)
+> من 2026-12-23 الموقع في `visits.start_location`، مش في `reports.location`. الأمثلة تحت كانت على التقرير، والفكرة نفسها.
+
 ```php
 $table->geography('location', subtype: 'point', srid: 4326);
 ```

@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\FindsInspectorEmployee;
 use App\Models\Report;
+use App\Models\Visit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 // Flutter: an inspector works only on their own visits and reports.
 class InspectorVisitController extends Controller
@@ -31,33 +33,63 @@ class InspectorVisitController extends Controller
         return response()->json($found);
     }
 
+    public function start(Request $request, int $visit)
+    {
+        $found = $this->employee($request)->visits()->findOrFail($visit);
+
+        $data = $request->validate([
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
+        ]);
+
+        // the server clock is UTC, but the visit day is a day in Libya
+        $today = now('Africa/Tripoli')->toDateString();
+        abort_if($found->visit_date > $today, 409, 'This visit cannot be started before its date');
+
+        // the status is checked inside the UPDATE, so a cancel at the same moment is not overwritten
+        $started = Visit::whereKey($found->visit_id)
+            ->where('status', 'assigned')
+            ->where('visit_date', '<=', $today)
+            ->update([
+                'status' => 'started',
+                'started_at' => now(),
+                // PostGIS reads this text as a point: longitude first, then latitude
+                'start_location' => "SRID=4326;POINT({$data['longitude']} {$data['latitude']})",
+            ]);
+        abort_if($started === 0, 409, 'Only an assigned visit can be started');
+
+        return response()->json($found->refresh());
+    }
+
     public function report(Request $request, int $visit)
     {
         $report = $this->employee($request)->visits()->findOrFail($visit)
             ->report()
-            ->selectRaw('*, ST_Y(location::geometry) as latitude, ST_X(location::geometry) as longitude')
             ->with(['photos', 'documents'])
             ->first();
 
         abort_if($report === null, 404, 'This visit has no report yet');
 
-        return response()->json($report->makeHidden('location'));
+        return response()->json($report);
     }
 
     public function storeReport(Request $request, int $visit)
     {
-        $found = $this->employee($request)->visits()->findOrFail($visit);
+        $report = DB::transaction(function () use ($request, $visit) {
+            // the visit stays locked until the end, so a cancel at the same moment waits
+            $found = $this->employee($request)->visits()->lockForUpdate()->findOrFail($visit);
+            abort_if($found->status !== 'started', 409, 'This visit is not started');
+            abort_if($found->report()->exists(), 409, 'This visit already has a report');
 
-        abort_if($found->report()->exists(), 409, 'This visit already has a report');
+            $data = $request->validate([
+                'report_time' => 'required|date',
+                'qr_code' => 'required|string|max:255|unique:reports,qr_code',
+            ]);
+            $data['visit_id'] = $found->visit_id;
 
-        $data = $request->validate([
-            'latitude' => 'required|numeric|between:-90,90',
-            'longitude' => 'required|numeric|between:-180,180',
-            'report_time' => 'required|date',
-            'qr_code' => 'required|string|max:255|unique:reports,qr_code',
-        ]);
-        $data['visit_id'] = $found->visit_id;
+            return Report::create($data);
+        });
 
-        return response()->json(Report::createWithLocation($data), 201);
+        return response()->json($report, 201);
     }
 }

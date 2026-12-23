@@ -6,7 +6,9 @@ use App\Http\Controllers\Concerns\FindsInspectorEmployee;
 use App\Http\Controllers\Concerns\ServesReportFiles;
 use App\Models\ReportDocument;
 use App\Models\ReportPhoto;
+use App\Models\Visit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class InspectorReportController extends Controller
 {
@@ -19,8 +21,16 @@ class InspectorReportController extends Controller
         $data = $request->validate([
             'photo' => 'required|file|mimes:jpg,jpeg,png|max:5120',
         ]);
-        $path = $data['photo']->store('report_photos', self::REPORT_FILES_DISK);
-        $photo = ReportPhoto::create(['report_id' => $report->report_id, 'photo_url' => $path]);
+
+        $photo = DB::transaction(function () use ($report, $data) {
+            // the visit stays locked until the end, so a cancel at the same moment waits
+            $visit = Visit::lockForUpdate()->findOrFail($report->visit_id);
+            abort_if($visit->status !== 'started', 409, 'This visit is not started');
+
+            $path = $data['photo']->store('report_photos', self::REPORT_FILES_DISK);
+
+            return ReportPhoto::create(['report_id' => $report->report_id, 'photo_url' => $path]);
+        });
 
         return response()->json($photo, 201);
     }
@@ -31,8 +41,16 @@ class InspectorReportController extends Controller
         $data = $request->validate([
             'document' => 'required|file|mimes:pdf,jpg,jpeg,png|max:5120',
         ]);
-        $path = $data['document']->store('report_documents', self::REPORT_FILES_DISK);
-        $document = ReportDocument::create(['report_id' => $report->report_id, 'document_url' => $path]);
+
+        $document = DB::transaction(function () use ($report, $data) {
+            // the visit stays locked until the end, so a cancel at the same moment waits
+            $visit = Visit::lockForUpdate()->findOrFail($report->visit_id);
+            abort_if($visit->status !== 'started', 409, 'This visit is not started');
+
+            $path = $data['document']->store('report_documents', self::REPORT_FILES_DISK);
+
+            return ReportDocument::create(['report_id' => $report->report_id, 'document_url' => $path]);
+        });
 
         return response()->json($document, 201);
     }
