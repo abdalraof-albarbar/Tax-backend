@@ -14,7 +14,10 @@ class ReportPhotoController extends Controller
    
     public function index(Request $request)
     {
-        $reportPhotos = ReportPhoto::visibleTo($request->user())->orderBy('photo_id')->paginate(20);
+        $reportPhotos = ReportPhoto::visibleTo($request->user())
+            ->withTrashed($request->user()->role === 'admin') // only the admin sees deleted photos
+            ->orderBy('photo_id')
+            ->paginate(20);
         return response()->json($reportPhotos);
     }
 
@@ -41,7 +44,9 @@ class ReportPhotoController extends Controller
      */
     public function show(Request $request, int $reportPhoto)
     {
-        $reportPhoto = ReportPhoto::visibleTo($request->user())->findOrFail($reportPhoto);
+        $reportPhoto = ReportPhoto::visibleTo($request->user())
+            ->withTrashed($request->user()->role === 'admin')
+            ->findOrFail($reportPhoto);
         return response()->json($reportPhoto);
     }
 
@@ -51,7 +56,9 @@ class ReportPhotoController extends Controller
      */
     public function file(Request $request, int $reportPhoto)
     {
-        $reportPhoto = ReportPhoto::visibleTo($request->user())->findOrFail($reportPhoto);
+        $reportPhoto = ReportPhoto::visibleTo($request->user())
+            ->withTrashed($request->user()->role === 'admin')
+            ->findOrFail($reportPhoto);
         return $this->reportFileResponse($reportPhoto->photo_url);
     }
 
@@ -89,7 +96,7 @@ class ReportPhotoController extends Controller
     public function destroy(Request $request, int $reportPhoto)
     {
         $reportPhoto = ReportPhoto::visibleTo($request->user())->findOrFail($reportPhoto);
-        Storage::disk(self::REPORT_FILES_DISK)->delete($reportPhoto->photo_url);
+        // soft delete: the row gets deleted_at, and the file stays
         $reportPhoto->delete();
         return response()->json(null, 204);
     }
