@@ -147,7 +147,7 @@ foreach (['user', 'region', 'visit', 'report', 'report_photo',
   - بدون `employee_no` الحالة `scheduled`، وبيه `assigned`. لازم يكون **مفتش حسابه شغال** وتابع لنفس المشرف، ورقمه يتبعت **نص** (`"77"` مش `77`)، غير كذا **422**.
   - `supervisor_no`: المشرف ما يبعتاش (يتسجل رقمه)، والأدمن لازم يبعته.
   - المحل اللي عنده زيارة مفتوحة (مش `submitted` ولا `cancelled`) ما تنضافلاش وحدة ثانية: **422** `This business already has an open visit`. ولو جوا طلبين لنفس المحل في نفس اللحظة، الـ index `visits_one_open_per_business` يقبل واحد، والثاني ياخذ نفس الـ **422** (في `store` و`update`).
-- `update`: `visit_date` و`tax_number` و`risk_level` و`notes` بس، والزيارة `scheduled` أو `assigned`. بعدها **409** `This visit can no longer be edited`. الصف يتقفل وقت التعديل، فلو المفتش يضغط `start` في نفس اللحظة يستنى. المفتش ما يتبدلش (`employee_no` ترجع **422**): لو غلط، المشرف يلغي الزيارة ويضيف وحدة جديدة.
+- `update`: `visit_date` و`tax_number` و`risk_level` و`notes` بس، والزيارة `scheduled` أو `assigned`. بعدها **409** `This visit can no longer be edited`. الحالة تتفحص داخل الـ `UPDATE`، فلو المفتش ضغط `start` في نفس اللحظة التعديل ما ينحفظش. المفتش ما يتبدلش (`employee_no` ترجع **422**): لو غلط، المشرف يلغي الزيارة ويضيف وحدة جديدة.
 - `show`: الزيارة مع المحل والمفتش والمشرف والتقرير (رقمه)، و`latitude` و`longitude` متاع بداية الزيارة.
 - `destroy` (أدمن بس): **204**، إلا لو الزيارة `review_requested` أو `submitted`: **409**. المسح soft delete: الصف يقعد في الجدول و`deleted_at` فيه التاريخ، وما عادش يطلع في أي قائمة.
 
