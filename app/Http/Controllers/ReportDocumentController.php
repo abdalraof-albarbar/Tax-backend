@@ -74,17 +74,30 @@ class ReportDocumentController extends Controller
             abort_unless(Report::visibleTo($request->user())->whereKey($data['report_id'])->exists(), 404, 'Report not found');
         }
 
-        if ($request->hasFile('document')) {
-            // حذف الملف القديم إذا كان موجودًا
-            if ($reportDocument->document_url) {
-                Storage::disk(self::REPORT_FILES_DISK)->delete($reportDocument->document_url);
-            }
-            $data['document_url'] = $request->file('document')->store('report_documents', self::REPORT_FILES_DISK);
-        }
-        unset($data['document']);
+        $oldFile = null;
+        $document = DB::transaction(function () use ($request, $reportDocument, $data, &$oldFile) {
+            // locked until the end, so a delete at the same moment waits
+            $document = ReportDocument::lockForUpdate()->find($reportDocument->document_id);
+            abort_if($document === null, 404, 'Document not found');
 
-        $reportDocument->update($data);
-        return response()->json($reportDocument);
+            if ($request->hasFile('document')) {
+                $oldFile = $document->document_url;
+                $data['document_url'] = $request->file('document')->store('report_documents', self::REPORT_FILES_DISK);
+                abort_if($data['document_url'] === false, 500, 'The file could not be saved');
+            }
+            unset($data['document']);
+
+            $document->update($data);
+
+            return $document;
+        });
+
+        // only after the new file is saved, so a failure never loses the old one
+        if ($oldFile) {
+            Storage::disk(self::REPORT_FILES_DISK)->delete($oldFile);
+        }
+
+        return response()->json($document);
     }
 
     /**
