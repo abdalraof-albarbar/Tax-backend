@@ -3,14 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\FindsInspectorEmployee;
+use App\Http\Controllers\Concerns\LocksStartedVisit;
 use App\Models\Report;
 use App\Models\Visit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 // Flutter: an inspector works only on their own visits and reports.
 class InspectorVisitController extends Controller
 {
     use FindsInspectorEmployee;
+    use LocksStartedVisit;
 
     public function index(Request $request)
     {
@@ -78,16 +81,21 @@ class InspectorVisitController extends Controller
     {
         $found = $this->employee($request)->visits()->findOrFail($visit);
 
-        abort_if($found->report()->exists(), 409, 'This visit already has a report');
+        $report = DB::transaction(function () use ($request, $found) {
+            $this->lockStartedVisit($found->visit_id);
+            abort_if($found->report()->exists(), 409, 'This visit already has a report');
 
-        $data = $request->validate([
-            'latitude' => 'required|numeric|between:-90,90',
-            'longitude' => 'required|numeric|between:-180,180',
-            'report_time' => 'required|date',
-            'qr_code' => 'required|string|max:255|unique:reports,qr_code',
-        ]);
-        $data['visit_id'] = $found->visit_id;
+            $data = $request->validate([
+                'latitude' => 'required|numeric|between:-90,90',
+                'longitude' => 'required|numeric|between:-180,180',
+                'report_time' => 'required|date',
+                'qr_code' => 'required|string|max:255|unique:reports,qr_code',
+            ]);
+            $data['visit_id'] = $found->visit_id;
 
-        return response()->json(Report::createWithLocation($data), 201);
+            return Report::createWithLocation($data);
+        });
+
+        return response()->json($report, 201);
     }
 }

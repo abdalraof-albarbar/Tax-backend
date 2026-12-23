@@ -3,14 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\FindsInspectorEmployee;
+use App\Http\Controllers\Concerns\LocksStartedVisit;
 use App\Http\Controllers\Concerns\ServesReportFiles;
 use App\Models\ReportDocument;
 use App\Models\ReportPhoto;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class InspectorReportController extends Controller
 {
     use FindsInspectorEmployee;
+    use LocksStartedVisit;
     use ServesReportFiles;
 
     public function addPhoto(Request $request, int $visit)
@@ -19,8 +22,13 @@ class InspectorReportController extends Controller
         $data = $request->validate([
             'photo' => 'required|file|mimes:jpg,jpeg,png|max:5120',
         ]);
-        $path = $data['photo']->store('report_photos', self::REPORT_FILES_DISK);
-        $photo = ReportPhoto::create(['report_id' => $report->report_id, 'photo_url' => $path]);
+
+        $photo = DB::transaction(function () use ($report, $data) {
+            $this->lockStartedVisit($report->visit_id);
+            $path = $data['photo']->store('report_photos', self::REPORT_FILES_DISK);
+
+            return ReportPhoto::create(['report_id' => $report->report_id, 'photo_url' => $path]);
+        });
 
         return response()->json($photo, 201);
     }
@@ -31,8 +39,13 @@ class InspectorReportController extends Controller
         $data = $request->validate([
             'document' => 'required|file|mimes:pdf,jpg,jpeg,png|max:5120',
         ]);
-        $path = $data['document']->store('report_documents', self::REPORT_FILES_DISK);
-        $document = ReportDocument::create(['report_id' => $report->report_id, 'document_url' => $path]);
+
+        $document = DB::transaction(function () use ($report, $data) {
+            $this->lockStartedVisit($report->visit_id);
+            $path = $data['document']->store('report_documents', self::REPORT_FILES_DISK);
+
+            return ReportDocument::create(['report_id' => $report->report_id, 'document_url' => $path]);
+        });
 
         return response()->json($document, 201);
     }
