@@ -30,8 +30,9 @@ Route::middleware(['auth:sanctum', 'role:supervisor,admin'])->group(function () 
     Route::apiResource('report-photos', ReportPhotoController::class)->only(['index', 'show']);
     Route::apiResource('report-documents', ReportDocumentController::class)->only(['index', 'show']);
 
-    // الزيارات: المشرف يضيف ويعدل ويلغي، والمسح للأدمن (تحت)
+    // الزيارات: المشرف يضيف ويعدل ويعين المفتش ويلغي، والمسح للأدمن (تحت)
     Route::apiResource('visits', VisitController::class)->except('destroy');
+    Route::post('/visits/{visit}/assign', [VisitController::class, 'assign']);
     Route::post('/visits/{visit}/cancel', [VisitController::class, 'cancel']);
 
     // مؤقت: قبول التقرير توا بتغيير reports.status. يتحول للأدمن لما تجي approve و reject

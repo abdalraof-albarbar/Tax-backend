@@ -8,11 +8,13 @@ use Closure;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\ValidationException;
 
 class VisitController extends Controller
 {
     private const OPEN_VISIT_MESSAGE = 'This business already has an open visit';
+    private const INSPECTOR_MESSAGE = 'The selected employee is not an active inspector of this supervisor';
 
     /**
      * Display a listing of the resource.
@@ -31,7 +33,7 @@ class VisitController extends Controller
     {
         $supervisorNo = $this->supervisorNo($request);
         $data = $request->validate($this->rules($supervisorNo), [
-            'employee_no.exists' => 'The selected employee is not an active inspector of this supervisor',
+            'employee_no.exists' => self::INSPECTOR_MESSAGE,
             'tax_number.unique' => self::OPEN_VISIT_MESSAGE,
         ]);
         $data['supervisor_no'] = $supervisorNo;
@@ -84,6 +86,27 @@ class VisitController extends Controller
         $visit->delete();
 
         return response()->json(null, 204);
+    }
+
+    /**
+     * Give a scheduled visit its inspector. The inspector is chosen once: no reassigning.
+     */
+    public function assign(Request $request, int $visit)
+    {
+        $visit = Visit::visibleTo($request->user())->findOrFail($visit);
+        $data = $request->validate([
+            'employee_no' => ['required', 'string', $this->activeInspectorOf($visit->supervisor_no)],
+        ], [
+            'employee_no.exists' => self::INSPECTOR_MESSAGE,
+        ]);
+
+        // the status is checked inside the UPDATE, so two assigns at the same moment cannot both win
+        $assigned = Visit::whereKey($visit->visit_id)
+            ->where('status', 'scheduled')
+            ->update(['employee_no' => $data['employee_no'], 'status' => 'assigned']);
+        abort_if($assigned === 0, 409, 'Only a scheduled visit can be assigned');
+
+        return response()->json($visit->refresh());
     }
 
     /**
@@ -142,6 +165,16 @@ class VisitController extends Controller
         return $data['supervisor_no'];
     }
 
+    // The employee must be an inspector with an active account, under this supervisor
+    private function activeInspectorOf(string $supervisorNo): Exists
+    {
+        $inspectorIds = User::where('role', 'inspector')->where('is_active', true)->pluck('id');
+
+        return Rule::exists('employees', 'employee_no')
+            ->whereIn('user_id', $inspectorIds)
+            ->where('supervisor_no', $supervisorNo);
+    }
+
     private function rules(?string $supervisorNo, ?Visit $visit = null): array
     {
         $taxNumber = Rule::unique('visits', 'tax_number')
@@ -172,11 +205,7 @@ class VisitController extends Controller
             $rules['employee_no'] = 'missing';
             $rules['supervisor_no'] = 'missing';
         } else {
-            $inspectorIds = User::where('role', 'inspector')->where('is_active', true)->pluck('id');
-            $inspectorEmployee = Rule::exists('employees', 'employee_no')
-                ->whereIn('user_id', $inspectorIds)
-                ->where('supervisor_no', $supervisorNo);
-            $rules['employee_no'] = ['nullable', 'string', $inspectorEmployee];
+            $rules['employee_no'] = ['nullable', 'string', $this->activeInspectorOf($supervisorNo)];
         }
 
         return $rules;
