@@ -16,6 +16,14 @@ class Visit extends Model
     protected $fillable = ['visit_date', 'status', 'risk_level', 'notes', 'tax_number', 'employee_no', 'supervisor_no'];
     protected $hidden = ['start_location'];
 
+    // Adds the start point as two numbers. Both are null before the visit is started.
+    public function scopeWithStartPoint(Builder $query): Builder
+    {
+        return $query->select('visits.*')->selectRaw(
+            'ST_Y(start_location::geometry) as latitude, ST_X(start_location::geometry) as longitude'
+        );
+    }
+
     public function business(): BelongsTo
     {
         return $this->belongsTo(Business::class, 'tax_number', 'tax_number');

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\FindsInspectorEmployee;
 use App\Models\Report;
+use App\Models\Visit;
 use Illuminate\Http\Request;
 
 // Flutter: an inspector works only on their own visits and reports.
@@ -25,10 +26,39 @@ class InspectorVisitController extends Controller
     public function show(Request $request, int $visit)
     {
         $found = $this->employee($request)->visits()
+            ->withStartPoint()
             ->with(['business', 'report:report_id,visit_id'])
             ->findOrFail($visit);
 
         return response()->json($found);
+    }
+
+    public function start(Request $request, int $visit)
+    {
+        $found = $this->employee($request)->visits()->findOrFail($visit);
+
+        $data = $request->validate([
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
+        ]);
+
+        // the server clock is UTC, but the visit day is a day in Libya
+        $today = now('Africa/Tripoli')->toDateString();
+        abort_if($found->visit_date > $today, 409, 'This visit cannot be started before its date');
+
+        // the status is checked inside the UPDATE, so a cancel at the same moment is not overwritten
+        $started = Visit::whereKey($found->visit_id)
+            ->where('status', 'assigned')
+            ->where('visit_date', '<=', $today)
+            ->update([
+                'status' => 'started',
+                'started_at' => now(),
+                // PostGIS reads this text as a point: longitude first, then latitude
+                'start_location' => "SRID=4326;POINT({$data['longitude']} {$data['latitude']})",
+            ]);
+        abort_if($started === 0, 409, 'Only an assigned visit can be started');
+
+        return response()->json(Visit::withStartPoint()->findOrFail($found->visit_id));
     }
 
     public function report(Request $request, int $visit)

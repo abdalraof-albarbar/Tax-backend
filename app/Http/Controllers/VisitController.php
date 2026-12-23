@@ -48,7 +48,7 @@ class VisitController extends Controller
      */
     public function show(Request $request, int $visit)
     {
-        $visit = Visit::visibleTo($request->user())->findOrFail($visit);
+        $visit = Visit::visibleTo($request->user())->withStartPoint()->findOrFail($visit);
 
         return response()->json($visit->load([
             'business',

@@ -20,6 +20,7 @@ Route::middleware(['auth:sanctum', 'role:inspector'])->group(function () {
     // the inspector's own visits only
     Route::get('/visits', [InspectorVisitController::class, 'index']);
     Route::get('/visits/{visit}', [InspectorVisitController::class, 'show']);
+    Route::post('/visits/{visit}/start', [InspectorVisitController::class, 'start']);
     Route::get('/visits/{visit}/report', [InspectorVisitController::class, 'report']);
     Route::post('/visits/{visit}/report', [InspectorVisitController::class, 'storeReport']);
 
