@@ -75,8 +75,7 @@ const $=i=>document.getElementById(i),esc=s=>s.replace(/&/g,'&amp;').replace(/</
 const P={
 r:["// role:inspector","Route::get('/visits/{visit}', [InspectorVisitController::class, 'show']);","Route::post('/visits/{visit}/start', [InspectorVisitController::class, 'start']);","Route::post('/visits/{visit}/report', [InspectorVisitController::class, 'storeReport']);"],
 a:["public function start(Request $request, int $visit)","{","    $found = $this->employee($request)->visits()->findOrFail($visit);","","    $data = $request->validate([\n        'latitude' => 'required|numeric|between:-90,90',\n        'longitude' => 'required|numeric|between:-180,180',\n    ]);","","    $today = now('Africa/Tripoli')->toDateString();\n    abort_if($found->visit_date > $today, 409, 'This visit cannot be started before its date');","","    $started = Visit::whereKey($found->visit_id)\n        ->where('status', 'assigned')\n        ->where('visit_date', '<=', $today)\n        ->update([\n            'status' => 'started',\n            'started_at' => now(),","            'start_location' => \"SRID=4326;POINT({$data['longitude']} {$data['latitude']})\",\n        ]);","    abort_if($started === 0, 409, 'Only an assigned visit can be started');","","    return response()->json(Visit::withStartPoint()->findOrFail($found->visit_id));","}"],
-p:["public function storeReport(Request $request, int $visit)","{","    $found = $this->employee($request)->visits()->findOrFail($visit);","","    $report = DB::transaction(function () use ($request, $found) {","        $this->lockStartedVisit($found->visit_id);","        abort_if($found->report()->exists(), 409, 'This visit already has a report');","","        $data = $request->validate([\n            'report_time' => 'required|date',\n            'qr_code' => 'required|string|max:255|unique:reports,qr_code',\n        ]);\n        $data['visit_id'] = $found->visit_id;","","        return Report::create($data);","    });","","    return response()->json($report, 201);","}"],
-k:["private function lockStartedVisit(int $visitId): void","{","    $status = Visit::whereKey($visitId)->lockForUpdate()->value('status');","","    abort_if($status !== 'started', 409, 'This visit is not started');","}"]};
+p:["public function storeReport(Request $request, int $visit)","{","    $report = DB::transaction(function () use ($request, $visit) {","        $found = $this->employee($request)->visits()->lockForUpdate()->findOrFail($visit);","        abort_if($found->status !== 'started', 409, 'This visit is not started');","        abort_if($found->report()->exists(), 409, 'This visit already has a report');","","        $data = $request->validate([\n            'report_time' => 'required|date',\n            'qr_code' => 'required|string|max:255|unique:reports,qr_code',\n        ]);\n        $data['visit_id'] = $found->visit_id;","","        return Report::create($data);","    });","","    return response()->json($report, 201);","}"]};
 const D='2026-12-24',PT='POINT(13.1913 32.8872)';
 const as={status:'assigned',date:D},st={status:'started',date:D,loc:PT},lk={...st,lock:1},rp={...lk,rep:'1'},dn={...st,rep:'1'},cn={...st,status:'cancelled'},cr={...dn,status:'cancelled'},wait={...lk,lock:2},wrep={...rp,lock:2};
 const S=[
@@ -97,23 +96,23 @@ const S=[
 ['التقرير ينجح',[
  {a:0,p:'r',l:-1,t:'المفتش يبعت التقرير',d:'التطبيق يبعت <code>report_time</code> و<code>qr_code</code> بس. الموقع تسجل من قبل.',db:st},
  {a:1,p:'r',l:3,t:'المسار مسموح',d:'الطلب يكمل لدالة <code>storeReport</code>.',db:st},
- {a:2,p:'p',l:4,t:'نفتحوا transaction',d:'كل اللي داخلها ينحفظ مع بعض، أو ما ينحفظ شي. والقفل يقعد لين تكمل.',db:st},
- {a:3,p:'k',l:2,t:'نقرا الحالة ونقفل الصف',d:'<code>lockForUpdate</code> معناها: أي حد يبي يعدل الزيارة هذي يستنانا.',db:lk},
- {a:2,p:'k',l:4,t:'هل هي started؟',d:'إيه، فنكملوا.',db:lk},
- {a:2,p:'p',l:6,t:'عندها تقرير من قبل؟',d:'لا. لو عندها ترجع <code>409</code>.',db:lk},
- {a:3,p:'p',l:10,t:'التقرير ينحفظ',d:'صف جديد في <code>reports</code>، والزيارة مازالت مقفولة.',db:rp},
- {a:0,p:'p',l:13,t:'القفل يتفك والرد يرجع',d:'الـ transaction كملت، فالصف ولى مفتوح.',db:dn,r:'201'}]],
+ {a:2,p:'p',l:2,t:'نفتحوا transaction',d:'كل اللي داخلها ينحفظ مع بعض، أو ما ينحفظ شي. والقفل يقعد لين تكمل.',db:st},
+ {a:3,p:'p',l:3,t:'نجيبوا الزيارة ونقفلوا الصف',d:'لازم تكون زيارته هو. <code>lockForUpdate</code> معناها: أي حد يبي يعدل الزيارة هذي يستنانا.',db:lk},
+ {a:2,p:'p',l:4,t:'هل هي started؟',d:'إيه، فنكملوا.',db:lk},
+ {a:2,p:'p',l:5,t:'عندها تقرير من قبل؟',d:'لا. لو عندها ترجع <code>409</code>.',db:lk},
+ {a:3,p:'p',l:9,t:'التقرير ينحفظ',d:'صف جديد في <code>reports</code>، والزيارة مازالت مقفولة.',db:rp},
+ {a:0,p:'p',l:12,t:'القفل يتفك والرد يرجع',d:'الـ transaction كملت، فالصف ولى مفتوح.',db:dn,r:'201'}]],
 ['زيارة ملغية',[
  {a:0,p:'r',l:-1,t:'تقرير على زيارة ملغية',d:'المشرف ألغى الزيارة، والمفتش مازال فاتح الشاشة القديمة ويبعت التقرير.',db:cn},
  {a:1,p:'r',l:3,t:'المسار مسموح',d:'هو مفتش، والزيارة متاعه. قبل الـ PR هذا كان التقرير ينحفظ.',db:cn},
- {a:3,p:'k',l:2,t:'نقرا الحالة',d:'الداتا بيس ترجع <code>cancelled</code>.',db:{...cn,lock:1}},
- {a:0,p:'k',l:4,t:'مش started',d:'الطلب يوقف وما ينحفظ شي. ونفس الدالة تحمي الصور والوثائق.',db:cn,r:'409 · This visit is not started',x:1}]],
+ {a:3,p:'p',l:3,t:'نقرا الحالة',d:'الداتا بيس ترجع <code>cancelled</code>.',db:{...cn,lock:1}},
+ {a:0,p:'p',l:4,t:'مش started',d:'الطلب يوقف وما ينحفظ شي. ونفس السطرين مكتوبين في الصور والوثائق.',db:cn,r:'409 · This visit is not started',x:1}]],
 ['في نفس اللحظة',[
  {a:0,p:'r',l:-1,t:'المفتش يبعت التقرير',d:'وفي نفس الثانية المشرف يضغط "إلغاء" من React.',db:st},
- {a:3,p:'k',l:2,t:'المفتش سبق وقفل الصف',d:'الحالة <code>started</code>، والصف مقفول ليه.',db:lk},
- {a:3,p:'k',l:4,t:'المشرف يستنى',d:'الـ <code>UPDATE</code> متاع <code>cancel</code> وصل للداتا بيس، لكن الصف مقفول. ما يفشلش، يستنى.',db:wait},
- {a:3,p:'p',l:10,t:'التقرير ينحفظ',d:'الحالة ما تقدرش تتغير تحتنا، فالتقرير ينحفظ على زيارة <code>started</code>.',db:wrep},
- {a:0,p:'p',l:13,t:'القفل يتفك',d:'المفتش ياخذ الرد متاعه.',db:dn,r:'201'},
+ {a:3,p:'p',l:3,t:'المفتش سبق وقفل الصف',d:'الحالة <code>started</code>، والصف مقفول ليه.',db:lk},
+ {a:3,p:'p',l:4,t:'المشرف يستنى',d:'الـ <code>UPDATE</code> متاع <code>cancel</code> وصل للداتا بيس، لكن الصف مقفول. ما يفشلش، يستنى.',db:wait},
+ {a:3,p:'p',l:9,t:'التقرير ينحفظ',d:'الحالة ما تقدرش تتغير تحتنا، فالتقرير ينحفظ على زيارة <code>started</code>.',db:wrep},
+ {a:0,p:'p',l:12,t:'القفل يتفك',d:'المفتش ياخذ الرد متاعه.',db:dn,r:'201'},
  {a:3,p:'p',l:-1,t:'وتوا الإلغاء يكمل',d:'المشرف كان يستنى، فالـ <code>UPDATE</code> متاعه يلقى <code>started</code> ويلغيها. التقرير يقعد محفوظ.',db:cr,r:'200 · cancelled (رد المشرف)'}]]];
 let c=0,s=0,play=!still,T,panel='',old={};
 $('sw').innerHTML=S.map((x,i)=>'<button id="c'+i+'">'+x[0]+'</button>').join('');
