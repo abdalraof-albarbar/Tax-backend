@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ServesReportFiles;
 use App\Models\Employee;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class EmployeeController extends Controller
 {
+    use ServesReportFiles;
+
     /**
      * Display a listing of the resource.
      */
@@ -25,7 +29,6 @@ class EmployeeController extends Controller
             'employee_no' => 'required|string|max:255|unique:employees,employee_no',
             'supervisor_no' => 'nullable|exists:employees,employee_no',
             'title' => 'required|string|max:255',
-            'photo_url' => 'nullable|string|max:255',
             'user_id' => 'required|exists:users,id|unique:employees,user_id',
             'region_id' => 'required|exists:regions,region_id',
         ]);
@@ -50,7 +53,6 @@ class EmployeeController extends Controller
         $data = $request->validate([
             'supervisor_no' => 'sometimes|nullable|exists:employees,employee_no',
             'title' => 'sometimes|required|string|max:255',
-            'photo_url' => 'sometimes|nullable|string|max:255',
             'region_id' => 'sometimes|required|exists:regions,region_id',
         ]);
         $employee->update($data);
@@ -70,6 +72,12 @@ class EmployeeController extends Controller
             'This employee still has visits or subordinates'
         );
         $employee->delete();
+
+        // the row is really deleted, so its photo is not needed any more
+        if ($employee->photo_url !== null) {
+            Storage::disk(self::REPORT_FILES_DISK)->delete($employee->photo_url);
+        }
+
         return response()->json(null, 204);
     }
 }

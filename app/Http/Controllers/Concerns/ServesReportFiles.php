@@ -5,13 +5,13 @@ namespace App\Http\Controllers\Concerns;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-// Report photos and documents are the inspector's evidence, so they are kept
-// on the private "local" disk (storage/app), never under public/.
+// Report photos and documents are the inspector's evidence, and an employee photo is
+// personal, so they are kept on the private "local" disk (storage/app), never under public/.
 // The only way to open one is a route that checks the token and the scope first,
 // then calls this.
 trait ServesReportFiles
 {
-    // the disk every report photo and document is stored on
+    // the disk every report photo, document and employee photo is stored on
     private const REPORT_FILES_DISK = 'local';
 
     private function reportFileResponse(?string $path): StreamedResponse
