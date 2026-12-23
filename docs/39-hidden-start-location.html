@@ -58,13 +58,13 @@ ul{margin:0;padding-inline-start:20px}li{margin-bottom:10px}.fld{background:var(
 <li>في الرد: الحقل ما يطلعش، لأن <code>response()->json($visit)</code> تحول الموديل لـ JSON، وقتها تتشال الحقول المخفية.</li>
 <li>نفس الطريقة نخفوا بيها <code>password</code> في موديل <code>User</code>.</li></ul></div>
 <div><h2>ولو نبوا نعرضوا الموقع؟</h2>
-<p>نطلبوا من PostGIS يحوله لرقمين، زي ما نديروا في التقرير توا:</p>
+<p>نطلبوا من PostGIS يحوله لرقمين، زي ما تدير <code>withStartPoint()</code> في موديل <code>Visit</code>:</p>
 <pre>Visit::selectRaw('*,
   ST_Y(start_location::geometry) as latitude,
   ST_X(start_location::geometry) as longitude')</pre>
 <p style="margin-top:12px">فيوصل للتطبيق <code>"latitude": 32.8872</code> و<code>"longitude": 13.1913</code>، ويقدر يحطهم على الخريطة.</p></div></div></section>
 
-<section class="band"><div class="in"><p style="margin:0">العمود توا فاضي في كل الزيارات. يتعبى في الخطوة 3، لما المفتش يضغط "ابدا الزيارة". بيانات الزيارة في المحاكاة مثال.</p></div></section></main>
+<section class="band"><div class="in"><p style="margin:0">العمود يقعد فاضي لين المفتش يضغط "ابدا الزيارة" (<code>POST /visits/{visit}/start</code>). بيانات الزيارة في المحاكاة مثال.</p></div></section></main>
 <script>{
 const $=i=>document.getElementById(i),HEX='0101000020E61000001973D712F2612A406F8104C58F714040';
 const base=[['visit_id','5'],['status','"started"'],['tax_number','"T1"'],['employee_no','"I1"'],['supervisor_no','"S1"'],['start_location','"'+HEX+'"']];

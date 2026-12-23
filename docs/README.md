@@ -32,7 +32,7 @@
 | 25 | [25-belongs-to-many.html](25-belongs-to-many.html) | علاقة `belongsToMany` (Report وViolationType): الوسائط الستة، SQL الناتج، وتجربة `attach` و`detach` و`sync` |
 | 26 | [26-seeders.md](26-seeders.md) | الـ seeder متاع الأدمن: `config/seed.php` و`.env` و`AdminSeeder` خطوة بخطوة |
 | 27 | [27-crud-controllers.html](27-crud-controllers.html) | الدوال الخمس في الـ controllers: مسار الطلب، الأغلاط (أسماء الحقول و`$fillable`)، وليش المفتش ما يوصلش لروابط React |
-| 28 | [28-report-location-point.html](28-report-location-point.html) | تحويل `latitude` و`longitude` لنقطة `geography` (`ST_MakePoint` و`ST_SetSRID` و`DB::raw`): شرح تفاعلي للأسطر |
+| 28 | [28-report-location-point.html](28-report-location-point.html) | تحويل `latitude` و`longitude` لنقطة `geography` (`ST_MakePoint` و`ST_SetSRID` و`DB::raw`): شرح تفاعلي للأسطر. (الموقع انتقل لـ `visits.start_location` في 2026-12-23) |
 | 29 | [29-inspector-visits-code.html](29-inspector-visits-code.html) | زيارات المفتش: كيف يشوف شغله هو بس، شرح تفاعلي سطر بسطر |
 | 30 | [30-deploy-github-actions.md](30-deploy-github-actions.md) | النشر التلقائي على السيرفر لما يصير push على `main`: شنو يعمل، وليش `--build`، والـ secrets |
 | 31 | [31-pr19-visit-code-explained.pdf](31-pr19-visit-code-explained.pdf) | شرح كود PR 19 (دوال `Visit` وإجراءات المفتش) بالتفصيل، وليش الملفات متقسمة هكي (الـ trait و`Concerns` وفصل الـ controllers). المصدر: [html](31-pr19-visit-code-explained.html) |

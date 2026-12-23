@@ -40,6 +40,7 @@ Route::middleware('api')->prefix('api/react')
 | GET | `/api/flutter/me` | مفتش | `me` |
 | GET | `/api/flutter/visits` | مفتش (زياراته بس) | `InspectorVisitController@index` |
 | GET | `/api/flutter/visits/{visit}` | مفتش (زيارته بس) | `show` |
+| POST | `/api/flutter/visits/{visit}/start` | مفتش (زيارته بس) | `start` |
 | GET | `/api/flutter/visits/{visit}/report` | مفتش (زيارته بس) | `report` |
 | POST | `/api/flutter/visits/{visit}/report` | مفتش (زيارته بس) | `storeReport` |
 | POST | `/api/flutter/visits/{visit}/report/photos` | مفتش (زيارته بس) | `addPhoto` |
@@ -114,15 +115,19 @@ foreach (['user', 'region', 'visit', 'report', 'report_photo',
 - كل استعلام يبدا من سجل الموظف متاع صاحب التوكن (`user->employee->visits()`)، فزيارة مفتش ثاني ترجّع **404**.
 - حساب مفتش بدون سجل في `employees` يرجّع **403**.
 - القائمة 20 في الصفحة، الأحدث أولاً، ومع كل زيارة المحل و`report` (رقمه) أو `null`.
-- `/visits/{visit}/report` يرجّع التقرير كامل (`latitude` و`longitude` والصور والوثائق). التطبيق **ما يحتاجش** رقم التقرير: رقم الزيارة يكفي لأن كل زيارة عندها تقرير واحد بالكثير.
+- `POST /visits/{visit}/start` يبدأ الزيارة: الـ body فيه `latitude` (بين -90 و90) و`longitude` (بين -180 و180). من `assigned` بس، والحالة تولي `started`، ويتسجل `start_location` و`started_at`. الرد **200** بالزيارة.
+  - زيارة مفتش ثاني **404**؛ أرقام غلط أو ناقصة **422**؛ قبل يوم الزيارة **409** `This visit cannot be started before its date` (اليوم بتوقيت ليبيا، لأن السيرفر على UTC)؛ من أي حالة ثانية **409** `Only an assigned visit can be started`.
+- `/visits/{visit}` (وزيارة المشرف في `react`) فيها `latitude` و`longitude`: مكان بداية الزيارة، و`null` قبل ما تبدا.
+- `/visits/{visit}/report` يرجّع التقرير كامل (الصور والوثائق). التطبيق **ما يحتاجش** رقم التقرير: رقم الزيارة يكفي لأن كل زيارة عندها تقرير واحد بالكثير.
 - زيارة بدون تقرير: **404** `This visit has no report yet`.
-- `POST /visits/{visit}/report` يضيف تقرير لزيارة المفتش بس. الـ body فيه `latitude` (بين -90 و90)، `longitude` (بين -180 و180)، `report_time` (تاريخ صالح)، و`qr_code` (نص فريد أقصاه 255). `visit_id` يجي من الزيارة في الرابط.
-- الرد **201** بالتقرير وفيه `latitude` و`longitude` كأرقام، بدون قيمة `location` الثنائية. زيارة مفتش ثاني أو مش موجودة: **404**؛ زيارة عندها تقرير من قبل: **409** `This visit already has a report`؛ بيانات غير صالحة أو `qr_code` مكرر: **422**.
+- `POST /visits/{visit}/report` يضيف تقرير لزيارة المفتش بس، والزيارة لازم تكون `started`. الـ body فيه `report_time` (تاريخ صالح) و`qr_code` (نص فريد أقصاه 255). `visit_id` يجي من الزيارة في الرابط. الموقع ما عادش في التقرير (2026-12-23): يتسجل وقت `start`.
+- الرد **201** بالتقرير. زيارة مفتش ثاني أو مش موجودة: **404**؛ زيارة مش `started`: **409** `This visit is not started`؛ زيارة عندها تقرير من قبل: **409** `This visit already has a report`؛ بيانات غير صالحة أو `qr_code` مكرر: **422**.
 
 ### إجراءات المفتش على تقريره
 - كلها تبدأ من زياراته هو (`user->employee->visits()`): زيارة مفتش ثاني **404**، وزيارة ما عندها تقرير **404** `This visit has no report yet`.
-- `PATCH /visits/{visit}` **تشال** (2026-12-22): كان يكتب `مجدولة` و`مكتملة`، والـ `ENUM` الجديد ما يقبلهمش. المفتش بيغيّر الحالة بـ `start` و`request-review` و`resume` في الخطوات الجاية.
-- `POST /visits/{visit}/report/photos` (multipart، الحقل `photo`: jpg أو jpeg أو png، حتى 5MB) و`/documents` (الحقل `document`: pdf أو jpg أو jpeg أو png، حتى 5MB). الرد **201** والمسار يتحفظ في `photo_url` أو `document_url`.
+- `PATCH /visits/{visit}` **تشال** (2026-12-22): كان يكتب `مجدولة` و`مكتملة`، والـ `ENUM` الجديد ما يقبلهمش. المفتش يغيّر الحالة بـ `start`، و`request-review` و`resume` يجوا في الخطوة 4.
+- `POST /visits/{visit}/report/photos` (multipart، الحقل `photo`: jpg أو jpeg أو png، حتى 5MB) و`/documents` (الحقل `document`: pdf أو jpg أو jpeg أو png، حتى 5MB). الرد **201** والمسار يتحفظ في `photo_url` أو `document_url`. الزيارة لازم تكون `started`، غير كذا **409** والملف ما يتخزنش.
+- الحالة تتفحص **وقت الحفظ**: صف الزيارة يتقفل (`lockForUpdate`) لين يكمل الحفظ، فلو المشرف يلغي في نفس اللحظة يستنى. الكود في `LocksStartedVisit`.
 - `photo_url` و`document_url` مسار داخلي على السيرفر، **مش رابط**. الملف نفسه ينفتح بـ `GET /visits/{visit}/report/photos/{photo_id}/file` (أو `/documents/{document_id}/file`) مع نفس الـ `Authorization: Bearer`. صورة أو وثيقة مش من تقرير الزيارة هذي: **404** ([021](../problems/021-report-files-public.md)).
 
 ### زيارات المشرف والأدمن (`/api/react/visits`)
@@ -133,7 +138,7 @@ foreach (['user', 'region', 'visit', 'report', 'report_photo',
   - `supervisor_no`: المشرف ما يبعتاش (يتسجل رقمه)، والأدمن لازم يبعته.
   - المحل اللي عنده زيارة مفتوحة (مش `submitted` ولا `cancelled`) ما تنضافلاش وحدة ثانية: **422** `This business already has an open visit`. ولو جوا طلبين لنفس المحل في نفس اللحظة، الـ index `visits_one_open_per_business` يقبل واحد، والثاني ياخذ نفس الـ **422** (في `store` و`update`).
 - `update`: `visit_date` و`tax_number` و`risk_level` و`notes` بس، والزيارة `scheduled` أو `assigned`. بعدها **409** `This visit can no longer be edited`. المفتش ما يتبدلش (`employee_no` ترجع **422**): لو غلط، المشرف يلغي الزيارة ويضيف وحدة جديدة.
-- `show`: الزيارة مع المحل والمفتش والمشرف والتقرير (رقمه).
+- `show`: الزيارة مع المحل والمفتش والمشرف والتقرير (رقمه)، و`latitude` و`longitude` متاع بداية الزيارة.
 - `destroy` (أدمن بس): لو الزيارة عندها تقرير **409** `This visit already has a report`، وإلا **204**. المسح soft delete: الصف يقعد في الجدول و`deleted_at` فيه التاريخ، وما عادش يطلع في أي قائمة.
 
 ## 4. طبقات الحماية
