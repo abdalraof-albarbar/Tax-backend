@@ -117,7 +117,7 @@ foreach (['user', 'region', 'visit', 'report', 'report_photo',
 - القائمة 20 في الصفحة، الأحدث أولاً، ومع كل زيارة المحل و`report` (رقمه) أو `null`.
 - `POST /visits/{visit}/start` يبدأ الزيارة: الـ body فيه `latitude` (بين -90 و90) و`longitude` (بين -180 و180). من `assigned` بس، والحالة تولي `started`، ويتسجل `start_location` و`started_at`. الرد **200** بالزيارة.
   - زيارة مفتش ثاني **404**؛ أرقام غلط أو ناقصة **422**؛ قبل يوم الزيارة **409** `This visit cannot be started before its date` (اليوم بتوقيت ليبيا، لأن السيرفر على UTC)؛ من أي حالة ثانية **409** `Only an assigned visit can be started`.
-- `/visits/{visit}` (وزيارة المشرف في `react`) فيها `latitude` و`longitude`: مكان بداية الزيارة، و`null` قبل ما تبدا.
+- مكان بداية الزيارة ما يرجعش لتطبيق المفتش. المشرف يشوفه في `react`، وقبل البداية يكون `null`.
 - `/visits/{visit}/report` يرجّع التقرير كامل (الصور والوثائق). التطبيق **ما يحتاجش** رقم التقرير: رقم الزيارة يكفي لأن كل زيارة عندها تقرير واحد بالكثير.
 - زيارة بدون تقرير: **404** `This visit has no report yet`.
 - `POST /visits/{visit}/report` يضيف تقرير لزيارة المفتش بس، والزيارة لازم تكون `started`. الـ body فيه `report_time` (تاريخ صالح) و`qr_code` (نص فريد أقصاه 255). `visit_id` يجي من الزيارة في الرابط. الموقع ما عادش في التقرير (2026-12-23): يتسجل وقت `start`.

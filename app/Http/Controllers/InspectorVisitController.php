@@ -27,7 +27,6 @@ class InspectorVisitController extends Controller
     public function show(Request $request, int $visit)
     {
         $found = $this->employee($request)->visits()
-            ->withStartPoint()
             ->with(['business', 'report:report_id,visit_id'])
             ->findOrFail($visit);
 
@@ -59,7 +58,7 @@ class InspectorVisitController extends Controller
             ]);
         abort_if($started === 0, 409, 'Only an assigned visit can be started');
 
-        return response()->json(Visit::withStartPoint()->findOrFail($found->visit_id));
+        return response()->json($found->refresh());
     }
 
     public function report(Request $request, int $visit)
