@@ -11,7 +11,6 @@ return new class extends Migration
     {
         Schema::create('reports', function (Blueprint $table) {
             $table->id('report_id');
-            $table->geography('location', subtype: 'point', srid: 4326);
             $table->timestamp('report_time');
             $table->string('qr_code')->unique();
             $table->foreignId('visit_id')->unique()->constrained('visits', 'visit_id');

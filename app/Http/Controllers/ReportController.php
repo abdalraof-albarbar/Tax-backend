@@ -23,15 +23,13 @@ class ReportController extends Controller
     public function store(Request $request)
     {
         $data =$request->validate([
-            'latitude' => 'required|numeric|between:-90,90',
-            'longitude' => 'required|numeric|between:-180,180',
             'report_time' => 'required|date',
             'qr_code' => 'required|string|max:255|unique:reports,qr_code',
             'visit_id' => 'required|exists:visits,visit_id|unique:reports,visit_id',
         ]);
         // a supervisor can only add a report to a visit of his own inspectors
         abort_unless(Visit::visibleTo($request->user())->whereKey($data['visit_id'])->exists(), 404, 'Visit not found');
-        $report = Report::createWithLocation($data);
+        $report = Report::create($data);
         return response()->json($report, 201);
     }
 

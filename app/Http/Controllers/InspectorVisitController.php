@@ -68,13 +68,12 @@ class InspectorVisitController extends Controller
     {
         $report = $this->employee($request)->visits()->findOrFail($visit)
             ->report()
-            ->selectRaw('*, ST_Y(location::geometry) as latitude, ST_X(location::geometry) as longitude')
             ->with(['photos', 'documents'])
             ->first();
 
         abort_if($report === null, 404, 'This visit has no report yet');
 
-        return response()->json($report->makeHidden('location'));
+        return response()->json($report);
     }
 
     public function storeReport(Request $request, int $visit)
@@ -86,14 +85,12 @@ class InspectorVisitController extends Controller
             abort_if($found->report()->exists(), 409, 'This visit already has a report');
 
             $data = $request->validate([
-                'latitude' => 'required|numeric|between:-90,90',
-                'longitude' => 'required|numeric|between:-180,180',
                 'report_time' => 'required|date',
                 'qr_code' => 'required|string|max:255|unique:reports,qr_code',
             ]);
             $data['visit_id'] = $found->visit_id;
 
-            return Report::createWithLocation($data);
+            return Report::create($data);
         });
 
         return response()->json($report, 201);
