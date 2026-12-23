@@ -104,8 +104,12 @@ class ReportPhotoController extends Controller
             $visit = Visit::lockForUpdate()->findOrFail($reportPhoto->report->visit_id);
             abort_if($visit->status === 'submitted', 409, 'An approved report keeps its photos and documents');
 
-            // soft delete: the row gets deleted_at, and the file stays
-            $reportPhoto->delete();
+            // soft delete: the row gets deleted_at, and the file stays.
+            // report_id is checked again: an admin may have moved it to another report
+            $deleted = ReportPhoto::whereKey($reportPhoto->photo_id)
+                ->where('report_id', $reportPhoto->report_id)
+                ->delete();
+            abort_if($deleted === 0, 404, 'Photo not found');
         });
 
         return response()->json(null, 204);

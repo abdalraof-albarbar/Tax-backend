@@ -99,8 +99,12 @@ class ReportDocumentController extends Controller
             $visit = Visit::lockForUpdate()->findOrFail($reportDocument->report->visit_id);
             abort_if($visit->status === 'submitted', 409, 'An approved report keeps its photos and documents');
 
-            // soft delete: the row gets deleted_at, and the file stays
-            $reportDocument->delete();
+            // soft delete: the row gets deleted_at, and the file stays.
+            // report_id is checked again: an admin may have moved it to another report
+            $deleted = ReportDocument::whereKey($reportDocument->document_id)
+                ->where('report_id', $reportDocument->report_id)
+                ->delete();
+            abort_if($deleted === 0, 404, 'Document not found');
         });
 
         return response()->json(null, 204);
