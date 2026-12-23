@@ -34,6 +34,7 @@ return [
             'driver' => 'local',
             'root' => storage_path('app'),
             'throw' => false,
+            'report' => true, // a file that cannot be saved or deleted is written to the log
         ],
 
         'public' => [

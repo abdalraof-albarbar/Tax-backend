@@ -126,7 +126,7 @@ class ReportPhotoController extends Controller
         });
 
         if ($isAdmin) {
-            $this->deleteReportFile($photo->photo_url);
+            Storage::disk(self::REPORT_FILES_DISK)->delete($photo->photo_url);
         }
 
         return response()->json(null, 204);

@@ -121,7 +121,7 @@ class ReportDocumentController extends Controller
         });
 
         if ($isAdmin) {
-            $this->deleteReportFile($document->document_url);
+            Storage::disk(self::REPORT_FILES_DISK)->delete($document->document_url);
         }
 
         return response()->json(null, 204);

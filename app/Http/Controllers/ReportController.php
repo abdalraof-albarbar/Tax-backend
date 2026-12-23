@@ -7,6 +7,7 @@ use App\Models\Report;
 use App\Models\Visit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class ReportController extends Controller
 {
@@ -67,9 +68,7 @@ class ReportController extends Controller
             return $photos->concat($documents);
         });
 
-        foreach ($files as $file) {
-            $this->deleteReportFile($file);
-        }
+        Storage::disk(self::REPORT_FILES_DISK)->delete($files->all());
 
         return response()->json(null, 204);
     }
