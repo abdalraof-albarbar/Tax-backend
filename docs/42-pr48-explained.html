@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>شرح PR 48</title>
+<meta name="claude:search" content="شرح متحرك بالعربي لـ PR 48 في مشروع Laravel: المشرف يعين مفتش لزيارة مجدولة (assign). تختار حالة وتشوف الطلب يمشي من التطبيق للمسار للدالة للداتا بيس، والسطر اللي يخدم، وصف الزيارة كيف يتغير. ومعاه تجربة: اختار موظف وشوف هل يقبله الشرط.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14100e);--ink:light-dark(#14110f,#f6efe9);--soft:light-dark(#5e5650,#b9aca2);--line:light-dark(#d9d1ca,#443a34);--hot:#ff4a1c;--hott:light-dark(#b52a05,#ff8a69);--pale:light-dark(#ffece6,#3a1a10);--field:light-dark(#f6f2ee,#201a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+.band{padding:clamp(26px,4vw,52px) max(4vw,16px)}.in{max-width:1180px;margin:auto}.fld{background:var(--field)}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.25;margin:0 0 8px}h2{font-size:clamp(23px,3.4vw,31px);line-height:1.35;margin:0 0 12px}p{margin:0 0 12px;max-width:68ch}
+code,pre,.m{font-family:"IBM Plex Mono",Consolas,monospace;direction:ltr;unicode-bidi:isolate}code{font-size:.9em;overflow-wrap:anywhere}
+.sim{background:var(--hot);color:#14110f}
+.sw,.nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sw{margin-bottom:18px}.nav{margin-top:16px}
+button{font:600 16px "IBM Plex Sans Arabic",Tahoma,sans-serif;min-height:44px;padding:6px 15px;border:2px solid #14110f;border-radius:6px;background:transparent;color:#14110f;cursor:pointer}
+button[aria-pressed=true],#play{background:#14110f;color:#fff}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.road{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;margin:6px 0 18px;padding-top:34px}
+.road:before{content:"";position:absolute;top:15px;inset-inline:12.5%;border-top:4px solid #14110f}
+.road div{font-weight:600;line-height:1.4;position:relative}.road div:before{content:"";position:absolute;top:-29px;inset-inline-start:calc(50% - 10px);width:20px;height:20px;border-radius:50%;background:#14110f}
+.road small{display:block;font-weight:400;font-size:13.5px}
+#dot{position:absolute;top:0;width:34px;height:34px;margin-inline-start:-17px;border-radius:50%;background:#fff;border:4px solid #14110f;transition:inset-inline-start .7s,background .3s;z-index:1}
+#dot.bad{background:#14110f;box-shadow:0 0 0 4px #fff}
+.stage{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+#code{direction:ltr;text-align:left;background:#14110f;color:#cfc5bd;border-radius:8px;padding:14px 0;font-size:14px;line-height:1.7;position:relative;min-height:430px}
+#code div{padding:2px 16px;white-space:pre-wrap;overflow-wrap:anywhere;position:relative}#code .gap{height:14px;padding:0}#code .c{color:#a89c92}#code .on{color:#fff}
+#bar{position:absolute;inset-inline:0;background:#8a2408;transition:top .45s,height .45s}
+.side{background:var(--bg);color:var(--ink);border-radius:8px;padding:16px clamp(14px,2vw,22px)}.side h3{margin:0 0 4px;font-size:20px;line-height:1.45}
+.col{display:grid;align-content:start;gap:14px}.w{white-space:nowrap}#say{min-height:170px}
+.kv{display:grid;grid-template-columns:8.6em minmax(0,1fr);gap:10px;border-top:1px solid var(--line);padding:7px 0}.kv b{text-align:right}.kv span{text-align:left;overflow-wrap:anywhere}
+.kv.new{animation:pop 1.2s;font-weight:600;color:var(--hott)}@keyframes pop{from{background:var(--hot);color:#14110f}}
+#res{display:inline-block;margin-top:2px;padding:2px 12px;border-radius:4px;font-weight:600;background:var(--ink);color:var(--bg)}#res.bad{background:var(--pale);color:var(--hott)}#res:empty{display:none}
+.st{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;direction:rtl}.st div{padding:12px 8px;border-radius:6px;text-align:center;font-size:14.5px;border:2px solid var(--line);color:var(--soft)}
+.st .y{background:var(--hot);border-color:var(--hot);color:#14110f}.st b{display:block;font-size:13px;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;border-top:1px solid var(--line);text-align:right;vertical-align:top}thead th{border:0}tbody th{font-weight:400;color:var(--soft)}
+input{width:100%;height:44px;accent-color:var(--hot)}#nr{font-size:clamp(26px,4vw,38px);font-weight:700;line-height:1.3}#nr.bad{color:var(--hott)}
+.two pre{background:var(--bg);border-radius:6px;padding:14px;margin:0 0 10px;text-align:left;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.fld button{color:var(--ink);border-color:var(--ink)}.fld button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ck{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;border-top:1px solid var(--line);padding:9px 0}.ck b.no{color:var(--hott)}#out{font-weight:700;font-size:20px;margin-top:8px}#out.no{color:var(--hott)}
+@media(max-width:760px){.stage,.two{grid-template-columns:minmax(0,1fr)}.col{order:-1}#code{font-size:12px;min-height:0}.st{grid-template-columns:repeat(2,minmax(0,1fr))}.road{font-size:14px}#say{min-height:180px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<header class="band"><div class="in"><h1>PR 48: المشرف يعين مفتش للزيارة</h1>
+<p>الزيارة تقدر تنضاف بدون مفتش وتقعد <code>scheduled</code>. قبل الـ PR هذا ما كانش فيه طريقة تعطيها مفتش بعدها. توا <code>assign</code> تعينه، والحالة تولي <code>assigned</code>.</p></div></header>
+<main><section class="band sim"><div class="in">
+<div class="sw" id="sw"></div>
+<div class="road"><span id="dot"></span><div>التطبيق<small>React</small></div><div>المسار<small class="m">react.php</small></div><div>الدالة<small class="m">Controller</small></div><div>الداتا بيس<small class="m">visits</small></div></div>
+<div class="stage"><div id="code" class="m"></div>
+<div class="col"><div class="side"><div id="say" aria-live="polite"></div><span id="res"></span></div><div class="side" id="row"></div></div></div>
+<div class="nav"><button id="play">وقف</button><button id="prev">السابق</button><button id="next">التالي</button><span id="n"></span></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>متى ينفع التعيين؟</h2><p>من <code>scheduled</code> بس، ومرة وحدة. لو المفتش غلط: ألغي الزيارة وضيف وحدة جديدة.</p><div class="st" id="st"></div></div></section>
+
+<section class="band fld"><div class="in two"><div><h2>مين ينقبل كمفتش؟</h2><p>الزيارة تابعة للمشرف <code>S-1</code>. اختار موظف:</p>
+<div class="sw" id="em"></div><div id="cks" aria-live="polite"></div></div>
+<div><h2>شرط واحد، مكانين</h2><p>الشرط هذا كان مكتوب داخل الإنشاء. توا <code>assign</code> تحتاجه حتى هي، فطلع في دالة وحدة:</p>
+<pre>// الإنشاء: المفتش اختياري
+['nullable', 'string',
+  $this->activeInspectorOf($supervisorNo)]
+
+// التعيين: المفتش لازم
+['required', 'string',
+  $this->activeInspectorOf($visit->supervisor_no)]</pre>
+<p>في التعيين ناخذوا المشرف <b>من الزيارة</b>، مش من اللي داير الطلب. فحتى الأدمن ما يقدرش يعين مفتش تابع لمشرف ثاني.</p></div></div></section>
+
+<section class="band"><div class="in"><h2>المفتش رقم "0"</h2><p>الإنشاء كان يفحص بـ <code>empty</code>، و<code>empty("0")</code> في PHP ترجع <code>true</code>. فمفتش رقمه <code>"0"</code> كان يتسجل والحالة تقعد <code>scheduled</code>، و<code>assign</code> يقدر يبدله.</p><p>توا نفحصوا <code>null</code> بس:</p><p><code>$data['status'] = isset($data['employee_no']) ? 'assigned' : 'scheduled';</code></p><p style="margin:0">الأرقام في الصفحة هذي مثال.</p></div></section></main>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const P={
+r:["// role:supervisor,admin","Route::apiResource('visits', VisitController::class)->except('destroy');","Route::post('/visits/{visit}/assign', [VisitController::class, 'assign']);","Route::post('/visits/{visit}/cancel', [VisitController::class, 'cancel']);"],
+a:["public function assign(Request $request, int $visit)","{","    $visit = Visit::visibleTo($request->user())->findOrFail($visit);","    $data = $request->validate([\n        'employee_no' => ['required', 'string',\n            $this->activeInspectorOf($visit->supervisor_no)],\n    ], [\n        'employee_no.exists' => 'The selected employee is not an active inspector of this supervisor',\n    ]);","","    $assigned = Visit::whereKey($visit->visit_id)\n        ->where('status', 'scheduled')\n        ->update(['employee_no' => $data['employee_no'], 'status' => 'assigned']);","    abort_if($assigned === 0, 409, 'Only a scheduled visit can be assigned');","","    return response()->json($visit->refresh());","}"],
+i:["private function activeInspectorOf(string $supervisorNo): Exists","{","    $inspectorIds = User::where('role', 'inspector')\n        ->where('is_active', true)\n        ->pluck('id');","","    return Rule::exists('employees', 'employee_no')\n        ->whereIn('user_id', $inspectorIds)\n        ->where('supervisor_no', $supervisorNo);","}"]};
+const no={status:'scheduled'},ok={status:'assigned',emp:'E-101'},was={status:'assigned',emp:'E-103'},cn={status:'cancelled'},far={status:'scheduled',sup:'S-2'};
+const ask=(e,db)=>[{a:0,p:'r',l:-1,t:'المشرف S-1 يختار المفتش',d:'التطبيق يبعت <code>POST /api/react/visits/5/assign</code> ومعاه <code>{"employee_no": "'+e+'"}</code>.',db},{a:1,p:'r',l:2,t:'المسار مسموح',d:'مسار التعيين في جروب <code>supervisor,admin</code>، فالطلب يكمل لدالة <code>assign</code>.',db}];
+const see=db=>({a:2,p:'a',l:2,t:'هل الزيارة متاعه؟',d:'إيه، <code>supervisor_no</code> متاعها <code>S-1</code>، فـ <code>visibleTo</code> تلقاها.',db});
+const ids=db=>({a:3,p:'i',l:2,t:'مين المفتشين الشغالين؟',d:'ناخذوا <code>id</code> كل حساب دوره <code>inspector</code> ومازال مفعّل.',db});
+const good=db=>({a:3,p:'i',l:4,t:'E-101 تابع لـ S-1؟',d:'إيه: موجود، وحسابه من القائمة، ومشرفه <code>S-1</code>. القاعدة نجحت.',db});
+const S=[
+['التعيين ينجح',[...ask('E-101',no),see(no),ids(no),good(no),
+ {a:3,p:'a',l:5,t:'فحص وتعديل في خطوة وحدة',d:'الزيارة <code>scheduled</code>، فينكتب المفتش والحالة مع بعض. و<code>update</code> ترجع عدد الصفوف: <b>1</b>.',db:ok},
+ {a:2,p:'a',l:6,t:'$assigned = 1',d:'مش صفر، فـ <code>abort_if</code> ما توقفش شي.',db:ok},
+ {a:0,p:'a',l:8,t:'الزيارة وصلت للمفتش',d:'الرد فيه الزيارة بعد التعديل، ومن توا تطلع لـ <code>E-101</code> في تطبيق Flutter.',db:ok,r:'200 · assigned'}]],
+['مفتش مشرف ثاني',[...ask('E-205',no),see(no),ids(no),
+ {a:3,p:'i',l:4,t:'E-205 تابع لـ S-1؟',d:'لا، مشرفه <code>S-2</code>. ما فيش صف يحقق الشروط مع بعض، فالقاعدة تفشل.',db:no,x:1},
+ {a:0,p:'a',l:3,t:'يوقف قبل التعديل',d:'<code>validate</code> ترجع الرسالة متاعنا، والزيارة تقعد <code>scheduled</code> بدون مفتش.',db:no,r:'422 · The selected employee is not an active inspector of this supervisor',x:1}]],
+['زيارة مشرف ثاني',[...ask('E-101',far),
+ {a:2,p:'a',l:2,t:'هل الزيارة متاعه؟',d:'لا، صاحبها <code>S-2</code>. <code>visibleTo</code> تحصر البحث في زيارات <code>S-1</code>، فما تلقاهاش.',db:far,x:1},
+ {a:0,p:'a',l:2,t:'كأنها مش موجودة',d:'<code>findOrFail</code> ترجع <code>404</code>، والمشرف ما يعرفش حتى إنها موجودة.',db:far,r:'404',x:1}]],
+['معينة من قبل',[...ask('E-101',was),see(was),ids(was),good(was),
+ {a:3,p:'a',l:5,t:'ما فيش صف يطابق',d:'الزيارة <code>assigned</code> والمفتش متاعها <code>E-103</code>. الشرط يبي <code>scheduled</code>، فـ <code>update</code> ترجع <b>0</b>.',db:was},
+ {a:0,p:'a',l:6,t:'$assigned = 0',d:'المفتش القديم يقعد. متفقين ما فيش تبديل: ألغي الزيارة وضيف وحدة جديدة.',db:was,r:'409 · Only a scheduled visit can be assigned',x:1}]],
+['في نفس اللحظة',[...ask('E-101',no),see(no),ids(no),good(no),
+ {a:2,p:'a',l:4,t:'الأدمن سبق وألغاها!',d:'بعد ما قرينا الزيارة وقبل ما نعدلوها، الأدمن ألغاها. <code>$visit</code> عندنا مازالت فيها <code>scheduled</code> القديمة.',db:cn},
+ {a:3,p:'a',l:5,t:'الداتا بيس تفحص الحالة الجديدة',d:'الشرط داخل الـ <code>UPDATE</code>، فيشوف <code>cancelled</code>. النتيجة <b>0</b> صفوف.',db:cn},
+ {a:0,p:'a',l:6,t:'الإلغاء ما ضاعش',d:'لو كان الفحص بـ <code>if</code> قبل التعديل، كنا نرجعوا زيارة ملغية لـ <code>assigned</code>.',db:cn,r:'409 · Only a scheduled visit can be assigned',x:1}]]];
+let c=0,s=0,play=!still,T,panel='',old={};
+$('sw').innerHTML=S.map((x,i)=>'<button id="c'+i+'">'+x[0]+'</button>').join('');
+function place(){const e=document.querySelector('#code .on'),b=$('bar');b.style.top=(e?e.offsetTop:0)+'px';b.style.height=(e?e.offsetHeight:0)+'px'}
+function show(){const L=S[c][1],x=L[s];
+ if(panel!==x.p){panel=x.p;$('code').innerHTML='<span id="bar"></span>'+P[panel].map((l,i)=>l?'<div data-i="'+i+'"'+(l.startsWith('//')?' class="c"':'')+'>'+esc(l).replace(/-&gt;(\w+)/g,'<wbr><span class="w">-&gt;$1</span>')+'</div>':'<div class="gap" data-i="'+i+'"></div>').join('')}
+ document.querySelectorAll('#code div').forEach(e=>e.classList.toggle('on',+e.dataset.i===x.l));place();
+ $('say').innerHTML='<h3>'+x.t.replace(/\$assigned = \d/,m=>'<code>'+m+'</code>')+'</h3><p>'+x.d+'</p>';$('res').textContent=x.r||'';$('res').className='m'+(x.x?' bad':'');
+ const db={visit_id:'5',status:x.db.status,employee_no:x.db.emp||'null',supervisor_no:x.db.sup||'S-1'};
+ $('row').innerHTML='<b>صف الزيارة في جدول visits</b>'+Object.entries(db).map(([k,v])=>'<div class="kv'+(s&&old[k]!==v?' new':'')+'"><b class="m">'+k+'</b><span class="m">'+v+'</span></div>').join('');old=db;
+ $('dot').style.insetInlineStart=(12.5+25*x.a)+'%';$('dot').className=x.x?'bad':'';
+ S.forEach((_,i)=>$('c'+i).setAttribute('aria-pressed',i===c));$('n').textContent='خطوة '+(s+1)+' من '+L.length;$('prev').disabled=!s;$('next').disabled=s===L.length-1;
+ clearTimeout(T);if(play&&s<L.length-1)T=setTimeout(()=>{s++;show()},5500);else play=false;$('play').textContent=play?'وقف':s===L.length-1?'عاود':'شغل'}
+$('next').onclick=()=>{play=false;if(s<S[c][1].length-1)s++;show()};$('prev').onclick=()=>{play=false;if(s)s--;show()};
+$('play').onclick=()=>{if(!play&&s===S[c][1].length-1)s=0;play=!play;show()};
+S.forEach((_,i)=>$('c'+i).onclick=()=>{c=i;s=0;play=!still;show()});
+$('st').innerHTML=['scheduled','assigned','started','review_requested','not_correct','submitted','cancelled'].map((x,i)=>'<div class="'+(i<1?'y':'')+'"><b class="m">'+x.replace('_','_<wbr>')+'</b>'+(i<1?'يتعين':'409')+'</div>').join('');
+const E=[['E-101','مفتش شغال، مشرفه S-1',1,1,1,1],['E-102','مفتش حسابه موقوف',1,1,0,1],['E-205','مفتش مشرفه S-2',1,1,1,0],['E-300','موظف مش مفتش',1,0,1,1],['E-999','رقم مش موجود',0,0,0,0]];
+$('em').innerHTML=E.map((x,i)=>'<button id="e'+i+'" class="m">'+x[0]+'</button>').join('');
+const pick=k=>{const x=E[k],q=['موجود في employees','دوره inspector','حسابه شغال (is_active)','مشرفه S-1'],good=x.slice(2).every(Boolean);
+ E.forEach((_,i)=>$('e'+i).setAttribute('aria-pressed',i===k));
+ $('cks').innerHTML='<p><b>'+x[1]+'</b></p>'+q.map((w,i)=>'<div class="ck"><span>'+w+'</span><b class="'+(x[i+2]?'':'no')+'">'+(!x[2]&&i?'ما فيش صف':x[i+2]?'إيه':'لا')+'</b></div>').join('')+'<div id="out" class="'+(good?'':'no')+'">'+(good?'ينقبل: 200':'يترفض: 422')+'</div>'};
+E.forEach((_,i)=>$('e'+i).onclick=()=>pick(i));pick(0);
+const ro=new ResizeObserver(place);show();ro.observe($('code'));
+}</script></body></html>
