@@ -47,8 +47,6 @@ Route::middleware('api')->prefix('api/react')
 | POST | `/api/flutter/visits/{visit}/report` | مفتش (زيارته بس) | `storeReport` |
 | POST | `/api/flutter/visits/{visit}/report/photos` | مفتش (زيارته بس) | `addPhoto` |
 | POST | `/api/flutter/visits/{visit}/report/documents` | مفتش (زيارته بس) | `addDocument` |
-| DELETE | `/api/flutter/visits/{visit}/report/photos/{id}` | مفتش (زيارته بس) | `deletePhoto` |
-| DELETE | `/api/flutter/visits/{visit}/report/documents/{id}` | مفتش (زيارته بس) | `deleteDocument` |
 | GET | `/api/flutter/visits/{visit}/report/photos/{id}/file` | مفتش (زيارته بس) | `photoFile` (الصورة نفسها) |
 | GET | `/api/flutter/visits/{visit}/report/documents/{id}/file` | مفتش (زيارته بس) | `documentFile` (الوثيقة نفسها) |
 | GET | `/api/flutter/abdo` | أي مسجّل (تجريبي) | closure تجريبي، يرجّع `Hello, abdo!` (اتصلح، [019](../problems/019-flutter-abdo-route-500.md)) |
@@ -77,7 +75,7 @@ Route::middleware('api')->prefix('api/react')
 
 **الزيارات (`visits`) والمشرف**: الأدمن يشوف ويعدّل **كل** الزيارات. المشرف يشوف ويضيف ويعدّل ويلغي **الزيارات اللي هو صاحبها بس** (`visits.supervisor_no` = رقم موظفه)، حتى لو مازال ما تعينلهاش مفتش، وحتى لو المفتش انتقل لمشرف ثاني. زيارة مشرف ثاني: **404**. وعند الإنشاء `employee_no` لازم يكون مفتش شغال تابع له (غير كده **422**). مشرف بدون سجل موظف: **403**. نفس القاعدة على `reports` و`report-photos` و`report-documents`: المشرف يشوف تقارير (وصور ووثائق) زياراته بس (غيرها **404**). القاعدة مكتوبة مرة وحدة في `scopeVisibleTo` في الـ Models (`Visit` ثم `Report` ثم `ReportPhoto` و`ReportDocument`).
 
-**باقي الجداول**: `regions` و`activity-types` و`businesses` و`visits` و`reports` و`report-photos` و`report-documents`. الأدمن يعمل **كل شي**، والمشرف **يقرا بس** (`index` و`show`)، إلا الزيارات (تحت الجدول):
+**باقي الجداول**: `regions` و`activity-types` و`businesses` و`visits` و`reports` و`report-photos` و`report-documents`. الأدمن يعمل **كل شي**، والمشرف **يقرا بس** (`index` و`show`)، إلا مسح `report-photos` و`report-documents`، وإلا الزيارات (تحت الجدول):
 
 | Method | الرابط (مثال `regions`) | مين | الدالة |
 |---|---|---|---|
@@ -92,14 +90,14 @@ Route::middleware('api')->prefix('api/react')
 - الحذف بدل 500 (الـ FK) يرجّع **409** برسالة: منطقة فيها موظفين أو محلات (`This region still has employees or businesses`)، محل عنده زيارات (`This business still has visits`)، موظف عنده زيارات أو مرؤوسين، أو مشرف صاحب زيارات (`This employee still has visits or subordinates`). الزيارات الممسوحة (soft delete) تنحسب حتى هي.
 - اسم المنطقة فريد: تكرار الاسم في `store` أو `update` **422** (في `update` تقدر تحفظ المنطقة باسمها الحالي).
 - ما اتربطوش في `flutter.php` لأن المفتش صلاحياته محدودة: ينضاف له بس اللي يحتاجه، رابط برابط، مع `role:inspector`.
-- **صلاحيات المشرف** (2026-12-22): يقرا كل الجداول، ويضيف الزيارات ويعدلها ويلغيها، ويقبل التقرير أو يرجعه. أي إضافة أو تعديل أو مسح ثاني يرجّعله **403**.
+- **صلاحيات المشرف** (2026-12-22): يقرا كل الجداول، ويضيف الزيارات ويعدلها ويلغيها، ويقبل التقرير أو يرجعه، ويمسح صور ووثائق التقرير. أي إضافة أو تعديل أو مسح ثاني يرجّعله **403**.
 - **مسح الزيارة** (`DELETE /visits/{visit}`): للأدمن بس، والمشرف ياخذ **403**. ينفع في كل الحالات ما عدا `review_requested` و`submitted`: **409** `A visit under review or approved cannot be deleted`. ونفس الشي مسح التقرير (`DELETE /reports/{report}`): **409** `A report under review or approved cannot be deleted`.
 - **تعيين المفتش** (`POST /visits/{visit}/assign`، الـ body: `{"employee_no": "E-101"}`): المشرف صاحب الزيارة أو الأدمن. من `scheduled` بس، وترجع **200** بالزيارة وحالتها `assigned`. لازم مفتش حسابه شغال وتابع لمشرف الزيارة، غير كذا **422**. من أي حالة ثانية **409** `Only a scheduled visit can be assigned`: المفتش يتعين مرة وحدة.
 - **إلغاء الزيارة** (`POST /visits/{visit}/cancel`، بدون body): المشرف صاحب الزيارة أو الأدمن. من `scheduled` أو `assigned` أو `started`، وترجع **200** بالزيارة وحالتها `cancelled`. من أي حالة ثانية **409** `This visit can no longer be cancelled`. الزيارة تقعد في القائمة، والمحل يولي يقبل زيارة جديدة.
 - **قبول التقرير** (`POST /visits/{visit}/approve`، بدون body): المشرف صاحب الزيارة أو الأدمن. من `review_requested` بس، وتولي `submitted`، وهذي النهاية. من حالة ثانية **409**.
 - **إرجاع التقرير** (`POST /visits/{visit}/reject`، الـ body: `{"reason": "الصورة مش واضحة"}`): من `review_requested` بس، وتولي `not_correct`. السبب لازم، لحد 1000 حرف (**422**)، ويتسجل في `rejection_reason` ويشوفه المفتش.
 - **التقرير ما عندهش `status`** (2026-12-23): حالة الزيارة تكفي، لأن كل زيارة عندها تقرير واحد. و`PATCH /reports/{report}` تشال (**405**).
-- **الصور والوثائق المحذوفة**: المسح soft delete (`deleted_at`) والملف يقعد. المشرف والمفتش ما يشوفوهاش (**404**)، والأدمن يشوفها في القائمة و`show` و`file`، و`deleted_at` فيه تاريخ المسح.
+- **مسح الصور والوثائق** (`DELETE /report-photos/{id}` و`DELETE /report-documents/{id}`): المشرف (زيارته بس، غيرها **404**) والأدمن. المفتش ما عنداش رابط مسح. الرد **204**، ولو الزيارة `submitted`: **409** `An approved report keeps its photos and documents`. لو الأدمن نقلها لتقرير ثاني (`report_id`) في نفس لحظة المسح، ما تنمسحش: **404**. المسح soft delete (`deleted_at`) والملف يقعد. بعده المشرف والمفتش ما يشوفوهاش (**404**)، والأدمن يشوفها في القائمة و`show` و`file`، و`deleted_at` فيه تاريخ المسح.
 - الصور والوثائق نفسها: `GET /api/react/report-photos/{id}/file` و`GET /api/react/report-documents/{id}/file`، بنفس `visibleTo` متاع `show` (صورة مفتش مشرف ثاني **404**). ما فيش رابط `/storage/...` عام ([021](../problems/021-report-files-public.md)).
 
 باقي routes مش جزء من الـ API: `GET /` (صفحة welcome)، و`GET /api` فاضي في `routes/api.php` (تقدر تمسحه).
@@ -135,8 +133,8 @@ foreach (['user', 'region', 'visit', 'report', 'report_photo',
 - `PATCH /visits/{visit}` **تشال** (2026-12-22): كان يكتب `مجدولة` و`مكتملة`، والـ `ENUM` الجديد ما يقبلهمش. المفتش يغيّر الحالة بـ `start` و`request-review` و`resume`.
 - `POST /visits/{visit}/report/photos` (multipart، الحقل `photo`: jpg أو jpeg أو png، حتى 5MB) و`/documents` (الحقل `document`: pdf أو jpg أو jpeg أو png، حتى 5MB). الرد **201** والمسار يتحفظ في `photo_url` أو `document_url`. الزيارة لازم تكون `started`، غير كذا **409** والملف ما يتخزنش.
 - الحالة تتفحص **وقت الحفظ**: صف الزيارة يتقفل (`lockForUpdate`) لين يكمل الحفظ، فلو المشرف يلغي في نفس اللحظة يستنى.
-- `DELETE /visits/{visit}/report/photos/{photo_id}` (أو `/documents/{document_id}`): الرد **204**، والزيارة لازم تكون `started`. soft delete: تتخبى على المفتش والمشرف، وملفها يقعد.
-- `POST /visits/{visit}/request-review` (بدون body): من `started` لـ `review_requested`. لازم فيه تقرير: **409** `This visit has no report yet`. بعدها ما يقدرش يزيد ولا يمسح، والمشرف ما يقدرش يلغي.
+- المفتش يزيد صور ووثائق بس، وما يمسحش: المسح للمشرف والأدمن من `/api/react`.
+- `POST /visits/{visit}/request-review` (بدون body): من `started` لـ `review_requested`. لازم فيه تقرير: **409** `This visit has no report yet`. بعدها ما يقدرش يزيد، والمشرف ما يقدرش يلغي.
 - `POST /visits/{visit}/resume` (بدون body): من `not_correct` لـ `started`، باش يصلح التقرير ويطلب المراجعة من جديد. السبب يقعد في `rejection_reason`.
 - `photo_url` و`document_url` مسار داخلي على السيرفر، **مش رابط**. الملف نفسه ينفتح بـ `GET /visits/{visit}/report/photos/{photo_id}/file` (أو `/documents/{document_id}/file`) مع نفس الـ `Authorization: Bearer`. صورة أو وثيقة مش من تقرير الزيارة هذي: **404** ([021](../problems/021-report-files-public.md)).
 

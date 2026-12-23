@@ -55,22 +55,6 @@ class InspectorReportController extends Controller
         return response()->json($document, 201);
     }
 
-    // Soft delete: it is hidden from the inspector and the supervisor, and the file stays
-    public function deletePhoto(Request $request, int $visit, int $reportPhoto)
-    {
-        $report = $this->reportForVisit($request, $visit);
-
-        DB::transaction(function () use ($report, $reportPhoto) {
-            // the visit stays locked until the end, so a cancel at the same moment waits
-            $visit = Visit::lockForUpdate()->findOrFail($report->visit_id);
-            abort_if($visit->status !== 'started', 409, 'This visit is not started');
-
-            $report->photos()->findOrFail($reportPhoto)->delete();
-        });
-
-        return response()->json(null, 204);
-    }
-
     // GET /visits/{visit}/report/photos/{photo}/file: only a photo of this
     // inspector's own visit; any other id is 404.
     public function photoFile(Request $request, int $visit, int $reportPhoto)
@@ -78,22 +62,6 @@ class InspectorReportController extends Controller
         $photo = $this->reportForVisit($request, $visit)->photos()->findOrFail($reportPhoto);
 
         return $this->reportFileResponse($photo->photo_url);
-    }
-
-    // Soft delete: it is hidden from the inspector and the supervisor, and the file stays
-    public function deleteDocument(Request $request, int $visit, int $reportDocument)
-    {
-        $report = $this->reportForVisit($request, $visit);
-
-        DB::transaction(function () use ($report, $reportDocument) {
-            // the visit stays locked until the end, so a cancel at the same moment waits
-            $visit = Visit::lockForUpdate()->findOrFail($report->visit_id);
-            abort_if($visit->status !== 'started', 409, 'This visit is not started');
-
-            $report->documents()->findOrFail($reportDocument)->delete();
-        });
-
-        return response()->json(null, 204);
     }
 
     public function documentFile(Request $request, int $visit, int $reportDocument)
