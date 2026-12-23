@@ -7,7 +7,6 @@ use App\Models\Visit;
 use Closure;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\ValidationException;
@@ -64,20 +63,18 @@ class VisitController extends Controller
      */
     public function update(Request $request, int $visit)
     {
-        $updated = DB::transaction(function () use ($request, $visit) {
-            // the visit stays locked until the end, so a start at the same moment waits
-            $found = Visit::visibleTo($request->user())->lockForUpdate()->findOrFail($visit);
-            abort_unless(in_array($found->status, ['scheduled', 'assigned'], true), 409, 'This visit can no longer be edited');
+        $visit = Visit::visibleTo($request->user())->findOrFail($visit);
+        $data = $request->validate($this->rules(null, $visit), [
+            'tax_number.unique' => self::OPEN_VISIT_MESSAGE,
+        ]);
 
-            $data = $request->validate($this->rules(null, $found), [
-                'tax_number.unique' => self::OPEN_VISIT_MESSAGE,
-            ]);
-            $this->saveVisit(fn () => $found->update($data));
+        // the status is checked inside the UPDATE, so a visit started at the same moment is not edited
+        $updated = $this->saveVisit(fn () => Visit::whereKey($visit->visit_id)
+            ->whereIn('status', ['scheduled', 'assigned'])
+            ->update($data));
+        abort_if($updated === 0, 409, 'This visit can no longer be edited');
 
-            return $found;
-        });
-
-        return response()->json($updated);
+        return response()->json($visit->refresh());
     }
 
     /**
