@@ -71,6 +71,7 @@ class VisitController extends Controller
             abort_unless(in_array($found->status, ['scheduled', 'assigned'], true), 409, 'This visit can no longer be edited');
 
             $data = $request->validate($this->rules(null, $found), [
+                'tax_number.exists' => 'The selected business does not exist or is closed',
                 'tax_number.unique' => self::OPEN_VISIT_MESSAGE,
             ]);
             $this->saveVisit(fn () => $found->update($data));
