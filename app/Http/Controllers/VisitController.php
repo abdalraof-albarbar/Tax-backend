@@ -33,6 +33,7 @@ class VisitController extends Controller
         $supervisorNo = $this->supervisorNo($request);
         $data = $request->validate($this->rules($supervisorNo), [
             'employee_no.exists' => 'The selected employee is not an active inspector of this supervisor',
+            'tax_number.exists' => 'The selected business does not exist or is closed',
             'tax_number.unique' => self::OPEN_VISIT_MESSAGE,
         ]);
         $data['supervisor_no'] = $supervisorNo;
@@ -65,6 +66,7 @@ class VisitController extends Controller
     {
         $visit = Visit::visibleTo($request->user())->findOrFail($visit);
         $data = $request->validate($this->rules(null, $visit), [
+            'tax_number.exists' => 'The selected business does not exist or is closed',
             'tax_number.unique' => self::OPEN_VISIT_MESSAGE,
         ]);
 
@@ -211,6 +213,18 @@ class VisitController extends Controller
             ->where('supervisor_no', $supervisorNo);
     }
 
+    // A closed business gets no new visit. A visit it already has can still be edited
+    private function openBusiness(?Visit $visit): Exists
+    {
+        return Rule::exists('businesses', 'tax_number')->where(function ($query) use ($visit) {
+            $query->where('is_active', true);
+
+            if ($visit) {
+                $query->orWhere('tax_number', $visit->tax_number);
+            }
+        });
+    }
+
     private function rules(?string $supervisorNo, ?Visit $visit = null): array
     {
         $taxNumber = Rule::unique('visits', 'tax_number')
@@ -229,7 +243,7 @@ class VisitController extends Controller
                 $visit ? 'sometimes' : 'required',
                 'required',
                 'string',
-                'exists:businesses,tax_number',
+                $this->openBusiness($visit),
                 $taxNumber,
             ],
             // Set by the server, never sent. "missing" also rejects null

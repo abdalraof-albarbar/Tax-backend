@@ -7,3 +7,4 @@ storage/framework/*
 storage/app/public/*
 storage/app/report_photos
 storage/app/report_documents
+storage/app/employee_photos

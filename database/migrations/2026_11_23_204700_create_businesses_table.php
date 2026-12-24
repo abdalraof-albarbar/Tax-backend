@@ -15,7 +15,7 @@ return new class extends Migration
             $table->string('tax_number')->primary();
             $table->string('name');
             $table->string('activity_type');
-            $table->string('status');
+            $table->boolean('is_active')->default(true);
             $table->foreignId('region_id')->constrained('regions', 'region_id');
             $table->timestamps();
         });

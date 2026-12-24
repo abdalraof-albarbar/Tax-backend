@@ -72,6 +72,10 @@ Route::middleware('api')->prefix('api/react')
 | POST | `/api/react/employees` | أدمن | `store` |
 | PUT/PATCH | `/api/react/employees/{employee}` | أدمن | `update` |
 | DELETE | `/api/react/employees/{employee}` | أدمن | `destroy` |
+| POST | `/api/react/employees/{employee}/photo` | أدمن | `EmployeePhotoController::store` |
+| GET | `/api/react/employees/{employee}/photo` | مشرف، أدمن | `EmployeePhotoController::show` |
+
+**صورة الموظف**: `POST` بـ multipart، الحقل `photo` (jpg أو jpeg أو png، حتى 5MB). يرجّع الموظف (**200**)، ولو عنده صورة قديمة تتبدل وينمسح ملفها. `GET` يرجّع الصورة نفسها، بنفس صلاحيات `show`: مفتش مشرف ثاني **404**، وموظف بدون صورة **404**. `photo_url` مسار داخلي، **مش رابط**، وما ينقبلش كنص في `store` و`update` (لو انبعت يتجاهله السيرفر). مسح الموظف يمسح صورته.
 
 **الزيارات (`visits`) والمشرف**: الأدمن يشوف ويعدّل **كل** الزيارات. المشرف يشوف ويضيف ويعدّل ويلغي **الزيارات اللي هو صاحبها بس** (`visits.supervisor_no` = رقم موظفه)، حتى لو مازال ما تعينلهاش مفتش، وحتى لو المفتش انتقل لمشرف ثاني. زيارة مشرف ثاني: **404**. وعند الإنشاء `employee_no` لازم يكون مفتش شغال تابع له (غير كده **422**). مشرف بدون سجل موظف: **403**. نفس القاعدة على `reports` و`report-photos` و`report-documents`: المشرف يشوف تقارير (وصور ووثائق) زياراته بس (غيرها **404**). القاعدة مكتوبة مرة وحدة في `scopeVisibleTo` في الـ Models (`Visit` ثم `Report` ثم `ReportPhoto` و`ReportDocument`).
 
@@ -319,3 +323,5 @@ php artisan route:list -v
 
 
 **أنواع النشاط (`activity-types`)**: جدول مستقل، الاسم `unique` (**422** لو مكرر). حذف نوع مستعمل في بيزنس يرجّع **409** `This activity type still has businesses`. البيزنس توا يستقبل `activity_type_id` (رقم) بدل `activity_type` (نص)، والرد فيه `activity_type` (الاسم) في `index` و`show`. القائمة من `GET /api/react/activity-types`.
+
+**حالة المحل (`businesses.is_active`)**: `true` أو `false`، ولو ما انبعتش في الإضافة يكون `true`. عوّض `status` اللي كان نص حر. محل مسكر (`false`) ما تنضافش له زيارة جديدة، وما تتحولش له زيارة ثانية: **422**.

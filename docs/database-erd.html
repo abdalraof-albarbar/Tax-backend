@@ -59,7 +59,7 @@ const D={
  activity_types:{x:600,y:20,c:[['activity_type_id','bigint','PK'],['name','varchar','UQ'],TS]},
  employees:{x:40,y:330,c:[['employee_no','varchar','PK'],['supervisor_no?','varchar','FK'],['title','varchar'],['photo_url?','varchar'],['user_id','bigint','FK'],['region_id','bigint','FK'],TS]},
  visits:{x:320,y:330,c:[['visit_id','bigint','PK'],['visit_date','date'],['status','varchar','','chg','enum (7)'],['risk_level?','varchar'],['notes?','varchar','','add'],['tax_number','varchar','FK'],['employee_no','varchar','FK','chg','varchar','employee_no?'],['supervisor_no','varchar','FK','add'],['start_location?','geography','','add'],['started_at?','timestamp','','add'],['rejection_reason?','text','','add'],['deleted_at?','timestamp','','add'],TS]},
- businesses:{x:600,y:330,c:[['tax_number','varchar','PK'],['name','varchar'],['status','varchar'],['region_id','bigint','FK'],['activity_type_id','bigint','FK'],['location','geography','','add'],TS]},
+ businesses:{x:600,y:330,c:[['tax_number','varchar','PK'],['name','varchar'],['is_active','boolean'],['region_id','bigint','FK'],['activity_type_id','bigint','FK'],['location','geography','','add'],TS]},
  report_photos:{x:40,y:700,c:[['photo_id','bigint','PK'],['photo_url','varchar'],['report_id','bigint','FK'],['deleted_at?','timestamp','','add'],TS]},
  reports:{x:320,y:700,c:[['report_id','bigint','PK'],['location','geography','','del'],['report_time','timestamp'],['qr_code','varchar','UQ'],['status','varchar','','del'],['visit_id','bigint','FK'],TS]},
  report_documents:{x:600,y:700,c:[['document_id','bigint','PK'],['document_url','varchar'],['report_id','bigint','FK'],['deleted_at?','timestamp','','add'],TS]},

@@ -3,6 +3,7 @@
 use App\Http\Controllers\ActivityTypeController;
 use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\EmployeePhotoController;
 use App\Http\Controllers\RegionController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReportDocumentController;
@@ -21,6 +22,7 @@ Route::middleware(['auth:sanctum', 'role:supervisor,admin'])->group(function () 
 
     // الموظفين: المشرف يشوف بس، والتعديل للأدمن (تحت)
     Route::apiResource('employees', EmployeeController::class)->only(['index', 'show']);
+    Route::get('/employees/{employee}/photo', [EmployeePhotoController::class, 'show']);
 
     // باقي الجداول: المشرف يقرا بس، والإضافة والتعديل والمسح للأدمن (تحت)
     // إلا صور ووثائق التقرير: المشرف يمسحها (soft delete)، والمفتش لا
@@ -50,6 +52,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::apiResource('users', UserController::class)->only(['update', 'destroy']);
 
     Route::apiResource('employees', EmployeeController::class)->only(['store', 'update', 'destroy']);
+    Route::post('/employees/{employee}/photo', [EmployeePhotoController::class, 'store']);
     Route::apiResource('regions', RegionController::class)->only(['store', 'update', 'destroy']);
     Route::apiResource('activity-types', ActivityTypeController::class)->only(['store', 'update', 'destroy']);
     Route::apiResource('businesses', BusinessController::class)->only(['store', 'update', 'destroy']);
