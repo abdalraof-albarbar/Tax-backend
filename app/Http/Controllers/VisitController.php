@@ -66,6 +66,7 @@ class VisitController extends Controller
     {
         $visit = Visit::visibleTo($request->user())->findOrFail($visit);
         $data = $request->validate($this->rules(null, $visit), [
+            'tax_number.exists' => 'The selected business does not exist or is closed',
             'tax_number.unique' => self::OPEN_VISIT_MESSAGE,
         ]);
 
