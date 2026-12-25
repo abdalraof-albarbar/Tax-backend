@@ -12,7 +12,7 @@ class BusinessController extends Controller
      */
     public function index()
     {
-          $query = Business::with('activityType');
+          $query = Business::withLocation()->with('activityType');
      $businesses = $query->orderBy('tax_number')->paginate(20);
         return response()->json($businesses);
     }
@@ -27,20 +27,24 @@ class BusinessController extends Controller
             'name' => 'required|string|max:255',
             'activity_type_id' => 'required|exists:activity_types,activity_type_id',
             'is_active' => 'sometimes|required|boolean',
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
             'region_id' => 'required|exists:regions,region_id',
         ]);
+        // PostGIS reads this text as a point: longitude first, then latitude
+        $data['location'] = "SRID=4326;POINT({$data['longitude']} {$data['latitude']})";
         $business = Business::create($data);
 
-        // refresh reads is_active when the database filled it with its default
-        return response()->json($business->refresh(), 201);
+        // read it again: is_active may come from the database default, and the location as two numbers
+        return response()->json(Business::withLocation()->findOrFail($business->tax_number), 201);
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Business $business)
+    public function show(string $business)
     {
-        return response()->json($business->load('activityType'));
+        return response()->json(Business::withLocation()->with('activityType')->findOrFail($business));
     }
 
     /**
@@ -52,10 +56,16 @@ class BusinessController extends Controller
             'name' => 'sometimes|required|string|max:255',
             'activity_type_id' => 'sometimes|required|exists:activity_types,activity_type_id',
             'is_active' => 'sometimes|required|boolean',
+            // both or none: half a point is not a location
+            'latitude' => 'required_with:longitude|numeric|between:-90,90',
+            'longitude' => 'required_with:latitude|numeric|between:-180,180',
             'region_id' => 'sometimes|required|exists:regions,region_id',
         ]);
+        if (isset($data['latitude'])) {
+            $data['location'] = "SRID=4326;POINT({$data['longitude']} {$data['latitude']})";
+        }
         $business->update($data);
-        return response()->json($business);
+        return response()->json(Business::withLocation()->findOrFail($business->tax_number));
     }
 
     /**

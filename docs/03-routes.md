@@ -126,6 +126,7 @@ foreach (['user', 'region', 'visit', 'report', 'report_photo',
 - القائمة 20 في الصفحة، الأحدث أولاً، ومع كل زيارة المحل و`report` (رقمه) أو `null`.
 - `POST /visits/{visit}/start` يبدأ الزيارة: الـ body فيه `latitude` (بين -90 و90) و`longitude` (بين -180 و180). من `assigned` بس، والحالة تولي `started`، ويتسجل `start_location` و`started_at`. الرد **200** بالزيارة.
   - زيارة مفتش ثاني **404**؛ أرقام غلط أو ناقصة **422**؛ قبل يوم الزيارة **409** `This visit cannot be started before its date` (اليوم بتوقيت ليبيا، لأن السيرفر على UTC)؛ من أي حالة ثانية **409** `Only an assigned visit can be started`.
+  - المفتش لازم يكون على **50 متر أو أقل** من موقع المحل: أبعد من هكي **422** `You must be within 50 meters of the business to start the visit`، والزيارة تقعد `assigned`. المسافة تحسبها الداتا بيس (`ST_DWithin`).
 - مكان بداية الزيارة ما يرجعش لتطبيق المفتش. المشرف يشوفه في `react`، وقبل البداية يكون `null`.
 - `/visits/{visit}/report` يرجّع التقرير كامل (الصور والوثائق). التطبيق **ما يحتاجش** رقم التقرير: رقم الزيارة يكفي لأن كل زيارة عندها تقرير واحد بالكثير.
 - زيارة بدون تقرير: **404** `This visit has no report yet`.
@@ -323,5 +324,7 @@ php artisan route:list -v
 
 
 **أنواع النشاط (`activity-types`)**: جدول مستقل، الاسم `unique` (**422** لو مكرر). حذف نوع مستعمل في بيزنس يرجّع **409** `This activity type still has businesses`. البيزنس توا يستقبل `activity_type_id` (رقم) بدل `activity_type` (نص)، والرد فيه `activity_type` (الاسم) في `index` و`show`. القائمة من `GET /api/react/activity-types`.
+
+**موقع المحل (`businesses.location`)**: `latitude` و`longitude` لازم الاثنين في الإضافة (**422** لو ناقص). في التعديل اختياري، بس الاثنين مع بعض. الرد في `/api/react/businesses` فيه `latitude` و`longitude`. تطبيق المفتش ما يوصلهش الموقع.
 
 **حالة المحل (`businesses.is_active`)**: `true` أو `false`، ولو ما انبعتش في الإضافة يكون `true`. عوّض `status` اللي كان نص حر. محل مسكر (`false`) ما تنضافش له زيارة جديدة، وما تتحولش له زيارة ثانية: **422**.

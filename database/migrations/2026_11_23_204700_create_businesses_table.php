@@ -16,6 +16,8 @@ return new class extends Migration
             $table->string('name');
             $table->string('activity_type');
             $table->boolean('is_active')->default(true);
+            // the inspector must be within 50 meters of this point to start a visit
+            $table->geography('location', subtype: 'point', srid: 4326);
             $table->foreignId('region_id')->constrained('regions', 'region_id');
             $table->timestamps();
         });
