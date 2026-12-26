@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ServesReportFiles;
 use App\Models\Report;
 use App\Models\Visit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class ReportController extends Controller
 {
+    use ServesReportFiles;
+
     /**
      * Display a listing of the resource.
      */
@@ -50,13 +54,23 @@ class ReportController extends Controller
     {
         $report = Report::visibleTo($request->user())->findOrFail($report);
 
-        DB::transaction(function () use ($report) {
+        $files = DB::transaction(function () use ($report) {
             // the visit stays locked until the end, so a review at the same moment waits
             $visit = Visit::lockForUpdate()->findOrFail($report->visit_id);
             abort_if(in_array($visit->status, ['review_requested', 'submitted'], true), 409, 'A report under review or approved cannot be deleted');
 
+            // the database deletes the photo and document rows with the report,
+            // so their file paths are read first, also of the soft deleted ones.
+            // The locks stop an admin from adding a file, or moving one, until the end
+            Report::lockForUpdate()->findOrFail($report->report_id);
+            $photos = $report->photos()->withTrashed()->lockForUpdate()->pluck('photo_url');
+            $documents = $report->documents()->withTrashed()->lockForUpdate()->pluck('document_url');
             $report->delete();
+
+            return $photos->concat($documents);
         });
+
+        Storage::disk(self::REPORT_FILES_DISK)->delete($files->all());
 
         return response()->json(null, 204);
     }

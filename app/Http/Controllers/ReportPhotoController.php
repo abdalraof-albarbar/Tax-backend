@@ -79,17 +79,30 @@ class ReportPhotoController extends Controller
             abort_unless(Report::visibleTo($request->user())->whereKey($data['report_id'])->exists(), 404, 'Report not found');
         }
 
-        if ($request->hasFile('photo')) {
-            // حذف الملف القديم إذا كان موجودًا
-            if ($reportPhoto->photo_url) {
-                Storage::disk(self::REPORT_FILES_DISK)->delete($reportPhoto->photo_url);
-            }
-            $data['photo_url'] = $request->file('photo')->store('report_photos', self::REPORT_FILES_DISK);
-        }
-        unset($data['photo']);
+        $oldFile = null;
+        $photo = DB::transaction(function () use ($request, $reportPhoto, $data, &$oldFile) {
+            // locked until the end, so a delete at the same moment waits
+            $photo = ReportPhoto::lockForUpdate()->find($reportPhoto->photo_id);
+            abort_if($photo === null, 404, 'Photo not found');
 
-        $reportPhoto->update($data);
-        return response()->json($reportPhoto);
+            if ($request->hasFile('photo')) {
+                $oldFile = $photo->photo_url;
+                $data['photo_url'] = $request->file('photo')->store('report_photos', self::REPORT_FILES_DISK);
+                abort_if($data['photo_url'] === false, 500, 'The file could not be saved');
+            }
+            unset($data['photo']);
+
+            $photo->update($data);
+
+            return $photo;
+        });
+
+        // only after the new file is saved, so a failure never loses the old one
+        if ($oldFile) {
+            Storage::disk(self::REPORT_FILES_DISK)->delete($oldFile);
+        }
+
+        return response()->json($photo);
     }
 
     /**
@@ -97,20 +110,37 @@ class ReportPhotoController extends Controller
      */
     public function destroy(Request $request, int $reportPhoto)
     {
-        $reportPhoto = ReportPhoto::visibleTo($request->user())->findOrFail($reportPhoto);
+        $isAdmin = $request->user()->role === 'admin';
+        $reportPhoto = ReportPhoto::visibleTo($request->user())
+            ->withTrashed($isAdmin)
+            ->findOrFail($reportPhoto);
 
-        DB::transaction(function () use ($reportPhoto) {
+        $photo = DB::transaction(function () use ($reportPhoto, $isAdmin) {
             // the visit stays locked until the end, so an approve at the same moment waits
             $visit = Visit::lockForUpdate()->findOrFail($reportPhoto->report->visit_id);
-            abort_if($visit->status === 'submitted', 409, 'An approved report keeps its photos and documents');
 
-            // soft delete: the row gets deleted_at, and the file stays.
-            // report_id is checked again: an admin may have moved it to another report
-            $deleted = ReportPhoto::whereKey($reportPhoto->photo_id)
+            // read it again with a lock: an admin may have moved it to another report
+            $photo = ReportPhoto::withTrashed($isAdmin)
                 ->where('report_id', $reportPhoto->report_id)
-                ->delete();
-            abort_if($deleted === 0, 404, 'Photo not found');
+                ->lockForUpdate()
+                ->find($reportPhoto->photo_id);
+            abort_if($photo === null, 404, 'Photo not found');
+
+            // one that is already soft deleted is not part of the approved report
+            abort_if($visit->status === 'submitted' && ! $photo->trashed(), 409, 'An approved report keeps its photos and documents');
+
+            if ($isAdmin) {
+                $photo->forceDelete(); // for good, also when it was soft deleted before
+            } else {
+                $photo->delete(); // soft delete: the row gets deleted_at, and the file stays
+            }
+
+            return $photo;
         });
+
+        if ($isAdmin) {
+            Storage::disk(self::REPORT_FILES_DISK)->delete($photo->photo_url);
+        }
 
         return response()->json(null, 204);
     }

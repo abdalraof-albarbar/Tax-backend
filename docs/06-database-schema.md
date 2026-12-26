@@ -27,8 +27,8 @@ employee_no | supervisor_no | user_id
 | businesses | `tax_number` (نص) | name, is_active (boolean، الافتراضي `true`), location (geography، لازم) | region_id → regions، activity_type_id → activity_types |
 | visits | `visit_id` | visit_date, status (ENUM `visit_status`), risk_level?, notes?, start_location? (geography), started_at?, rejection_reason?, deleted_at? | tax_number → businesses، employee_no? → employees (المفتش)، supervisor_no → employees (المشرف) |
 | reports | `report_id` | report_time, qr_code (unique) | visit_id → visits (unique) |
-| report_photos | `photo_id` | photo_url, deleted_at (soft delete) | report_id → reports (cascade) |
-| report_documents | `document_id` | document_url, deleted_at (soft delete) | report_id → reports (cascade) |
+| report_photos | `photo_id` | photo_url, deleted_at (soft delete من المشرف، ومسح الأدمن نهائي) | report_id → reports (cascade) |
+| report_documents | `document_id` | document_url, deleted_at (soft delete من المشرف، ومسح الأدمن نهائي) | report_id → reports (cascade) |
 
 `?` = nullable.
 

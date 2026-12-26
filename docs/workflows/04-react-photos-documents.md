@@ -84,13 +84,21 @@ sequenceDiagram
             R-->>App: 404 Report not found
         end
     end
+    Ctl->>DB: lock the photo row
+    alt deleted at the same moment
+        DB-->>App: 404 Photo not found
+    end
     opt a new file was sent
-        Ctl->>Disk: delete the old file, store the new one
+        Ctl->>Disk: store the new file
     end
     Ctl->>DB: update
+    opt a new file was sent
+        Ctl->>Disk: delete the old file
+    end
     Ctl-->>App: 200 photo
 ```
 
+- الملف القديم ينمسح **آخر شي**، بعد ما الجديد يتخزن والصف ينحفظ. فلو التخزين فشل، القديم يقعد.
 - فحصين: الصورة نفسها لازم تكون تبعك، **و**لو بتنقلها لتقرير ثاني لازم هذاك كمان يكون تبعك. بدون الثاني، المشرف يقدر يحط صورة في تقرير مشرف ثاني.
 
 ## فتح الملف نفسه: `GET /api/react/report-photos/{id}/file`
