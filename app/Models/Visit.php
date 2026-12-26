@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -42,6 +43,12 @@ class Visit extends Model
     public function report(): HasOne
     {
         return $this->hasOne(Report::class, 'visit_id', 'visit_id');
+    }
+
+    // this visit's questions and answers, in the order they are shown
+    public function questions(): HasMany
+    {
+        return $this->hasMany(VisitQuestion::class, 'visit_id', 'visit_id')->orderBy('position');
     }
 
     /**
