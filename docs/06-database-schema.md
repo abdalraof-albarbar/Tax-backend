@@ -29,15 +29,26 @@ employee_no | supervisor_no | user_id
 | reports | `report_id` | report_time, qr_code (unique) | visit_id → visits (unique) |
 | report_photos | `photo_id` | photo_url, deleted_at (soft delete من المشرف، ومسح الأدمن نهائي) | report_id → reports (cascade) |
 | report_documents | `document_id` | document_url, deleted_at (soft delete من المشرف، ومسح الأدمن نهائي) | report_id → reports (cascade) |
+| questions | `question_id` | text, type (ENUM `question_type`), options? (jsonb), is_required (الافتراضي `false`), position, is_active (الافتراضي `true`) | activity_type_id → activity_types |
+| visit_questions | `visit_question_id` | text, type, options?, is_required, position, answer?, answered_at? | visit_id → visits، question_id? → questions |
 
 `?` = nullable.
 
 **زيارة مفتوحة وحدة لكل محل:** الـ index `visits_one_open_per_business` يمنع زيارتين مفتوحين لنفس `tax_number`. "مفتوحة" يعني مش `submitted` ولا `cancelled` ولا ممسوحة. الكود يتأكد قبل، والـ index يحمي لو جوا طلبين في نفس اللحظة. الشرح في [38-unique-index.md](38-unique-index.md).
 
+## أسئلة الزيارة
+- `questions` هو **القالب**: أسئلة كل نوع نشاط. السؤال يتوقف بـ `is_active = false` وما ينمسحش.
+- `visit_questions` فيه **نسخة** من الأسئلة لكل زيارة، ومعاها جواب المفتش. النسخ يخلي الزيارة القديمة بنصها لو القالب تبدل بعدها.
+- `question_type`: `yes_no` أو `text` أو `number` أو `choice`. و`options` لنوع `choice` بس، مثلاً `["جيد", "سيئ"]`.
+- `question_id` فاضي معناها المشرف كتب السؤال للزيارة هاذي بس.
+- `unique (visit_id, question_id)`: سؤال القالب ما يتنسخش مرتين لنفس الزيارة. والأسئلة اللي `question_id` متاعها فاضي ما يمنعهاش.
+- الجداول بس موجودة توا. روابط الـ API والنسخ التلقائي يجوا في PR ثاني.
+
 ## ترتيب الملفات
 ```
 users (2014) → regions (2026_11_12) → employees (2026_11_22) → businesses
-→ visits → reports → report_photos → report_documents
+→ visits → reports → report_photos → report_documents → activity_types (2026_12_14)
+→ questions → visit_questions (2026_12_26)
 ```
 
 ## أسماء الأعمدة: كلها حروف صغيرة

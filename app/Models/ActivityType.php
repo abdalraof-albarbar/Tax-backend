@@ -14,4 +14,10 @@ class ActivityType extends Model
     {
         return $this->hasMany(Business::class, 'activity_type_id', 'activity_type_id');
     }
+
+    // the template questions, in the order they are shown
+    public function questions(): HasMany
+    {
+        return $this->hasMany(Question::class, 'activity_type_id', 'activity_type_id')->orderBy('position');
+    }
 }
