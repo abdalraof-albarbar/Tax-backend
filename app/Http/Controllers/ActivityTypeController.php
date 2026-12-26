@@ -43,6 +43,7 @@ class ActivityTypeController extends Controller
     public function destroy(ActivityType $activityType)
     {
         abort_if($activityType->businesses()->exists(), 409, 'This activity type still has businesses');
+        abort_if($activityType->questions()->exists(), 409, 'This activity type still has questions');
 
         $activityType->delete();
 
