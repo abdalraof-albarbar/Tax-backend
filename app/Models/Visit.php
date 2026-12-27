@@ -51,6 +51,38 @@ class Visit extends Model
         return $this->hasMany(VisitQuestion::class, 'visit_id', 'visit_id')->orderBy('position');
     }
 
+    // Gives the visit its own copy of the questions of the business's activity type
+    public function copyTemplateQuestions(): void
+    {
+        $questions = Question::where('activity_type_id', $this->business()->value('activity_type_id'))
+            ->where('is_active', true)
+            ->get();
+
+        $copies = [];
+        foreach ($questions as $question) {
+            $copies[] = [
+                'visit_id' => $this->visit_id,
+                'question_id' => $question->question_id,
+                'text' => $question->text,
+                'type' => $question->type,
+                'options' => $question->getRawOriginal('options'), // already JSON text, as the column needs
+                'is_required' => $question->is_required,
+                'position' => $question->position,
+                'created_at' => now(), // insert() does not fill the timestamps
+                'updated_at' => now(),
+            ];
+        }
+
+        VisitQuestion::insert($copies); // one query for all of them
+    }
+
+    // For a business of another activity type. The questions the supervisor wrote stay
+    public function replaceTemplateQuestions(): void
+    {
+        $this->questions()->whereNotNull('question_id')->delete();
+        $this->copyTemplateQuestions();
+    }
+
     /**
      * Admin sees every visit. A supervisor sees visits he owns (visits.supervisor_no),
      * before an inspector is assigned and after an inspector moves to another supervisor.

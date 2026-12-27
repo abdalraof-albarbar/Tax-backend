@@ -32,7 +32,7 @@ class RouteServiceProvider extends ServiceProvider
         // (PostgreSQL throws 500 on text in a bigint column).
         // business and employee are not listed: their keys are strings.
         foreach (['user', 'region', 'visit', 'report', 'report_photo',
-                  'report_document', 'activity_type', 'question'] as $param) {
+                  'report_document', 'activity_type', 'question', 'visit_question'] as $param) {
             Route::pattern($param, '[0-9]{1,18}');
         }
 
