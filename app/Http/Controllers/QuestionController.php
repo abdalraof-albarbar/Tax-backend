@@ -37,23 +37,35 @@ class QuestionController extends Controller
 
     public function update(Request $request, Question $question)
     {
+        // the type after this request: the new one, or the current one when it is not sent
+        $newType = $request->input('type', $question->type);
+
         $rules = [
             'text' => 'sometimes|required|string|max:1000',
-            // the type is chosen once. For another type: stop this question and add a new one
-            'type' => 'missing',
+            'type' => 'sometimes|required|in:yes_no,text,number,choice',
             'is_required' => 'sometimes|required|boolean',
             'position' => 'sometimes|required|integer|between:1,1000',
             'is_active' => 'sometimes|required|boolean',
         ];
 
-        if ($question->type === 'choice') {
-            $rules['options'] = 'sometimes|required|list|min:2';
-            $rules['options.*'] = 'required|string|max:255|distinct';
-        } else {
+        if ($newType !== 'choice') {
             $rules['options'] = 'missing';
+        } elseif ($question->type === 'choice') {
+            $rules['options'] = 'sometimes|required|list|min:2';
+        } else {
+            // the question becomes a "choice" question: it has no options yet
+            $rules['options'] = 'required|list|min:2';
+        }
+        $rules['options.*'] = 'required|string|max:255|distinct';
+
+        $data = $request->validate($rules);
+
+        // the old options have no meaning for another type
+        if ($newType !== 'choice') {
+            $data['options'] = null;
         }
 
-        $question->update($request->validate($rules));
+        $question->update($data);
 
         return response()->json($question);
     }
