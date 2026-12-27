@@ -4,6 +4,7 @@ use App\Http\Controllers\ActivityTypeController;
 use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EmployeePhotoController;
+use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\RegionController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReportDocumentController;
@@ -28,6 +29,7 @@ Route::middleware(['auth:sanctum', 'role:supervisor,admin'])->group(function () 
     // إلا صور ووثائق التقرير: مسح المشرف soft delete، ومسح الأدمن نهائي، والمفتش لا
     Route::apiResource('regions', RegionController::class)->only(['index', 'show']);
     Route::apiResource('activity-types', ActivityTypeController::class)->only(['index', 'show']);
+    Route::get('/activity-types/{activity_type}/questions', [QuestionController::class, 'index']);
     Route::apiResource('businesses', BusinessController::class)->only(['index', 'show']);
     Route::apiResource('reports', ReportController::class)->only(['index', 'show']);
     Route::apiResource('report-photos', ReportPhotoController::class)->only(['index', 'show', 'destroy']);
@@ -55,6 +57,9 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::post('/employees/{employee}/photo', [EmployeePhotoController::class, 'store']);
     Route::apiResource('regions', RegionController::class)->only(['store', 'update', 'destroy']);
     Route::apiResource('activity-types', ActivityTypeController::class)->only(['store', 'update', 'destroy']);
+    // أسئلة القالب: السؤال يتوقف بـ is_active وما ينمسحش
+    Route::post('/activity-types/{activity_type}/questions', [QuestionController::class, 'store']);
+    Route::patch('/questions/{question}', [QuestionController::class, 'update']);
     Route::apiResource('businesses', BusinessController::class)->only(['store', 'update', 'destroy']);
     Route::apiResource('report-photos', ReportPhotoController::class)->only(['store', 'update']);
     Route::apiResource('report-documents', ReportDocumentController::class)->only(['store', 'update']);

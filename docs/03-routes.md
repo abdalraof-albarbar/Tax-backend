@@ -328,6 +328,21 @@ php artisan route:list -v
 
 **أنواع النشاط (`activity-types`)**: جدول مستقل، الاسم `unique` (**422** لو مكرر). حذف نوع مستعمل في بيزنس يرجّع **409** `This activity type still has businesses`، ولو عنده أسئلة **409** `This activity type still has questions`. البيزنس توا يستقبل `activity_type_id` (رقم) بدل `activity_type` (نص)، والرد فيه `activity_type` (الاسم) في `index` و`show`. القائمة من `GET /api/react/activity-types`.
 
+**أسئلة القالب (`questions`)**: أسئلة كل نوع نشاط. الجدول مشروح في [06-database-schema.md](06-database-schema.md).
+
+| Method | الرابط | مين | الدالة |
+|---|---|---|---|
+| GET | `/api/react/activity-types/{activity_type}/questions` | مشرف، أدمن | `QuestionController::index` |
+| POST | `/api/react/activity-types/{activity_type}/questions` | أدمن | `QuestionController::store` |
+| PATCH | `/api/react/questions/{question}` | أدمن | `QuestionController::update` |
+
+- **الإضافة**: `text` (لحد 1000 حرف) و`type` و`is_required` و`position` (من 1 لـ 1000) لازمين. الرد **201**. مثال: `{"text": "حالة المحل؟", "type": "choice", "options": ["جيد", "سيئ"], "is_required": true, "position": 1}`.
+- **`options`**: لازم مع `choice` (قائمة فيها خيارين على الأقل، بدون تكرار)، وممنوع مع الأنواع الثانية: **422**.
+- **التعديل**: ابعت اللي يتبدل بس.
+- **تغيير `type`**: لو النوع الجديد `choice`، ابعت معاه `options`. لو كان `choice` وولى نوع ثاني، `options` القديمة تنمسح بروحها. الزيارات اللي تنسخت لها الأسئلة من قبل ما تتأثرش.
+- **التوقيف**: `{"is_active": false}`. ما فيش `DELETE` (**405**)، والسؤال الموقوف يقعد في القائمة.
+- القائمة 50 في الصفحة، مرتبة بـ `position`.
+
 **موقع المحل (`businesses.location`)**: `latitude` و`longitude` لازم الاثنين في الإضافة (**422** لو ناقص). في التعديل اختياري، بس الاثنين مع بعض. الرد في `/api/react/businesses` فيه `latitude` و`longitude`. تطبيق المفتش ما يوصلهش الموقع.
 
 **حالة المحل (`businesses.is_active`)**: `true` أو `false`، ولو ما انبعتش في الإضافة يكون `true`. عوّض `status` اللي كان نص حر. محل مسكر (`false`) ما تنضافش له زيارة جديدة، وما تتحولش له زيارة ثانية: **422**.
