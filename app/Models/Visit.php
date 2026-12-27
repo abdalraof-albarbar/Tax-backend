@@ -56,6 +56,8 @@ class Visit extends Model
     {
         $questions = Question::where('activity_type_id', $this->business()->value('activity_type_id'))
             ->where('is_active', true)
+            ->orderBy('position')
+            ->orderBy('question_id') // the same order as the template, also when two positions are equal
             ->get();
 
         $copies = [];
@@ -76,9 +78,18 @@ class Visit extends Model
         VisitQuestion::insert($copies); // one query for all of them
     }
 
-    // For a business of another activity type. The questions the supervisor wrote stay
+    // Call it after the visit moves to another business. The questions the supervisor wrote stay
     public function replaceTemplateQuestions(): void
     {
+        // compare with the questions themselves: the old business may have changed its activity type since the copy
+        $copiedQuestion = $this->questions()->whereNotNull('question_id')->first();
+        $oldActivityType = $copiedQuestion?->question->activity_type_id;
+        $newActivityType = $this->business()->value('activity_type_id');
+
+        if ($oldActivityType === $newActivityType) {
+            return;
+        }
+
         $this->questions()->whereNotNull('question_id')->delete();
         $this->copyTemplateQuestions();
     }

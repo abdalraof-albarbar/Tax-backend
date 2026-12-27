@@ -84,11 +84,9 @@ class VisitController extends Controller
             $isBeforeStart = in_array($locked->status, ['scheduled', 'assigned']);
             abort_unless($isBeforeStart, 409, 'This visit can no longer be edited');
 
-            $oldActivityType = $locked->business()->value('activity_type_id');
             $locked->update($data);
-            $newActivityType = $locked->business()->value('activity_type_id');
 
-            if ($newActivityType !== $oldActivityType) {
+            if ($locked->wasChanged('tax_number')) {
                 $locked->replaceTemplateQuestions();
             }
 
