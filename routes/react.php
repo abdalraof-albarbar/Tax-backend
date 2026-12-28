@@ -30,7 +30,10 @@ Route::middleware(['auth:sanctum', 'role:supervisor,admin', 'password.changed'])
     // الموظفين: المشرف يشوف بس، والتعديل للأدمن (تحت)
     Route::apiResource('employees', EmployeeController::class)->only(['index', 'show']);
     Route::get('/employees/{employee}/photo', [EmployeePhotoController::class, 'show']);
+    // الصور: المشرف يرفع لروحه ولمفتشينه بس، والأدمن للكل
+    Route::post('/employees/{employee}/photo', [EmployeePhotoController::class, 'store']);
     Route::get('/me/photo', [EmployeePhotoController::class, 'mine']);
+    Route::post('/me/photo', [EmployeePhotoController::class, 'storeMine']);
 
     // باقي الجداول: المشرف يقرا بس، والإضافة والتعديل والمسح للأدمن (تحت)
     // إلا صور ووثائق التقرير: مسح المشرف soft delete، ومسح الأدمن نهائي، والمفتش لا
@@ -67,7 +70,6 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::apiResource('users', UserController::class)->only(['update', 'destroy']);
 
     Route::apiResource('employees', EmployeeController::class)->only(['store', 'update', 'destroy']);
-    Route::post('/employees/{employee}/photo', [EmployeePhotoController::class, 'store']);
     Route::apiResource('regions', RegionController::class)->only(['store', 'update', 'destroy']);
     Route::apiResource('activity-types', ActivityTypeController::class)->only(['store', 'update', 'destroy']);
     // أسئلة القالب: السؤال يتوقف بـ is_active وما ينمسحش

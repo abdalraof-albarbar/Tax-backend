@@ -77,13 +77,16 @@ Route::middleware('api')->prefix('api/react')
 | POST | `/api/react/employees` | أدمن | `store` |
 | PUT/PATCH | `/api/react/employees/{employee}` | أدمن | `update` |
 | DELETE | `/api/react/employees/{employee}` | أدمن | `destroy` |
-| POST | `/api/react/employees/{employee}/photo` | أدمن | `EmployeePhotoController::store` |
+| POST | `/api/react/employees/{employee}/photo` | مشرف (مفتشينه بس)، أدمن | `EmployeePhotoController::store` |
 | GET | `/api/react/employees/{employee}/photo` | مشرف، أدمن | `EmployeePhotoController::show` |
 | GET | `/api/react/me/photo` | مشرف، أدمن | `EmployeePhotoController::mine` |
+| POST | `/api/react/me/photo` | مشرف، أدمن | `EmployeePhotoController::storeMine` |
 
 **صورة الموظف**: `POST` بـ multipart، الحقل `photo` (jpg أو jpeg أو png، حتى 5MB). يرجّع الموظف (**200**)، ولو عنده صورة قديمة تتبدل وينمسح ملفها. `GET` يرجّع الصورة نفسها، بنفس صلاحيات `show`: مفتش مشرف ثاني **404**، وموظف بدون صورة **404**. `photo_url` مسار داخلي، **مش رابط**، وما ينقبلش كنص في `store` و`update` (لو انبعت يتجاهله السيرفر). مسح الموظف يمسح صورته.
 
-**صورتي (`GET /me/photo`)**: المفتش والمشرف يشوفوا صورتهم هما، بدون رقم في الرابط. الرد الصورة نفسها (مش JSON)، والتوكن لازم يكون في الـ header. **404** `File not found` لو ما عنداش صورة، و**404** `This account has no employee record` لو الحساب ما عنداش سجل موظف (زي الأدمن). الرفع للأدمن بس.
+**من يرفع** (2026-12-28): الأدمن لأي موظف. المشرف لمفتشينه من `employees/{employee}/photo` (مفتش مشرف ثاني **404**)، ولصورته هو من `POST /me/photo` بنفس الحقل `photo`. المفتش ما يرفعش.
+
+**صورتي (`GET /me/photo`)**: المفتش والمشرف يشوفوا صورتهم هما، بدون رقم في الرابط. الرد الصورة نفسها (مش JSON)، والتوكن لازم يكون في الـ header. **404** `File not found` لو ما عنداش صورة، و**404** `This account has no employee record` لو الحساب ما عنداش سجل موظف (زي الأدمن).
 
 **الزيارات (`visits`) والمشرف**: الأدمن يشوف ويعدّل **كل** الزيارات. المشرف يشوف ويضيف ويعدّل ويلغي **الزيارات اللي هو صاحبها بس** (`visits.supervisor_no` = رقم موظفه)، حتى لو مازال ما تعينلهاش مفتش، وحتى لو المفتش انتقل لمشرف ثاني. زيارة مشرف ثاني: **404**. وعند الإنشاء `employee_no` لازم يكون مفتش شغال تابع له (غير كده **422**). مشرف بدون سجل موظف: **403**. نفس القاعدة على `reports` و`report-photos` و`report-documents`: المشرف يشوف تقارير (وصور ووثائق) زياراته بس (غيرها **404**). القاعدة مكتوبة مرة وحدة في `scopeVisibleTo` في الـ Models (`Visit` ثم `Report` ثم `ReportPhoto` و`ReportDocument`).
 
@@ -102,7 +105,7 @@ Route::middleware('api')->prefix('api/react')
 - الحذف بدل 500 (الـ FK) يرجّع **409** برسالة: منطقة فيها موظفين أو محلات (`This region still has employees or businesses`)، محل عنده زيارات (`This business still has visits`)، موظف عنده زيارات أو مرؤوسين، أو مشرف صاحب زيارات (`This employee still has visits or subordinates`). الزيارات الممسوحة (soft delete) تنحسب حتى هي.
 - اسم المنطقة فريد: تكرار الاسم في `store` أو `update` **422** (في `update` تقدر تحفظ المنطقة باسمها الحالي).
 - ما اتربطوش في `flutter.php` لأن المفتش صلاحياته محدودة: ينضاف له بس اللي يحتاجه، رابط برابط، مع `role:inspector`.
-- **صلاحيات المشرف** (2026-12-22): يقرا كل الجداول، ويضيف الزيارات ويعدلها ويلغيها، ويقبل التقرير أو يرجعه، ويمسح صور ووثائق التقرير. أي إضافة أو تعديل أو مسح ثاني يرجّعله **403**.
+- **صلاحيات المشرف** (2026-12-22): يقرا كل الجداول، ويضيف الزيارات ويعدلها ويلغيها، ويقبل التقرير أو يرجعه، ويمسح صور ووثائق التقرير، ويرفع صورته وصور مفتشينه (2026-12-28). أي إضافة أو تعديل أو مسح ثاني يرجّعله **403**.
 - **مسح الزيارة** (`DELETE /visits/{visit}`): للأدمن بس، والمشرف ياخذ **403**. ينفع في كل الحالات ما عدا `review_requested` و`submitted`: **409** `A visit under review or approved cannot be deleted`. ونفس الشي مسح التقرير (`DELETE /reports/{report}`): **409** `A report under review or approved cannot be deleted`.
 - **تعيين المفتش** (`POST /visits/{visit}/assign`، الـ body: `{"employee_no": "E-101"}`): المشرف صاحب الزيارة أو الأدمن. من `scheduled` بس، وترجع **200** بالزيارة وحالتها `assigned`. لازم مفتش حسابه شغال وتابع لمشرف الزيارة، غير كذا **422**. من أي حالة ثانية **409** `Only a scheduled visit can be assigned`: المفتش يتعين مرة وحدة.
 - **إلغاء الزيارة** (`POST /visits/{visit}/cancel`، بدون body): المشرف صاحب الزيارة أو الأدمن. من `scheduled` أو `assigned` أو `started`، وترجع **200** بالزيارة وحالتها `cancelled`. من أي حالة ثانية **409** `This visit can no longer be cancelled`. الزيارة تقعد في القائمة، والمحل يولي يقبل زيارة جديدة.
