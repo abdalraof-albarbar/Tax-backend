@@ -17,10 +17,11 @@ class InspectorVisitController extends Controller
     public function index(Request $request)
     {
         $visits = $this->employee($request)->visits()
-            ->with(['business', 'report:report_id,visit_id'])
+            ->with(['business' => fn ($query) => $query->withLocation(), 'report:report_id,visit_id'])
             ->orderByDesc('visit_date')
             ->orderByDesc('visit_id')
             ->paginate(20);
+        $visits->through(fn ($visit) => $visit->append('start_radius_meters'));
 
         return response()->json($visits);
     }
@@ -28,8 +29,9 @@ class InspectorVisitController extends Controller
     public function show(Request $request, int $visit)
     {
         $found = $this->employee($request)->visits()
-            ->with(['business', 'report:report_id,visit_id'])
+            ->with(['business' => fn ($query) => $query->withLocation(), 'report:report_id,visit_id'])
             ->findOrFail($visit);
+        $found->append('start_radius_meters');
 
         return response()->json($found);
     }
@@ -54,9 +56,9 @@ class InspectorVisitController extends Controller
 
             // both columns are geography, so the distance is in meters
             $isNear = Business::whereKey($found->tax_number)
-                ->whereRaw('ST_DWithin(location, ?::geography, 50)', [$point])
+                ->whereRaw('ST_DWithin(location, ?::geography, ?)', [$point, Visit::START_RADIUS_METERS])
                 ->exists();
-            abort_unless($isNear, 422, 'You must be within 50 meters of the business to start the visit');
+            abort_unless($isNear, 422, 'You must be within '.Visit::START_RADIUS_METERS.' meters of the business to start the visit');
 
             $found->forceFill([
                 'status' => 'started',

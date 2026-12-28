@@ -13,6 +13,9 @@ class Visit extends Model
 {
     use SoftDeletes;
 
+    // how close the inspector must be to the business to start the visit
+    public const START_RADIUS_METERS = 50;
+
     protected $primaryKey = 'visit_id';
     protected $fillable = ['visit_date', 'status', 'risk_level', 'notes', 'tax_number', 'employee_no', 'supervisor_no'];
     protected $hidden = ['start_location'];
@@ -23,6 +26,12 @@ class Visit extends Model
         return $query->select('visits.*')->selectRaw(
             'ST_Y(start_location::geometry) as latitude, ST_X(start_location::geometry) as longitude'
         );
+    }
+
+    // start_radius_meters: the app draws it on the map
+    public function getStartRadiusMetersAttribute(): int
+    {
+        return self::START_RADIUS_METERS;
     }
 
     public function business(): BelongsTo
