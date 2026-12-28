@@ -127,6 +127,7 @@ foreach (['user', 'region', 'visit', 'report', 'report_photo',
 - كل استعلام يبدا من سجل الموظف متاع صاحب التوكن (`user->employee->visits()`)، فزيارة مفتش ثاني ترجّع **404**.
 - حساب مفتش بدون سجل في `employees` يرجّع **403**.
 - القائمة 20 في الصفحة، الأحدث أولاً، ومع كل زيارة المحل و`report` (رقمه) أو `null`.
+- القائمة وتفاصيل الزيارة فيهم موقع المحل (`business.latitude` و`business.longitude`) و`start_radius_meters` (مسافة البدء بالمتر)، باش التطبيق يرسم المحل والدائرة على الخريطة. المسافة مكتوبة في مكان واحد: `Visit::START_RADIUS_METERS`، و`start` يفحص بنفس الرقم.
 - `POST /visits/{visit}/start` يبدأ الزيارة: الـ body فيه `latitude` (بين -90 و90) و`longitude` (بين -180 و180). من `assigned` بس، والحالة تولي `started`، ويتسجل `start_location` و`started_at`. الرد **200** بالزيارة.
   - زيارة مفتش ثاني **404**؛ أرقام غلط أو ناقصة **422**؛ قبل يوم الزيارة **409** `This visit cannot be started before its date` (اليوم بتوقيت ليبيا، لأن السيرفر على UTC)؛ من أي حالة ثانية **409** `Only an assigned visit can be started`.
   - المفتش لازم يكون على **50 متر أو أقل** من موقع المحل: أبعد من هكي **422** `You must be within 50 meters of the business to start the visit`، والزيارة تقعد `assigned`. المسافة تحسبها الداتا بيس (`ST_DWithin`).
@@ -359,6 +360,6 @@ php artisan route:list -v
 - **مسح سؤال من القالب**: الاختياري ينمسح (**204**)، واللازم **409** `A required template question cannot be deleted`.
 - `answer` و`answered_at` يقعدوا `null` لين يجاوب المفتش (الرابط مازال ما انكتبش).
 
-**موقع المحل (`businesses.location`)**: `latitude` و`longitude` لازم الاثنين في الإضافة (**422** لو ناقص). في التعديل اختياري، بس الاثنين مع بعض. الرد في `/api/react/businesses` فيه `latitude` و`longitude`. تطبيق المفتش ما يوصلهش الموقع.
+**موقع المحل (`businesses.location`)**: `latitude` و`longitude` لازم الاثنين في الإضافة (**422** لو ناقص). في التعديل اختياري، بس الاثنين مع بعض. الرد في `/api/react/businesses` فيه `latitude` و`longitude`. تطبيق المفتش يوصله الموقع مع كل زيارة من زياراته.
 
 **حالة المحل (`businesses.is_active`)**: `true` أو `false`، ولو ما انبعتش في الإضافة يكون `true`. عوّض `status` اللي كان نص حر. محل مسكر (`false`) ما تنضافش له زيارة جديدة، وما تتحولش له زيارة ثانية: **422**.
