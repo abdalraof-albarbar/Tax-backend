@@ -44,4 +44,13 @@ class EmployeePhotoController extends Controller
 
         return $this->reportFileResponse($employee->photo_url);
     }
+
+    // GET /me/photo: the signed-in person's own photo
+    public function mine(Request $request)
+    {
+        $employee = $request->user()->employee;
+        abort_if($employee === null, 404, 'This account has no employee record');
+
+        return $this->reportFileResponse($employee->photo_url);
+    }
 }

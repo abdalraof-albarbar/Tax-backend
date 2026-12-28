@@ -53,6 +53,7 @@ Route::middleware('api')->prefix('api/react')
 | POST | `/api/flutter/visits/{visit}/report/documents` | مفتش (زيارته بس) | `addDocument` |
 | GET | `/api/flutter/visits/{visit}/report/photos/{id}/file` | مفتش (زيارته بس) | `photoFile` (الصورة نفسها) |
 | GET | `/api/flutter/visits/{visit}/report/documents/{id}/file` | مفتش (زيارته بس) | `documentFile` (الوثيقة نفسها) |
+| GET | `/api/flutter/me/photo` | مفتش | `EmployeePhotoController@mine` (صورته هو) |
 | GET | `/api/flutter/abdo` | أي مسجّل (تجريبي) | closure تجريبي، يرجّع `Hello, abdo!` (اتصلح، [019](../problems/019-flutter-abdo-route-500.md)) |
 | POST | `/api/react/login` | الكل (يقبل المشرف والأدمن) | `loginSupervisor` |
 | POST | `/api/react/logout` | مشرف، أدمن | `logout` |
@@ -78,8 +79,11 @@ Route::middleware('api')->prefix('api/react')
 | DELETE | `/api/react/employees/{employee}` | أدمن | `destroy` |
 | POST | `/api/react/employees/{employee}/photo` | أدمن | `EmployeePhotoController::store` |
 | GET | `/api/react/employees/{employee}/photo` | مشرف، أدمن | `EmployeePhotoController::show` |
+| GET | `/api/react/me/photo` | مشرف، أدمن | `EmployeePhotoController::mine` |
 
 **صورة الموظف**: `POST` بـ multipart، الحقل `photo` (jpg أو jpeg أو png، حتى 5MB). يرجّع الموظف (**200**)، ولو عنده صورة قديمة تتبدل وينمسح ملفها. `GET` يرجّع الصورة نفسها، بنفس صلاحيات `show`: مفتش مشرف ثاني **404**، وموظف بدون صورة **404**. `photo_url` مسار داخلي، **مش رابط**، وما ينقبلش كنص في `store` و`update` (لو انبعت يتجاهله السيرفر). مسح الموظف يمسح صورته.
+
+**صورتي (`GET /me/photo`)**: المفتش والمشرف يشوفوا صورتهم هما، بدون رقم في الرابط. الرد الصورة نفسها (مش JSON)، والتوكن لازم يكون في الـ header. **404** `File not found` لو ما عنداش صورة، و**404** `This account has no employee record` لو الحساب ما عنداش سجل موظف (زي الأدمن). الرفع للأدمن بس.
 
 **الزيارات (`visits`) والمشرف**: الأدمن يشوف ويعدّل **كل** الزيارات. المشرف يشوف ويضيف ويعدّل ويلغي **الزيارات اللي هو صاحبها بس** (`visits.supervisor_no` = رقم موظفه)، حتى لو مازال ما تعينلهاش مفتش، وحتى لو المفتش انتقل لمشرف ثاني. زيارة مشرف ثاني: **404**. وعند الإنشاء `employee_no` لازم يكون مفتش شغال تابع له (غير كده **422**). مشرف بدون سجل موظف: **403**. نفس القاعدة على `reports` و`report-photos` و`report-documents`: المشرف يشوف تقارير (وصور ووثائق) زياراته بس (غيرها **404**). القاعدة مكتوبة مرة وحدة في `scopeVisibleTo` في الـ Models (`Visit` ثم `Report` ثم `ReportPhoto` و`ReportDocument`).
 
