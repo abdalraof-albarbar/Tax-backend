@@ -27,3 +27,5 @@
 - [ ] المهام `tasks` مربوطة بنوع النشاط، وربطها بالزيارات many-to-many (`visit_task`)، وإضافتها تلقائياً عند إنشاء زيارة (PR التالي).
 - [x] حذف `violation_types` و`report_violations` وكل كودهم، بتعديل ملفات الـ migrations القديمة (2026-12-21). يحتاج `migrate:fresh` على السيرفر، وهذا يمسح كل البيانات.
 - [x] `InspectorSeeder` جنب `AdminSeeder` (يحتاج `SEED_INSPECTOR_EMAIL` في `.env`).
+- [x] إشعارات تغيير الزيارة داخل التطبيق: جدول `notifications` (2026-12-28).
+- [ ] الـ push للتليفون والمتصفح عن طريق Firebase: جدول `device_tokens` والطابور والإرسال.

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\VisitChanged;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,6 +33,22 @@ class Visit extends Model
     public function getStartRadiusMetersAttribute(): int
     {
         return self::START_RADIUS_METERS;
+    }
+
+    // The supervisor and the inspector of this visit get the notification,
+    // except the one who made the change
+    public function notifyPeople(string $change, User $changedBy): void
+    {
+        $employeeNumbers = [$this->supervisor_no, $this->employee_no];
+        $userIds = Employee::whereIn('employee_no', $employeeNumbers)->select('user_id');
+
+        $people = User::whereIn('id', $userIds)
+            ->where('id', '!=', $changedBy->id)
+            ->get();
+
+        foreach ($people as $person) {
+            $person->notify(new VisitChanged($this, $change, $changedBy));
+        }
     }
 
     public function business(): BelongsTo

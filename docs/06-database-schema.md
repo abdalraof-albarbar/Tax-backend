@@ -31,6 +31,7 @@ employee_no | supervisor_no | user_id
 | report_documents | `document_id` | document_url, deleted_at (soft delete من المشرف، ومسح الأدمن نهائي) | report_id → reports (cascade) |
 | questions | `question_id` | text, type (ENUM `question_type`), options? (jsonb), is_required (الافتراضي `false`), position, is_active (الافتراضي `true`) | activity_type_id → activity_types |
 | visit_questions | `visit_question_id` | text, type, options?, is_required, position, answer?, answered_at? | visit_id → visits، question_id? → questions |
+| notifications | `id` (uuid) | type, data (JSON), read_at? | notifiable_id → users (بدون FK، جدول Laravel الجاهز) |
 
 `?` = nullable.
 
@@ -49,6 +50,7 @@ employee_no | supervisor_no | user_id
 users (2014) → regions (2026_11_12) → employees (2026_11_22) → businesses
 → visits → reports → report_photos → report_documents → activity_types (2026_12_14)
 → questions → visit_questions (2026_12_26)
+→ notifications (2026_12_28)
 ```
 
 ## أسماء الأعمدة: كلها حروف صغيرة

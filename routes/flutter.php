@@ -4,6 +4,7 @@ use App\Http\Controllers\EmployeePhotoController;
 use App\Http\Controllers\InspectorQuestionAnswerController;
 use App\Http\Controllers\InspectorVisitController;
 use App\Http\Controllers\InspectorReportController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -41,6 +42,10 @@ Route::middleware(['auth:sanctum', 'role:inspector', 'password.changed'])->group
     Route::post('/visits/{visit}/report/documents', [InspectorReportController::class, 'addDocument']);
     Route::get('/visits/{visit}/report/photos/{report_photo}/file', [InspectorReportController::class, 'photoFile']);
     Route::get('/visits/{visit}/report/documents/{report_document}/file', [InspectorReportController::class, 'documentFile']);
+
+    // changes made by others to the inspector's visits
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::post('/notifications/read', [NotificationController::class, 'markAllRead']);
 
     // the inspector's own photo
     Route::get('/me/photo', [EmployeePhotoController::class, 'mine']);

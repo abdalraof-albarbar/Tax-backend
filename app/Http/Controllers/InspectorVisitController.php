@@ -69,6 +69,8 @@ class InspectorVisitController extends Controller
             return $found;
         });
 
+        $started->notifyPeople('status_changed', $request->user());
+
         return response()->json($started->refresh());
     }
 
@@ -91,6 +93,8 @@ class InspectorVisitController extends Controller
             return $found;
         });
 
+        $sent->notifyPeople('status_changed', $request->user());
+
         return response()->json($sent);
     }
 
@@ -104,7 +108,10 @@ class InspectorVisitController extends Controller
             ->update(['status' => 'started']);
         abort_if($resumed === 0, 409, 'Only a returned visit can be resumed');
 
-        return response()->json($found->refresh());
+        $found->refresh();
+        $found->notifyPeople('status_changed', $request->user());
+
+        return response()->json($found);
     }
 
     public function report(Request $request, int $visit)

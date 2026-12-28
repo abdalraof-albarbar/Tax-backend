@@ -49,6 +49,8 @@ class VisitController extends Controller
             return $visit;
         }));
 
+        $visit->notifyPeople('status_changed', $request->user());
+
         return response()->json($visit, 201);
     }
 
@@ -93,6 +95,11 @@ class VisitController extends Controller
             return $locked;
         }));
 
+        // in "assigned" the inspector may have already seen the old business
+        if ($edited->wasChanged('tax_number')) {
+            $edited->notifyPeople('business_changed', $request->user());
+        }
+
         return response()->json($edited->refresh());
     }
 
@@ -130,7 +137,10 @@ class VisitController extends Controller
             ->update(['employee_no' => $data['employee_no'], 'status' => 'assigned']);
         abort_if($assigned === 0, 409, 'Only a scheduled visit can be assigned');
 
-        return response()->json($visit->refresh());
+        $visit->refresh();
+        $visit->notifyPeople('status_changed', $request->user());
+
+        return response()->json($visit);
     }
 
     /**
@@ -146,7 +156,10 @@ class VisitController extends Controller
             ->update(['status' => 'cancelled']);
         abort_if($cancelled === 0, 409, 'This visit can no longer be cancelled');
 
-        return response()->json($visit->refresh());
+        $visit->refresh();
+        $visit->notifyPeople('status_changed', $request->user());
+
+        return response()->json($visit);
     }
 
     /**
@@ -161,7 +174,10 @@ class VisitController extends Controller
             ->update(['status' => 'submitted']);
         abort_if($approved === 0, 409, 'Only a visit waiting for review can be approved');
 
-        return response()->json($visit->refresh());
+        $visit->refresh();
+        $visit->notifyPeople('status_changed', $request->user());
+
+        return response()->json($visit);
     }
 
     /**
@@ -177,7 +193,10 @@ class VisitController extends Controller
             ->update(['status' => 'not_correct', 'rejection_reason' => $data['reason']]);
         abort_if($rejected === 0, 409, 'Only a visit waiting for review can be rejected');
 
-        return response()->json($visit->refresh());
+        $visit->refresh();
+        $visit->notifyPeople('status_changed', $request->user());
+
+        return response()->json($visit);
     }
 
     /**
