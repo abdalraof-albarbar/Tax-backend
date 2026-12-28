@@ -11,6 +11,7 @@ use App\Http\Controllers\ReportDocumentController;
 use App\Http\Controllers\ReportPhotoController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VisitController;
+use App\Http\Controllers\VisitQuestionController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [UserController::class, 'loginSupervisor'])->middleware('throttle:5,1');
@@ -41,6 +42,12 @@ Route::middleware(['auth:sanctum', 'role:supervisor,admin'])->group(function () 
     Route::post('/visits/{visit}/cancel', [VisitController::class, 'cancel']);
     Route::post('/visits/{visit}/approve', [VisitController::class, 'approve']);
     Route::post('/visits/{visit}/reject', [VisitController::class, 'reject']);
+
+    // أسئلة الزيارة: تتنسخ من القالب، والمشرف يعدلها قبل ما تبدا الزيارة
+    Route::get('/visits/{visit}/questions', [VisitQuestionController::class, 'index']);
+    Route::post('/visits/{visit}/questions', [VisitQuestionController::class, 'store']);
+    Route::patch('/visits/{visit}/questions/{visit_question}', [VisitQuestionController::class, 'update']);
+    Route::delete('/visits/{visit}/questions/{visit_question}', [VisitQuestionController::class, 'destroy']);
 
     // the file itself: private, so it is only served after the token and visibleTo checks
     Route::get('/report-photos/{report_photo}/file', [ReportPhotoController::class, 'file']);

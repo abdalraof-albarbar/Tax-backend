@@ -114,7 +114,7 @@ Route::middleware('api')->prefix('api/react')
 في `app/Providers/RouteServiceProvider.php` داخل `boot()`:
 ```php
 foreach (['user', 'region', 'visit', 'report', 'report_photo',
-          'report_document'] as $param) {
+          'report_document', 'activity_type', 'question', 'visit_question'] as $param) {
     Route::pattern($param, '[0-9]{1,18}');
 }
 ```
@@ -153,7 +153,7 @@ foreach (['user', 'region', 'visit', 'report', 'report_photo',
   - بدون `employee_no` الحالة `scheduled`، وبيه `assigned`. لازم يكون **مفتش حسابه شغال** وتابع لنفس المشرف، ورقمه يتبعت **نص** (`"77"` مش `77`)، غير كذا **422**.
   - `supervisor_no`: المشرف ما يبعتاش (يتسجل رقمه)، والأدمن لازم يبعته.
   - المحل اللي عنده زيارة مفتوحة (مش `submitted` ولا `cancelled`) ما تنضافلاش وحدة ثانية: **422** `This business already has an open visit`. ولو جوا طلبين لنفس المحل في نفس اللحظة، الـ index `visits_one_open_per_business` يقبل واحد، والثاني ياخذ نفس الـ **422** (في `store` و`update`).
-- `update`: `visit_date` و`tax_number` و`risk_level` و`notes` بس، والزيارة `scheduled` أو `assigned`. بعدها **409** `This visit can no longer be edited`. الحالة تتفحص داخل الـ `UPDATE`، فلو المفتش ضغط `start` في نفس اللحظة التعديل ما ينحفظش. المفتش ما يتبدلش (`employee_no` ترجع **422**): لو غلط، المشرف يلغي الزيارة ويضيف وحدة جديدة.
+- `update`: `visit_date` و`tax_number` و`risk_level` و`notes` بس، والزيارة `scheduled` أو `assigned`. بعدها **409** `This visit can no longer be edited`. صف الزيارة يتقفل (`lockForUpdate`) لين يكمل الحفظ، فلو المفتش ضغط `start` في نفس اللحظة، واحد منهم يستنى الثاني. لو المحل تبدل ونوعه غير النوع اللي انتسخت منه أسئلة الزيارة، أسئلة القالب تتبدل بأسئلة النوع الجديد، وأسئلة المشرف تقعد. ولو الزيارة ما فيهاش ولا سؤال من القالب، تاخذ أسئلة المحل الجديد. المفتش ما يتبدلش (`employee_no` ترجع **422**): لو غلط، المشرف يلغي الزيارة ويضيف وحدة جديدة.
 - `show`: الزيارة مع المحل والمفتش والمشرف والتقرير (رقمه)، و`latitude` و`longitude` متاع بداية الزيارة.
 - `destroy` (أدمن بس): **204**، إلا لو الزيارة `review_requested` أو `submitted`: **409**. المسح soft delete: الصف يقعد في الجدول و`deleted_at` فيه التاريخ، وما عادش يطلع في أي قائمة.
 
@@ -342,6 +342,22 @@ php artisan route:list -v
 - **تغيير `type`**: لو النوع الجديد `choice`، ابعت معاه `options`. لو كان `choice` وولى نوع ثاني، `options` القديمة تنمسح بروحها. الزيارات اللي تنسخت لها الأسئلة من قبل ما تتأثرش.
 - **التوقيف**: `{"is_active": false}`. ما فيش `DELETE` (**405**)، والسؤال الموقوف يقعد في القائمة.
 - القائمة 50 في الصفحة، مرتبة بـ `position`.
+
+**أسئلة الزيارة (`visit_questions`)**: لما تنضاف زيارة، الأسئلة الشغالة متاع نوع المحل تتنسخ لها في نفس الـ transaction: يا الزيارة وأسئلتها، يا ولا شي. الزيارات اللي قبل 2026-12-27 ما عندهاش أسئلة، والمشرف يقدر يضيفلها.
+
+| Method | الرابط | مين | الدالة |
+|---|---|---|---|
+| GET | `/api/react/visits/{visit}/questions` | مشرف، أدمن | `VisitQuestionController::index` |
+| POST | `/api/react/visits/{visit}/questions` | مشرف، أدمن | `VisitQuestionController::store` |
+| PATCH | `/api/react/visits/{visit}/questions/{visit_question}` | مشرف، أدمن | `VisitQuestionController::update` |
+| DELETE | `/api/react/visits/{visit}/questions/{visit_question}` | مشرف، أدمن | `VisitQuestionController::destroy` |
+
+- المشرف في زياراته بس، وزيارة مشرف ثاني **404**. القراءة في أي حالة.
+- **الإضافة والتعديل والمسح** والزيارة `scheduled` أو `assigned` بس. بعدها **409** `The questions of this visit can no longer be changed`.
+- **سؤال المشرف** (`question_id` فاضي): نفس حقول وقواعد أسئلة القالب، ويتعدل كله وينمسح.
+- **سؤال من القالب** (`question_id` فيه رقم): يتعدل `text` و`position` بس. `type` و`options` و`is_required` ترجع **422**.
+- **مسح سؤال من القالب**: الاختياري ينمسح (**204**)، واللازم **409** `A required template question cannot be deleted`.
+- `answer` و`answered_at` يقعدوا `null` لين يجاوب المفتش (الرابط مازال ما انكتبش).
 
 **موقع المحل (`businesses.location`)**: `latitude` و`longitude` لازم الاثنين في الإضافة (**422** لو ناقص). في التعديل اختياري، بس الاثنين مع بعض. الرد في `/api/react/businesses` فيه `latitude` و`longitude`. تطبيق المفتش ما يوصلهش الموقع.
 

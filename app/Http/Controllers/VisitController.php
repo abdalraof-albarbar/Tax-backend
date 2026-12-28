@@ -7,6 +7,7 @@ use App\Models\Visit;
 use Closure;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\ValidationException;
@@ -39,7 +40,14 @@ class VisitController extends Controller
         $data['supervisor_no'] = $supervisorNo;
         // isset is false for a missing or null inspector; empty() would also reject the number "0"
         $data['status'] = isset($data['employee_no']) ? 'assigned' : 'scheduled';
-        $visit = $this->saveVisit(fn () => Visit::create($data));
+
+        // both or nothing: a visit is never saved without its questions
+        $visit = $this->saveVisit(fn () => DB::transaction(function () use ($data) {
+            $visit = Visit::create($data);
+            $visit->copyTemplateQuestions();
+
+            return $visit;
+        }));
 
         return response()->json($visit, 201);
     }
@@ -70,13 +78,22 @@ class VisitController extends Controller
             'tax_number.unique' => self::OPEN_VISIT_MESSAGE,
         ]);
 
-        // the status is checked inside the UPDATE, so a visit started at the same moment is not edited
-        $updated = $this->saveVisit(fn () => Visit::whereKey($visit->visit_id)
-            ->whereIn('status', ['scheduled', 'assigned'])
-            ->update($data));
-        abort_if($updated === 0, 409, 'This visit can no longer be edited');
+        $edited = $this->saveVisit(fn () => DB::transaction(function () use ($visit, $data) {
+            // the visit stays locked until the end, so a start at the same moment waits
+            $locked = Visit::lockForUpdate()->findOrFail($visit->visit_id);
+            $isBeforeStart = in_array($locked->status, ['scheduled', 'assigned']);
+            abort_unless($isBeforeStart, 409, 'This visit can no longer be edited');
 
-        return response()->json($visit->refresh());
+            $locked->update($data);
+
+            if ($locked->wasChanged('tax_number')) {
+                $locked->replaceTemplateQuestions();
+            }
+
+            return $locked;
+        }));
+
+        return response()->json($edited->refresh());
     }
 
     /**
