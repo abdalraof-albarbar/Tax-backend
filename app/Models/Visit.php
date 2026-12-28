@@ -36,7 +36,8 @@ class Visit extends Model
     }
 
     // The supervisor and the inspector of this visit get the notification,
-    // except the one who made the change
+    // except the one who made the change.
+    // Call it inside the same transaction as the change, so one is never saved without the other
     public function notifyPeople(string $change, User $changedBy): void
     {
         $employeeNumbers = [$this->supervisor_no, $this->employee_no];

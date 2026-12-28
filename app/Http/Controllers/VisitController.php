@@ -41,15 +41,14 @@ class VisitController extends Controller
         // isset is false for a missing or null inspector; empty() would also reject the number "0"
         $data['status'] = isset($data['employee_no']) ? 'assigned' : 'scheduled';
 
-        // both or nothing: a visit is never saved without its questions
-        $visit = $this->saveVisit(fn () => DB::transaction(function () use ($data) {
+        // all or nothing: a visit is never saved without its questions and notifications
+        $visit = $this->saveVisit(fn () => DB::transaction(function () use ($request, $data) {
             $visit = Visit::create($data);
             $visit->copyTemplateQuestions();
+            $visit->notifyPeople('status_changed', $request->user());
 
             return $visit;
         }));
-
-        $visit->notifyPeople('status_changed', $request->user());
 
         return response()->json($visit, 201);
     }
@@ -80,7 +79,7 @@ class VisitController extends Controller
             'tax_number.unique' => self::OPEN_VISIT_MESSAGE,
         ]);
 
-        $edited = $this->saveVisit(fn () => DB::transaction(function () use ($visit, $data) {
+        $edited = $this->saveVisit(fn () => DB::transaction(function () use ($request, $visit, $data) {
             // the visit stays locked until the end, so a start at the same moment waits
             $locked = Visit::lockForUpdate()->findOrFail($visit->visit_id);
             $isBeforeStart = in_array($locked->status, ['scheduled', 'assigned']);
@@ -90,15 +89,12 @@ class VisitController extends Controller
 
             if ($locked->wasChanged('tax_number')) {
                 $locked->replaceTemplateQuestions();
+                // in "assigned" the inspector may have already seen the old business
+                $locked->notifyPeople('business_changed', $request->user());
             }
 
             return $locked;
         }));
-
-        // in "assigned" the inspector may have already seen the old business
-        if ($edited->wasChanged('tax_number')) {
-            $edited->notifyPeople('business_changed', $request->user());
-        }
 
         return response()->json($edited->refresh());
     }
@@ -132,13 +128,16 @@ class VisitController extends Controller
         ]);
 
         // the status is checked inside the UPDATE, so two assigns at the same moment cannot both win
-        $assigned = Visit::whereKey($visit->visit_id)
-            ->where('status', 'scheduled')
-            ->update(['employee_no' => $data['employee_no'], 'status' => 'assigned']);
-        abort_if($assigned === 0, 409, 'Only a scheduled visit can be assigned');
+        // the visit and its notifications are saved together, or not at all
+        DB::transaction(function () use ($request, $visit, $data) {
+            $assigned = Visit::whereKey($visit->visit_id)
+                ->where('status', 'scheduled')
+                ->update(['employee_no' => $data['employee_no'], 'status' => 'assigned']);
+            abort_if($assigned === 0, 409, 'Only a scheduled visit can be assigned');
 
-        $visit->refresh();
-        $visit->notifyPeople('status_changed', $request->user());
+            $visit->refresh();
+            $visit->notifyPeople('status_changed', $request->user());
+        });
 
         return response()->json($visit);
     }
@@ -151,13 +150,16 @@ class VisitController extends Controller
         $visit = Visit::visibleTo($request->user())->findOrFail($visit);
 
         // the status is checked inside the UPDATE, so a change made at the same moment is not overwritten
-        $cancelled = Visit::whereKey($visit->visit_id)
-            ->whereIn('status', ['scheduled', 'assigned', 'started'])
-            ->update(['status' => 'cancelled']);
-        abort_if($cancelled === 0, 409, 'This visit can no longer be cancelled');
+        // the visit and its notifications are saved together, or not at all
+        DB::transaction(function () use ($request, $visit) {
+            $cancelled = Visit::whereKey($visit->visit_id)
+                ->whereIn('status', ['scheduled', 'assigned', 'started'])
+                ->update(['status' => 'cancelled']);
+            abort_if($cancelled === 0, 409, 'This visit can no longer be cancelled');
 
-        $visit->refresh();
-        $visit->notifyPeople('status_changed', $request->user());
+            $visit->refresh();
+            $visit->notifyPeople('status_changed', $request->user());
+        });
 
         return response()->json($visit);
     }
@@ -169,13 +171,16 @@ class VisitController extends Controller
     {
         $visit = Visit::visibleTo($request->user())->findOrFail($visit);
 
-        $approved = Visit::whereKey($visit->visit_id)
-            ->where('status', 'review_requested')
-            ->update(['status' => 'submitted']);
-        abort_if($approved === 0, 409, 'Only a visit waiting for review can be approved');
+        // the visit and its notifications are saved together, or not at all
+        DB::transaction(function () use ($request, $visit) {
+            $approved = Visit::whereKey($visit->visit_id)
+                ->where('status', 'review_requested')
+                ->update(['status' => 'submitted']);
+            abort_if($approved === 0, 409, 'Only a visit waiting for review can be approved');
 
-        $visit->refresh();
-        $visit->notifyPeople('status_changed', $request->user());
+            $visit->refresh();
+            $visit->notifyPeople('status_changed', $request->user());
+        });
 
         return response()->json($visit);
     }
@@ -188,13 +193,16 @@ class VisitController extends Controller
         $visit = Visit::visibleTo($request->user())->findOrFail($visit);
         $data = $request->validate(['reason' => 'required|string|max:1000']);
 
-        $rejected = Visit::whereKey($visit->visit_id)
-            ->where('status', 'review_requested')
-            ->update(['status' => 'not_correct', 'rejection_reason' => $data['reason']]);
-        abort_if($rejected === 0, 409, 'Only a visit waiting for review can be rejected');
+        // the visit and its notifications are saved together, or not at all
+        DB::transaction(function () use ($request, $visit, $data) {
+            $rejected = Visit::whereKey($visit->visit_id)
+                ->where('status', 'review_requested')
+                ->update(['status' => 'not_correct', 'rejection_reason' => $data['reason']]);
+            abort_if($rejected === 0, 409, 'Only a visit waiting for review can be rejected');
 
-        $visit->refresh();
-        $visit->notifyPeople('status_changed', $request->user());
+            $visit->refresh();
+            $visit->notifyPeople('status_changed', $request->user());
+        });
 
         return response()->json($visit);
     }
