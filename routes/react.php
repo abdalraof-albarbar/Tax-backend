@@ -16,10 +16,15 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [UserController::class, 'loginSupervisor'])->middleware('throttle:5,1');
 
-// المشاهدة: المشرف (المفتشين بس) والأدمن
+// مفتوحة حتى قبل تغيير كلمة السر
 Route::middleware(['auth:sanctum', 'role:supervisor,admin'])->group(function () {
     Route::get('/me', [UserController::class, 'me']);
+    Route::put('/me/password', [UserController::class, 'changePassword'])->middleware('throttle:5,1');
     Route::post('/logout', [UserController::class, 'logout']);
+});
+
+// المشاهدة: المشرف (المفتشين بس) والأدمن. المشرف لازم يغير كلمة سره المؤقتة قبل
+Route::middleware(['auth:sanctum', 'role:supervisor,admin', 'password.changed'])->group(function () {
     Route::apiResource('users', UserController::class)->only(['index', 'show']);
 
     // الموظفين: المشرف يشوف بس، والتعديل للأدمن (تحت)

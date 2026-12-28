@@ -79,6 +79,11 @@ class UserController extends Controller
             return response()->json(['message' => 'You cannot disable your own account'], 403);
         }
 
+        // a password the admin sets for someone else is temporary
+        if (isset($data['password']) && ! $isMyAccount) {
+            $data['must_change_password'] = true;
+        }
+
         $user->forceFill($data)->save();
 
         if (array_key_exists('password', $data) || ! $user->is_active) {
@@ -162,6 +167,23 @@ class UserController extends Controller
     public function me(Request $request)
     {
         return response()->json($request->user(), 200);
+    }
+
+    // PUT /me/password: the signed-in person changes their own password
+    public function changePassword(Request $request)
+    {
+        $data = $request->validate([
+            'current_password' => 'required|string|current_password',
+            'password' => 'required|string|min:8|confirmed|different:current_password',
+        ]);
+
+        // the "hashed" cast in User hashes the password before it is saved
+        $request->user()->forceFill([
+            'password' => $data['password'],
+            'must_change_password' => false,
+        ])->save();
+
+        return response()->json(['message' => 'Password changed'], 200);
     }
 
 }

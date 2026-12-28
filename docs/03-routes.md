@@ -38,6 +38,8 @@ Route::middleware('api')->prefix('api/react')
 | POST | `/api/flutter/login` | الكل (يقبل المفتش بس) | `loginInspector` |
 | POST | `/api/flutter/logout` | أي مسجّل | `logout` |
 | GET | `/api/flutter/me` | مفتش | `me` |
+| PUT | `/api/flutter/me/password` | مفتش | `changePassword` |
+| PUT | `/api/react/me/password` | مشرف، أدمن | `changePassword` |
 | GET | `/api/flutter/visits` | مفتش (زياراته بس) | `InspectorVisitController@index` |
 | GET | `/api/flutter/visits/{visit}` | مفتش (زيارته بس) | `show` |
 | POST | `/api/flutter/visits/{visit}/start` | مفتش (زيارته بس) | `start` |
@@ -286,8 +288,22 @@ controller
 
 - **200** الحساب بعد التعديل.
 - تغيير كلمة السر أو إيقاف الحساب **يمسح كل توكناته** (حتى توكن الأدمن لو غيّر كلمة سره).
+- كلمة السر اللي يحطها الأدمن لحد ثاني **مؤقتة**: `must_change_password` تولي `true` من روحها.
 - الأدمن ما يقدرش يوقّف روحه: 403 `You cannot disable your own account`.
 - الأخطاء: 403، 404، 422.
+
+### `PUT /api/react/me/password` و`PUT /api/flutter/me/password`
+صاحب التوكن يغير كلمة سره (2026-12-28):
+```json
+{ "current_password": "...", "password": "...", "password_confirmation": "..." }
+```
+- **200** `Password changed`، و`must_change_password` تولي `false`، ونفس التوكن يقعد شغال.
+- **422**: القديمة غلط، أو الجديدة أقل من 8 حروف، أو التأكيد مختلف، أو الجديدة نفس القديمة.
+- **429**: أكثر من 5 محاولات في الدقيقة.
+
+**الفرض (`password.changed`)**: المفتش والمشرف اللي `must_change_password` عندهم `true` كل روابطهم ترجع **403** `You must change your password first`، ما عدا `login` و`me` و`me/password` و`logout`. الأدمن مش مفروض عليه توا. التطبيق يعرف من `user.must_change_password` في رد `login` أو من `me`، ويفتح شاشة تغيير كلمة السر.
+
+أي رابط جديد للمفتش أو المشرف ينحط في المجموعة اللي فيها `password.changed`.
 
 ### `DELETE /api/react/users/{id}`
 **204** بدون body، ويمسح توكناته. الأدمن ما يمسحش روحه (403). الأخطاء: 403، 404.
@@ -317,8 +333,6 @@ $u->save();
 ## 9. لسه ما اندارش
 | الحاجة | الملاحظة |
 |---|---|
-| تغيير المستخدم لكلمة سره | توا الأدمن بس يغيّرها |
-| فرض `must_change_password` | القيمة تنحفظ، وما فيش شي يفرضها |
 | انتهاء صلاحية التوكن | `config/sanctum.php` |
 | المشرف يشوف مفتشينه بس | اتنفذ (2026-12-21) بـ `Employee::scopeVisibleTo` |
 

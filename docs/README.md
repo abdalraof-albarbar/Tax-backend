@@ -26,7 +26,7 @@
 | 19 | [19-problems-explained.html](19-problems-explained.html) | المشاكل 012 و014 و015 بالتفصيل: أرقام الردود، الرسم، كيف تشوفها وكيف تتصلح |
 | 20 | [20-auth-status.md](20-auth-status.md) | ليش `APP_KEY`، شن يخدم في الـ auth توا، وشن ناقص |
 | 21 | [21-git-pull-request.md](21-git-pull-request.md) | برانش و Pull Request ودمج في `main`: الأوامر ومعناها |
-| 22 | [22-change-password.html](22-change-password.html) | تغيير كلمة السر وفرض `must_change_password`: شرح متحرك وخطوة بخطوة (مقترح، مش مطبّق) |
+| 22 | [22-change-password.html](22-change-password.html) | تغيير كلمة السر وفرض `must_change_password`: شرح متحرك وخطوة بخطوة (مطبّق 2026-12-28، والأدمن مستثنى من الفرض) |
 | 23 | [23-model-relations.html](23-model-relations.html) | رسمة تفاعلية للجداول وعلاقاتها، والكود اللي يتحط في كل Model (`$primaryKey` والعلاقات) |
 | 24 | [24-subordinates-relation.html](24-subordinates-relation.html) | علاقة `subordinates()` الذاتية: تفكيك الكود وتجربة على بيانات وليش لازم نكتب أسماء المفاتيح |
 | 25 | [25-belongs-to-many.html](25-belongs-to-many.html) | علاقة `belongsToMany` (Report وViolationType): الوسائط الستة، SQL الناتج، وتجربة `attach` و`detach` و`sync` |
