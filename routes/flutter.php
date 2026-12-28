@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\InspectorQuestionController;
 use App\Http\Controllers\InspectorVisitController;
 use App\Http\Controllers\InspectorReportController;
 use App\Http\Controllers\UserController;
@@ -25,6 +26,10 @@ Route::middleware(['auth:sanctum', 'role:inspector'])->group(function () {
     Route::post('/visits/{visit}/resume', [InspectorVisitController::class, 'resume']);
     Route::get('/visits/{visit}/report', [InspectorVisitController::class, 'report']);
     Route::post('/visits/{visit}/report', [InspectorVisitController::class, 'storeReport']);
+
+    // the questions of the visit, and the inspector's answers
+    Route::get('/visits/{visit}/questions', [InspectorQuestionController::class, 'index']);
+    Route::patch('/visits/{visit}/questions/{visit_question}', [InspectorQuestionController::class, 'answer']);
 
     // Inspector report evidence.
     Route::post('/visits/{visit}/report/photos', [InspectorReportController::class, 'addPhoto']);
