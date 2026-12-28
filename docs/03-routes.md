@@ -43,8 +43,8 @@ Route::middleware('api')->prefix('api/react')
 | POST | `/api/flutter/visits/{visit}/start` | مفتش (زيارته بس) | `start` |
 | POST | `/api/flutter/visits/{visit}/request-review` | مفتش (زيارته بس) | `requestReview` |
 | POST | `/api/flutter/visits/{visit}/resume` | مفتش (زيارته بس) | `resume` |
-| GET | `/api/flutter/visits/{visit}/questions` | مفتش (زيارته بس) | `InspectorQuestionController@index` |
-| PATCH | `/api/flutter/visits/{visit}/questions/{visit_question}` | مفتش (زيارته بس) | `InspectorQuestionController@answer` |
+| GET | `/api/flutter/visits/{visit}/questions` | مفتش (زيارته بس) | `InspectorQuestionAnswerController@index` |
+| PATCH | `/api/flutter/visits/{visit}/questions/{visit_question}` | مفتش (زيارته بس) | `InspectorQuestionAnswerController@answer` |
 | GET | `/api/flutter/visits/{visit}/report` | مفتش (زيارته بس) | `report` |
 | POST | `/api/flutter/visits/{visit}/report` | مفتش (زيارته بس) | `storeReport` |
 | POST | `/api/flutter/visits/{visit}/report/photos` | مفتش (زيارته بس) | `addPhoto` |

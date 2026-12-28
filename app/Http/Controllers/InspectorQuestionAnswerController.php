@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 // Flutter: the inspector reads the questions of their own visit and answers them.
-class InspectorQuestionController extends Controller
+class InspectorQuestionAnswerController extends Controller
 {
     use FindsInspectorEmployee;
 
