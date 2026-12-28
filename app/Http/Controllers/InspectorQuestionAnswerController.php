@@ -52,8 +52,7 @@ class InspectorQuestionAnswerController extends Controller
                 $question = $questions[$sent['visit_question_id']];
                 $question->update([
                     'answer' => $sent['answer'],
-                    // null removes the answer, so there is no answer time
-                    'answered_at' => $sent['answer'] === null ? null : now(),
+                    'answered_at' => now(),
                 ]);
             }
         });
@@ -71,6 +70,6 @@ class InspectorQuestionAnswerController extends Controller
             'text' => ['string', 'max:1000'],
         };
 
-        return ['present', 'nullable', ...$typeRules];
+        return ['required', ...$typeRules];
     }
 }
