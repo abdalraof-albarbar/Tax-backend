@@ -25,6 +25,7 @@ Route::middleware(['auth:sanctum', 'role:supervisor,admin'])->group(function () 
     // الموظفين: المشرف يشوف بس، والتعديل للأدمن (تحت)
     Route::apiResource('employees', EmployeeController::class)->only(['index', 'show']);
     Route::get('/employees/{employee}/photo', [EmployeePhotoController::class, 'show']);
+    Route::get('/me/photo', [EmployeePhotoController::class, 'mine']);
 
     // باقي الجداول: المشرف يقرا بس، والإضافة والتعديل والمسح للأدمن (تحت)
     // إلا صور ووثائق التقرير: مسح المشرف soft delete، ومسح الأدمن نهائي، والمفتش لا
