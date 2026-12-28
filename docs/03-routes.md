@@ -297,7 +297,7 @@ controller
 ```json
 { "current_password": "...", "password": "...", "password_confirmation": "..." }
 ```
-- **200** `Password changed`، و`must_change_password` تولي `false`، ونفس التوكن يقعد شغال.
+- **200** `Password changed`، و`must_change_password` تولي `false`. نفس التوكن يقعد شغال، وأي توكن ثاني لنفس الحساب ينمسح (الجهاز الثاني ياخذ **401**).
 - **422**: القديمة غلط، أو الجديدة أقل من 8 حروف، أو التأكيد مختلف، أو الجديدة نفس القديمة.
 - **429**: أكثر من 5 محاولات في الدقيقة.
 

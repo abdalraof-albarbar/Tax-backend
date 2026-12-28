@@ -183,6 +183,10 @@ class UserController extends Controller
             'must_change_password' => false,
         ])->save();
 
+        // sign out every other device, and keep this one
+        $currentToken = $request->user()->currentAccessToken();
+        $request->user()->tokens()->where('id', '!=', $currentToken->id)->delete();
+
         return response()->json(['message' => 'Password changed'], 200);
     }
 
