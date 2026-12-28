@@ -29,7 +29,7 @@ Route::middleware(['auth:sanctum', 'role:inspector'])->group(function () {
 
     // the questions of the visit, and the inspector's answers
     Route::get('/visits/{visit}/questions', [InspectorQuestionAnswerController::class, 'index']);
-    Route::patch('/visits/{visit}/questions/{visit_question}', [InspectorQuestionAnswerController::class, 'answer']);
+    Route::patch('/visits/{visit}/questions', [InspectorQuestionAnswerController::class, 'saveAnswers']);
 
     // Inspector report evidence.
     Route::post('/visits/{visit}/report/photos', [InspectorReportController::class, 'addPhoto']);

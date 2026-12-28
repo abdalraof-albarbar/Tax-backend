@@ -44,7 +44,7 @@ Route::middleware('api')->prefix('api/react')
 | POST | `/api/flutter/visits/{visit}/request-review` | مفتش (زيارته بس) | `requestReview` |
 | POST | `/api/flutter/visits/{visit}/resume` | مفتش (زيارته بس) | `resume` |
 | GET | `/api/flutter/visits/{visit}/questions` | مفتش (زيارته بس) | `InspectorQuestionAnswerController@index` |
-| PATCH | `/api/flutter/visits/{visit}/questions/{visit_question}` | مفتش (زيارته بس) | `InspectorQuestionAnswerController@answer` |
+| PATCH | `/api/flutter/visits/{visit}/questions` | مفتش (زيارته بس) | `InspectorQuestionAnswerController@saveAnswers` |
 | GET | `/api/flutter/visits/{visit}/report` | مفتش (زيارته بس) | `report` |
 | POST | `/api/flutter/visits/{visit}/report` | مفتش (زيارته بس) | `storeReport` |
 | POST | `/api/flutter/visits/{visit}/report/photos` | مفتش (زيارته بس) | `addPhoto` |
@@ -362,7 +362,14 @@ php artisan route:list -v
 - **مسح سؤال من القالب**: الاختياري ينمسح (**204**)، واللازم **409** `A required template question cannot be deleted`.
 - `answer` و`answered_at` يقعدوا `null` لين يجاوب المفتش. المشرف يقرا الأجوبة من نفس القائمة.
 
-**أجوبة المفتش (Flutter)**: القائمة 50 في الصفحة وتنقرا في أي حالة. الجواب في `PATCH .../questions/{visit_question}`، والـ body فيه `answer` بس. الزيارة لازم تكون `started`، غير هكي **409** `This visit is not started`.
+**أجوبة المفتش (Flutter)**: القائمة 50 في الصفحة وتنقرا في أي حالة. الأجوبة تنبعت كلها في طلب واحد `PATCH .../questions` قبل `request-review`، والرد **204**. الزيارة لازم تكون `started`، غير هكي **409** `This visit is not started`.
+
+```json
+{ "answers": [
+  { "visit_question_id": 7, "answer": "yes" },
+  { "visit_question_id": 8, "answer": 12 }
+] }
+```
 
 | `type` | `answer` المقبول |
 |---|---|
@@ -371,9 +378,11 @@ php artisan route:list -v
 | `choice` | واحد من `options` بنفس النص |
 | `text` | نص لحد 1000 حرف |
 
-- جواب ما يناسبش النوع **422**. الجواب يتخزن ويرجع نص دايماً (`5` ترجع `"5"`).
+- يا كلهم يتحفظوا يا ولا واحد: جواب واحد غلط يرجع **422**، والخطأ فيه مكانه في القائمة (`answers.1.answer`).
+- السؤال اللي ما تبعتش يقعد بجوابه القديم. أقصى عدد 200 جواب في الطلب، والسؤال ما يتكررش.
+- الجواب يتخزن ويرجع نص دايماً (`5` ترجع `"5"`).
 - `answer: null` يمسح الجواب، و`answered_at` يرجع `null`.
-- سؤال زيارة ثانية أو زيارة مفتش ثاني **404**.
+- سؤال من زيارة ثانية **422**. زيارة مفتش ثاني **404**.
 - لو المشرف رجع الزيارة، المفتش يدير `resume` وبعدها يقدر يعدل أجوبته.
 
 **موقع المحل (`businesses.location`)**: `latitude` و`longitude` لازم الاثنين في الإضافة (**422** لو ناقص). في التعديل اختياري، بس الاثنين مع بعض. الرد في `/api/react/businesses` فيه `latitude` و`longitude`. تطبيق المفتش يوصله الموقع مع كل زيارة من زياراته.

@@ -23,29 +23,42 @@ class InspectorQuestionAnswerController extends Controller
         return response()->json($questions);
     }
 
-    public function answer(Request $request, int $visit, int $visitQuestion)
+    // All the answers come in one request. If one of them is wrong, none is saved.
+    // A question that is not sent keeps the answer it has.
+    public function saveAnswers(Request $request, int $visit)
     {
-        $question = DB::transaction(function () use ($request, $visit, $visitQuestion) {
-            // the visit stays locked until the end, so a request-review or a cancel at the same moment waits
+        DB::transaction(function () use ($request, $visit) {
+            // the visit stays locked until the end, so a cancel at the same moment waits
             $visit = $this->employee($request)->visits()->lockForUpdate()->findOrFail($visit);
             abort_if($visit->status !== 'started', 409, 'This visit is not started');
 
-            $question = $visit->questions()->findOrFail($visitQuestion);
-            $data = $request->validate([
-                'answer' => $this->answerRules($question),
+            $questions = $visit->questions()->get()->keyBy('visit_question_id');
+
+            // first: every id is a question of this visit, and it is sent once
+            $request->validate([
+                'answers' => 'required|list|max:200',
+                'answers.*.visit_question_id' => ['required', 'integer', 'distinct', Rule::in($questions->keys())],
             ]);
 
-            $question->update([
-                'answer' => $data['answer'],
-                // null removes the answer, so there is no answer time
-                'answered_at' => $data['answer'] === null ? null : now(),
-            ]);
+            // then: every answer fits the type of its question
+            $rules = [];
+            foreach ($request->input('answers') as $index => $sent) {
+                $question = $questions[$sent['visit_question_id']];
+                $rules["answers.$index.answer"] = $this->answerRules($question);
+            }
+            $request->validate($rules);
 
-            return $question;
+            foreach ($request->input('answers') as $sent) {
+                $question = $questions[$sent['visit_question_id']];
+                $question->update([
+                    'answer' => $sent['answer'],
+                    // null removes the answer, so there is no answer time
+                    'answered_at' => $sent['answer'] === null ? null : now(),
+                ]);
+            }
         });
 
-        // read it again, so the answer is text in the response, as it is in the list
-        return response()->json($question->refresh());
+        return response()->json(null, 204);
     }
 
     // What the inspector can send depends on the type of the question
