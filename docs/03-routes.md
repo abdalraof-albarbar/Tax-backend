@@ -43,6 +43,8 @@ Route::middleware('api')->prefix('api/react')
 | POST | `/api/flutter/visits/{visit}/start` | مفتش (زيارته بس) | `start` |
 | POST | `/api/flutter/visits/{visit}/request-review` | مفتش (زيارته بس) | `requestReview` |
 | POST | `/api/flutter/visits/{visit}/resume` | مفتش (زيارته بس) | `resume` |
+| GET | `/api/flutter/visits/{visit}/questions` | مفتش (زيارته بس) | `InspectorQuestionAnswerController@index` |
+| PATCH | `/api/flutter/visits/{visit}/questions` | مفتش (زيارته بس) | `InspectorQuestionAnswerController@saveAnswers` |
 | GET | `/api/flutter/visits/{visit}/report` | مفتش (زيارته بس) | `report` |
 | POST | `/api/flutter/visits/{visit}/report` | مفتش (زيارته بس) | `storeReport` |
 | POST | `/api/flutter/visits/{visit}/report/photos` | مفتش (زيارته بس) | `addPhoto` |
@@ -143,7 +145,7 @@ foreach (['user', 'region', 'visit', 'report', 'report_photo',
 - `POST /visits/{visit}/report/photos` (multipart، الحقل `photo`: jpg أو jpeg أو png، حتى 5MB) و`/documents` (الحقل `document`: pdf أو jpg أو jpeg أو png، حتى 5MB). الرد **201** والمسار يتحفظ في `photo_url` أو `document_url`. الزيارة لازم تكون `started`، غير كذا **409** والملف ما يتخزنش.
 - الحالة تتفحص **وقت الحفظ**: صف الزيارة يتقفل (`lockForUpdate`) لين يكمل الحفظ، فلو المشرف يلغي في نفس اللحظة يستنى.
 - المفتش يزيد صور ووثائق بس، وما يمسحش: المسح للمشرف والأدمن من `/api/react`.
-- `POST /visits/{visit}/request-review` (بدون body): من `started` لـ `review_requested`. لازم فيه تقرير: **409** `This visit has no report yet`. بعدها ما يقدرش يزيد، والمشرف ما يقدرش يلغي.
+- `POST /visits/{visit}/request-review` (بدون body): من `started` لـ `review_requested`. لازم فيه تقرير: **409** `This visit has no report yet`. ولازم كل سؤال إجباري عنده جواب: **409** `Answer all the required questions first`. بعدها ما يقدرش يزيد، والمشرف ما يقدرش يلغي.
 - `POST /visits/{visit}/resume` (بدون body): من `not_correct` لـ `started`، باش يصلح التقرير ويطلب المراجعة من جديد. السبب يقعد في `rejection_reason`.
 - `photo_url` و`document_url` مسار داخلي على السيرفر، **مش رابط**. الملف نفسه ينفتح بـ `GET /visits/{visit}/report/photos/{photo_id}/file` (أو `/documents/{document_id}/file`) مع نفس الـ `Authorization: Bearer`. صورة أو وثيقة مش من تقرير الزيارة هذي: **404** ([021](../problems/021-report-files-public.md)).
 
@@ -358,7 +360,30 @@ php artisan route:list -v
 - **سؤال المشرف** (`question_id` فاضي): نفس حقول وقواعد أسئلة القالب، ويتعدل كله وينمسح.
 - **سؤال من القالب** (`question_id` فيه رقم): يتعدل `text` و`position` بس. `type` و`options` و`is_required` ترجع **422**.
 - **مسح سؤال من القالب**: الاختياري ينمسح (**204**)، واللازم **409** `A required template question cannot be deleted`.
-- `answer` و`answered_at` يقعدوا `null` لين يجاوب المفتش (الرابط مازال ما انكتبش).
+- `answer` و`answered_at` يقعدوا `null` لين يجاوب المفتش. المشرف يقرا الأجوبة من نفس القائمة.
+
+**أجوبة المفتش (Flutter)**: القائمة 50 في الصفحة وتنقرا في أي حالة. الأجوبة تنبعت كلها في طلب واحد `PATCH .../questions` قبل `request-review`، والرد **204**. الزيارة لازم تكون `started`، غير هكي **409** `This visit is not started`.
+
+```json
+{ "answers": [
+  { "visit_question_id": 7, "answer": "yes" },
+  { "visit_question_id": 8, "answer": 12 }
+] }
+```
+
+| `type` | `answer` المقبول |
+|---|---|
+| `yes_no` | `"yes"` أو `"no"` |
+| `number` | رقم، لحد 3 أرقام بعد الفاصلة |
+| `choice` | واحد من `options` بنفس النص |
+| `text` | نص لحد 1000 حرف |
+
+- يا كلهم يتحفظوا يا ولا واحد: جواب واحد غلط يرجع **422**، والخطأ فيه مكانه في القائمة (`answers.1.answer`).
+- السؤال اللي ما تبعتش يقعد بجوابه القديم. أقصى عدد 200 جواب في الطلب، والسؤال ما يتكررش.
+- الجواب يتخزن ويرجع نص دايماً (`5` ترجع `"5"`).
+- `answer` مطلوب: `null` أو نص فاضي **422**. الجواب يتبدل بجواب ثاني لكن ما ينمسحش، والسؤال الاختياري اللي ما تجاوبش ما يتبعتش في القائمة.
+- سؤال من زيارة ثانية **422**. زيارة مفتش ثاني **404**.
+- لو المشرف رجع الزيارة، المفتش يدير `resume` وبعدها يقدر يعدل أجوبته.
 
 **موقع المحل (`businesses.location`)**: `latitude` و`longitude` لازم الاثنين في الإضافة (**422** لو ناقص). في التعديل اختياري، بس الاثنين مع بعض. الرد في `/api/react/businesses` فيه `latitude` و`longitude`. تطبيق المفتش يوصله الموقع مع كل زيارة من زياراته.
 

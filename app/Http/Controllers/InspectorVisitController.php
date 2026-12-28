@@ -80,6 +80,12 @@ class InspectorVisitController extends Controller
             abort_if($found->status !== 'started', 409, 'Only a started visit can be sent for review');
             abort_unless($found->report()->exists(), 409, 'This visit has no report yet');
 
+            $hasMissingAnswer = $found->questions()
+                ->where('is_required', true)
+                ->whereNull('answer')
+                ->exists();
+            abort_if($hasMissingAnswer, 409, 'Answer all the required questions first');
+
             $found->update(['status' => 'review_requested']);
 
             return $found;
