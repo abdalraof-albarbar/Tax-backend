@@ -16,8 +16,12 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::middleware(['auth:sanctum', 'role:inspector'])->group(function () {
+    // open even before the password is changed
     Route::get('/me', [UserController::class, 'me']);
+    Route::put('/me/password', [UserController::class, 'changePassword'])->middleware('throttle:5,1');
+});
 
+Route::middleware(['auth:sanctum', 'role:inspector', 'password.changed'])->group(function () {
     // the inspector's own visits only
     Route::get('/visits', [InspectorVisitController::class, 'index']);
     Route::get('/visits/{visit}', [InspectorVisitController::class, 'show']);

@@ -20,7 +20,7 @@
 - [x] المفتش يغير حالة زيارته، ويرفع صور ووثائق لتقريره (شوف [03-routes.md](03-routes.md)).
 - [x] تقييد `visits` و`reports` و`report-photos` و`report-documents` للمشرف بمفتشينه بس (2026-12-09).
 - [x] روابط زيارات المفتش في `flutter.php`: قائمة زياراته وتفاصيل زيارة وتقريرها وإضافة تقرير لزيارته بس (شوف [03-routes.md](03-routes.md) و[29-inspector-visits-code.html](29-inspector-visits-code.html)).
-- [ ] باقي الـ auth: تغيير كلمة السر، فرض `must_change_password` (شوف [20-auth-status.md](20-auth-status.md)).
+- [x] باقي الـ auth: تغيير كلمة السر، فرض `must_change_password` على المفتش والمشرف (2026-12-28) (شوف [20-auth-status.md](20-auth-status.md)).
 - [ ] تفعيل `extension=intl` في `C:\php\php.ini`.
 - [ ] (اختياري) indexes لأعمدة الـ FK، وGIST index للـ location.
 - [x] نوع النشاط جدول مستقل `activity_types` (`نشاط شركة` و`نشاط تجاري`)، والبيزنس يربط بـ `activity_type_id` (2026-12-14).
