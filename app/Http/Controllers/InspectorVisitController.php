@@ -65,6 +65,7 @@ class InspectorVisitController extends Controller
                 'started_at' => now(),
                 'start_location' => $point,
             ])->save();
+            $found->notifyPeople('status_changed', $request->user());
 
             return $found;
         });
@@ -87,6 +88,7 @@ class InspectorVisitController extends Controller
             abort_if($hasMissingAnswer, 409, 'Answer all the required questions first');
 
             $found->update(['status' => 'review_requested']);
+            $found->notifyPeople('status_changed', $request->user());
 
             return $found;
         });
@@ -99,12 +101,18 @@ class InspectorVisitController extends Controller
     {
         $found = $this->employee($request)->visits()->findOrFail($visit);
 
-        $resumed = Visit::whereKey($found->visit_id)
-            ->where('status', 'not_correct')
-            ->update(['status' => 'started']);
-        abort_if($resumed === 0, 409, 'Only a returned visit can be resumed');
+        // the visit and its notification are saved together, or not at all
+        DB::transaction(function () use ($request, $found) {
+            $resumed = Visit::whereKey($found->visit_id)
+                ->where('status', 'not_correct')
+                ->update(['status' => 'started']);
+            abort_if($resumed === 0, 409, 'Only a returned visit can be resumed');
 
-        return response()->json($found->refresh());
+            $found->refresh();
+            $found->notifyPeople('status_changed', $request->user());
+        });
+
+        return response()->json($found);
     }
 
     public function report(Request $request, int $visit)

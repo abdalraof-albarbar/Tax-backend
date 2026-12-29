@@ -53,6 +53,8 @@ Route::middleware('api')->prefix('api/react')
 | POST | `/api/flutter/visits/{visit}/report/documents` | مفتش (زيارته بس) | `addDocument` |
 | GET | `/api/flutter/visits/{visit}/report/photos/{id}/file` | مفتش (زيارته بس) | `photoFile` (الصورة نفسها) |
 | GET | `/api/flutter/visits/{visit}/report/documents/{id}/file` | مفتش (زيارته بس) | `documentFile` (الوثيقة نفسها) |
+| GET | `/api/flutter/notifications` | مفتش | `NotificationController@index` |
+| POST | `/api/flutter/notifications/read` | مفتش | `NotificationController@markAllRead` |
 | GET | `/api/flutter/me/photo` | مفتش | `EmployeePhotoController@mine` (صورته هو) |
 | GET | `/api/flutter/abdo` | أي مسجّل (تجريبي) | closure تجريبي، يرجّع `Hello, abdo!` (اتصلح، [019](../problems/019-flutter-abdo-route-500.md)) |
 | POST | `/api/react/login` | الكل (يقبل المشرف والأدمن) | `loginSupervisor` |
@@ -402,6 +404,29 @@ php artisan route:list -v
 - `answer` مطلوب: `null` أو نص فاضي **422**. الجواب يتبدل بجواب ثاني لكن ما ينمسحش، والسؤال الاختياري اللي ما تجاوبش ما يتبعتش في القائمة.
 - سؤال من زيارة ثانية **422**. زيارة مفتش ثاني **404**.
 - لو المشرف رجع الزيارة، المفتش يدير `resume` وبعدها يقدر يعدل أجوبته.
+
+**الإشعارات (`notifications`)** (2026-12-28): لما زيارة تتغير، يوصل إشعار للمشرف والمفتش متاعها، إلا اللي دار التغيير. الأدمن ما يوصله شي.
+
+| Method | الرابط | مين | الدالة |
+|---|---|---|---|
+| GET | `/api/react/notifications` | مشرف، أدمن | `NotificationController::index` |
+| POST | `/api/react/notifications/read` | مشرف، أدمن | `NotificationController::markAllRead` |
+
+ونفس الرابطين للمفتش في `/api/flutter`. كل واحد يشوف إشعاراته بس.
+
+```json
+{ "unread_count": 1,
+  "notifications": { "data": [ {
+    "id": "...", "read_at": null, "created_at": "...",
+    "data": { "change": "status_changed", "visit_id": 5, "status": "submitted", "changed_by": "...", "changed_by_role": "admin" }
+  } ], "total": 1 } }
+```
+
+- `change`: `status_changed` (زيارة جديدة أو حالتها تغيرت) أو `business_changed` (المحل تبدل قبل البداية).
+- القائمة 20 في الصفحة، الأحدث أولاً. `POST .../read` يعلم كل إشعاراتك مقروءة (**204**).
+- تغيير الزيارة وإشعاراتها في `DB::transaction` وحدة: يا كلهم يتحفظوا يا ولا شي. طلب انرفض بـ 409 أو 422 ما يبعت شي.
+- أي دالة جديدة تبدل حالة الزيارة لازم تنادي `$visit->notifyPeople(...)` داخل نفس الـ transaction. والـ push لما ينضاف، يتبعت بعد ما تكمل.
+- الـ push للتليفون مازال (شوف [10-todo.md](10-todo.md)).
 
 **موقع المحل (`businesses.location`)**: `latitude` و`longitude` لازم الاثنين في الإضافة (**422** لو ناقص). في التعديل اختياري، بس الاثنين مع بعض. الرد في `/api/react/businesses` فيه `latitude` و`longitude`. تطبيق المفتش يوصله الموقع مع كل زيارة من زياراته.
 

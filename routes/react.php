@@ -4,6 +4,7 @@ use App\Http\Controllers\ActivityTypeController;
 use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EmployeePhotoController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\RegionController;
 use App\Http\Controllers\ReportController;
@@ -48,6 +49,10 @@ Route::middleware(['auth:sanctum', 'role:supervisor,admin', 'password.changed'])
     Route::post('/visits/{visit}/cancel', [VisitController::class, 'cancel']);
     Route::post('/visits/{visit}/approve', [VisitController::class, 'approve']);
     Route::post('/visits/{visit}/reject', [VisitController::class, 'reject']);
+
+    // الإشعارات: تغييرات الزيارة اللي دارها حد ثاني
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::post('/notifications/read', [NotificationController::class, 'markAllRead']);
 
     // أسئلة الزيارة: تتنسخ من القالب، والمشرف يعدلها قبل ما تبدا الزيارة
     Route::get('/visits/{visit}/questions', [VisitQuestionController::class, 'index']);
