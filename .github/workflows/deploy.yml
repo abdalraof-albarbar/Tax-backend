@@ -37,7 +37,8 @@ jobs:
 
                 # the app code is copied INTO the image (COPY . . in the Dockerfile),
                 # so without --build the old code keeps running after git pull
-                docker compose up -d --build laravel-backend
+                # the worker runs the same code, so it is rebuilt too
+                docker compose up -d --build laravel-backend queue-worker
 
                 # remove the old unused image layers
                 docker image prune -f
