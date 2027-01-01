@@ -40,8 +40,8 @@ Route::middleware('api')->prefix('api/react')
 | GET | `/api/flutter/me` | مفتش | `me` |
 | PUT | `/api/flutter/me/password` | مفتش | `changePassword` |
 | PUT | `/api/react/me/password` | مشرف، أدمن | `changePassword` |
-| GET | `/api/flutter/visits` | مفتش (زياراته بس) | `InspectorVisitController@index` |
-| GET | `/api/flutter/visits/{visit}` | مفتش (زيارته بس) | `show` |
+| GET | `/api/flutter/visits` | مفتش (زياراته بس) | `InspectorVisitController@index` (فيه `business.activity_type.name`) |
+| GET | `/api/flutter/visits/{visit}` | مفتش (زيارته بس) | `show` (فيه `business.activity_type.name`) |
 | POST | `/api/flutter/visits/{visit}/start` | مفتش (زيارته بس) | `start` |
 | POST | `/api/flutter/visits/{visit}/request-review` | مفتش (زيارته بس) | `requestReview` |
 | POST | `/api/flutter/visits/{visit}/resume` | مفتش (زيارته بس) | `resume` |
@@ -366,7 +366,7 @@ php artisan route:list -v
 - **التوقيف**: `{"is_active": false}`. ما فيش `DELETE` (**405**)، والسؤال الموقوف يقعد في القائمة.
 - القائمة 50 في الصفحة، مرتبة بـ `position`.
 
-**أسئلة الزيارة (`visit_questions`)**: لما تنضاف زيارة، الأسئلة الشغالة متاع نوع المحل تتنسخ لها في نفس الـ transaction: يا الزيارة وأسئلتها، يا ولا شي. الزيارات اللي قبل 2026-12-27 ما عندهاش أسئلة، والمشرف يقدر يضيفلها.
+**أسئلة الزيارة (`visit_questions`)**: لما تنضاف زيارة، الأسئلة الشغالة متاع نوع المحل تتنسخ لها في نفس الـ transaction: يا الزيارة وأسئلتها، يا ولا شي. الزيارات اللي قبل 2026-12-27 ما عندهاش أسئلة، والمشرف يقدر يضيفلها. لو نوع المحل ما عنده ولا سؤال شغال، الزيارة ما تنضافش: **422** `The activity type of this business has no active questions`. ونفس الشي لو الزيارة تحولت لمحل نوعه بلا أسئلة.
 
 | Method | الرابط | مين | الدالة |
 |---|---|---|---|

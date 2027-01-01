@@ -78,7 +78,8 @@ class Visit extends Model
         return $this->hasMany(VisitQuestion::class, 'visit_id', 'visit_id')->orderBy('position');
     }
 
-    // Gives the visit its own copy of the questions of the business's activity type
+    // Gives the visit its own copy of the questions of the business's activity type.
+    // Call it inside a transaction: without questions nothing is saved
     public function copyTemplateQuestions(): void
     {
         $questions = Question::where('activity_type_id', $this->business()->value('activity_type_id'))
@@ -86,6 +87,7 @@ class Visit extends Model
             ->orderBy('position')
             ->orderBy('question_id') // the same order as the template, also when two positions are equal
             ->get();
+        abort_if($questions->isEmpty(), 422, 'The activity type of this business has no active questions');
 
         $copies = [];
         foreach ($questions as $question) {
