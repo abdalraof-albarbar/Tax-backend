@@ -32,6 +32,8 @@ employee_no | supervisor_no | user_id
 | questions | `question_id` | text, type (ENUM `question_type`), options? (jsonb), is_required (الافتراضي `false`), position, is_active (الافتراضي `true`) | activity_type_id → activity_types |
 | visit_questions | `visit_question_id` | text, type, options?, is_required, position, answer?, answered_at? | visit_id → visits، question_id? → questions |
 | notifications | `id` (uuid) | type, data (JSON), read_at? | notifiable_id → users (بدون FK، جدول Laravel الجاهز) |
+| device_tokens | `device_token_id` | token (unique) | user_id → users (cascade)، personal_access_token_id → personal_access_tokens (unique، cascade) |
+| jobs، failed_jobs | `id` | جداول Laravel الجاهزة: الشغل اللي يستنى الـ worker، واللي فشل ومعاه السبب | |
 
 `?` = nullable.
 
@@ -50,7 +52,7 @@ employee_no | supervisor_no | user_id
 users (2014) → regions (2026_11_12) → employees (2026_11_22) → businesses
 → visits → reports → report_photos → report_documents → activity_types (2026_12_14)
 → questions → visit_questions (2026_12_26)
-→ notifications (2026_12_28)
+→ notifications (2026_12_28) → device_tokens → jobs → failed_jobs (2026_12_29)
 ```
 
 ## أسماء الأعمدة: كلها حروف صغيرة

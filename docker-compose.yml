@@ -83,6 +83,41 @@ services:
       - laravel_storage:/var/www/html/storage/app
 
     command: ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+
+  # sends the push notifications: takes the work from the "jobs" table, one by one
+  queue-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.laravel-backend
+    container_name: tax_queue_worker
+    restart: unless-stopped
+    cpus: 0.5
+    mem_limit: 256m
+    environment:
+      APP_ENV: ${APP_ENV:?set an environment}
+      APP_KEY: ${APP_KEY:?set an application key}
+      APP_DEBUG: ${APP_DEBUG:?set debug mode}
+      DB_CONNECTION: ${DB_CONNECTION:?set a database connection type}
+      DB_HOST: ${DB_HOST:?set a database host}
+      DB_PORT: ${DB_PORT:?set a database port}
+      DB_DATABASE: ${DB_DATABASE:?set a database name}
+      DB_USERNAME: ${DB_USERNAME:?set a database username}
+      DB_PASSWORD: ${DB_PASSWORD:?set a database password}
+      FIREBASE_CREDENTIALS: /run/secrets/firebase.json
+    volumes:
+      # the Firebase key is a secret: it stays on the server, outside the project and the image.
+      # only this container can read it
+      - type: bind
+        source: ${FIREBASE_CREDENTIALS_FILE:?set the path of the firebase key file}
+        target: /run/secrets/firebase.json
+        read_only: true
+        bind:
+          create_host_path: false # a wrong path is an error, not a new empty folder
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # 3 tries with 30 seconds between them. Stops after an hour, and docker starts it again with clean memory
+    command: ["php", "artisan", "queue:work", "database", "--tries=3", "--backoff=30", "--max-time=3600"]
 networks:
   default:
     ipam:

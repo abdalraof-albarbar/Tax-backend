@@ -25,6 +25,17 @@ class User extends Authenticatable
         return $this->hasOne(Employee::class);
     }
 
+    public function deviceTokens()
+    {
+        return $this->hasMany(DeviceToken::class);
+    }
+
+    // the Firebase library calls this by its name. No phone: nothing is sent
+    public function routeNotificationForFcm(): array
+    {
+        return $this->deviceTokens()->pluck('token')->all();
+    }
+
     protected $hidden = [
         'password',
       

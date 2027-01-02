@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Notifications\VisitChanged;
+use App\Notifications\VisitPush;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -49,6 +50,11 @@ class Visit extends Model
 
         foreach ($people as $person) {
             $person->notify(new VisitChanged($this, $change, $changedBy));
+
+            // only the inspector gets a push on the phone
+            if ($person->role === 'inspector') {
+                $person->notify(new VisitPush($this->visit_id, $this->status, $change));
+            }
         }
     }
 

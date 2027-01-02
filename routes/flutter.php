@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DeviceTokenController;
 use App\Http\Controllers\EmployeePhotoController;
 use App\Http\Controllers\InspectorQuestionAnswerController;
 use App\Http\Controllers\InspectorVisitController;
@@ -46,6 +47,9 @@ Route::middleware(['auth:sanctum', 'role:inspector', 'password.changed'])->group
     // changes made by others to the inspector's visits
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::post('/notifications/read', [NotificationController::class, 'markAllRead']);
+
+    // the phone that gets the push notifications
+    Route::put('/device-token', [DeviceTokenController::class, 'store']);
 
     // the inspector's own photo
     Route::get('/me/photo', [EmployeePhotoController::class, 'mine']);
