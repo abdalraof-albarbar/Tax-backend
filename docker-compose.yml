@@ -103,9 +103,7 @@ services:
       DB_DATABASE: ${DB_DATABASE:?set a database name}
       DB_USERNAME: ${DB_USERNAME:?set a database username}
       DB_PASSWORD: ${DB_PASSWORD:?set a database password}
-      LOG_CHANNEL: stderr # errors show in: docker compose logs queue-worker
       FIREBASE_CREDENTIALS: /run/secrets/firebase.json
-      FIREBASE_HTTP_CLIENT_TIMEOUT: 20
     volumes:
       # the Firebase key is a secret: it stays on the server, outside the project and the image.
       # only this container can read it
