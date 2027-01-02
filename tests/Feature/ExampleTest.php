@@ -8,14 +8,14 @@ use Tests\TestCase;
 class ExampleTest extends TestCase
 {
     /**
-     * A basic test example.
+     * The app starts, and a request without a token is refused.
      *
      * @return void
      */
-    public function test_the_application_returns_a_successful_response()
+    public function test_the_visits_need_a_login()
     {
-        $response = $this->get('/');
+        $response = $this->getJson('/api/flutter/visits');
 
-        $response->assertStatus(200);
+        $response->assertStatus(401);
     }
 }

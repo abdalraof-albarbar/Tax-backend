@@ -50,7 +50,6 @@ public function up(): void
 }
 ```
 
-## التجربة في `routes/api.php`
-فيه route معلّق فيه `INSERT` بـ `DB::statement`. لو فعّلته:
+## لو كتبت `INSERT` بـ `DB::statement`
 - استعمل `?` بدل القيم المكتوبة.
 - الكلمة السرية لازم تتشفّر (`Hash::make`)، لأن `DB::statement` ما يستعملش `casts` الموديل.
