@@ -117,7 +117,7 @@ Route::middleware('api')->prefix('api/react')
   - مسح التقرير (`DELETE /reports/{report}`، أدمن بس) نهائي، وتنمسح معاه صوره ووثائقه وملفاتهم.
 - الصور والوثائق نفسها: `GET /api/react/report-photos/{id}/file` و`GET /api/react/report-documents/{id}/file`، بنفس `visibleTo` متاع `show` (صورة مفتش مشرف ثاني **404**). ما فيش رابط `/storage/...` عام ([021](../problems/021-report-files-public.md)).
 
-باقي routes مش جزء من الـ API: `GET /` (صفحة welcome)، و`GET /api` فاضي في `routes/api.php` (تقدر تمسحه).
+ما فيش routes ثانية: `routes/api.php` و`routes/web.php` وصفحات blade انحذفوا، لأن Flutter وReact بس يستعملوا السيرفر. `GET /` و`GET /api` يرجعوا **404**.
 مجموعة `role:inspector` في `flutter.php` فيها `/me` بس، وتنحط فيها روابط الزيارات والتقارير. المفتش يوصل لـ `/me` (200) ويشوف روحه، ولكل `api/react/*` ياخذ 403 (مقصود).
 
 ## أرقام فقط في الروابط

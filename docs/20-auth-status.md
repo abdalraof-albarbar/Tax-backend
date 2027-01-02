@@ -12,6 +12,7 @@
 | الروابط الموقّعة (signed URLs) | رابط ما يتبدلش فيه شي |
 | توكنات "نسيت كلمة السر" | مش مستعملة عندنا توا |
 
+المثال هذا من قبل حذف `routes/web.php`. توا `GET /` يرجع 404:
 ```
 GET /   (routes/web.php)            POST /api/react/login
    group: web                          group: api

@@ -13,10 +13,9 @@ Tax-backend/
 │   ├── migrations/         ← إنشاء وتعديل الجداول
 │   └── seeders/            ← بيانات أولية (مثل أول مشرف)
 ├── routes/
-│   ├── api.php             ← /api/...
 │   ├── flutter.php         ← /api/flutter/...  (تطبيق المفتشين)
 │   ├── react.php           ← /api/react/...    (لوحة المشرفين)
-│   └── web.php
+│   └── console.php         ← أوامر artisan
 ├── docs/                   ← هذي المذكرات
 ├── .env                    ← الأسرار والاتصال بالداتا بيس (ما يترفعش على git)
 └── composer.json           ← الحزم ونسخة PHP المطلوبة
